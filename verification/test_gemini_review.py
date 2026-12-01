@@ -661,6 +661,25 @@ class GeminiReviewTestCase(unittest.TestCase):
         self.assertEqual(len(res_nonzero.batches), 1)
         self.assertEqual(res_nonzero.batches[0].wrapper_status, "CLI_NON_ZERO")
 
+    def test_large_evidence_excerpt_is_delivered_in_full(self) -> None:
+        context = _make_synthetic_context()
+        source = context["sourceEvidence"][0]
+        excerpt = "\n".join(f"公開財報查核第{index}列" for index in range(500))
+        source["excerpt"] = excerpt
+        batches = split_review_context_into_batches(context, max_prompt_chars=4000)
+        chunks = [
+            evidence
+            for batch in batches
+            for evidence in batch.context_payload["sourceEvidence"]
+            if evidence.get("id") == source["id"] and "excerptRange" in evidence
+        ]
+        self.assertGreater(len(chunks), 1)
+        self.assertEqual("".join(chunk["excerpt"] for chunk in chunks), excerpt)
+        cursor = 0
+        for chunk in chunks:
+            self.assertEqual(chunk["excerptRange"], [cursor, cursor + len(chunk["excerpt"])])
+            cursor += len(chunk["excerpt"])
+
     def test_batch_splitting_preserves_all_ids_rejects_overlarge_unit_and_blocks_incomplete_batches(self) -> None:
         """
         測試 8：

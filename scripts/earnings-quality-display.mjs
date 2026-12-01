@@ -48,6 +48,7 @@ export const readerInvestmentBasis = (basis, prospectiveOnly = false) => {
     ? "未來獲利採正常化預測，不直接套用含特殊收益的歷史每股盈餘"
     : "採剔除特殊收益後的每股盈餘估值";
   if (basis === "reported") return "採財報揭露的每股盈餘估值，需留意業外收益";
+  if (basis === "forecast") return "採自建情境預估的每股盈餘試算";
   if (basis === "cash_flow") return "採現金流量估值，不把帳面評價利益當現金";
   return "此處未直接採用每股盈餘估值";
 };

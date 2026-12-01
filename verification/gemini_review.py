@@ -399,6 +399,7 @@ def _run_isolated_subprocess(
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     base_env: Mapping[str, str] | None = None,
     runner: RunnerCallable | None = None,
+    input_text: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """在全新的臨時空目錄中執行子程序，不提供 shell、repo workspace 或憑證。"""
     exec_fn = subprocess.run if runner is None else runner
@@ -419,6 +420,9 @@ def _run_isolated_subprocess(
             creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             if creationflags:
                 run_kwargs["creationflags"] = creationflags
+        if input_text is not None:
+            del run_kwargs["stdin"]
+            run_kwargs["input"] = input_text
 
         try:
             return exec_fn(list(args), **run_kwargs)
@@ -915,6 +919,7 @@ def split_review_context_into_batches(
 
     # 若超過上限，建立具備明確範圍（scope）的細粒度工作單元（work units），再貪婪打包為不超過上限的批次
     work_units: list[dict[str, Any]] = []
+    evidence_to_review: set[str] = set()
     check_rows = deterministic_checks.get("checks", [])
     check_summary = {key: value for key, value in deterministic_checks.items() if key != "checks"}
     for check in check_rows:
@@ -958,6 +963,12 @@ def split_review_context_into_batches(
         }
         if len(_build_prompt_from_batch_payload(test_payload)) <= max_prompt_chars:
             return [candidate_unit]
+
+        if evs:
+            without_evidence = {**candidate_unit, "sourceEvidence": []}
+            if len(_build_prompt_from_batch_payload({**test_payload, **without_evidence})) <= max_prompt_chars:
+                evidence_to_review.update(ref_sids)
+                return [without_evidence]
 
         # 若 value 是 list，對半切分或逐項切分
         if isinstance(value, list) and len(value) > 1:
@@ -1034,12 +1045,11 @@ def split_review_context_into_batches(
         )
 
     # 3. 檢查是否有尚未被任何單元涵蓋到的 sourceEvidence，確保全部來源都被納入
-    covered_sids_so_far: set[str] = set()
-    for u in work_units:
-        covered_sids_so_far.update(u["scope"].get("sourceIds", []))
+    covered_sids_so_far = {str(ev.get("id") or ev.get("sourceId"))
+                           for unit in work_units for ev in unit["sourceEvidence"]}
 
     for sid in all_source_ids:
-        if sid not in covered_sids_so_far:
+        if sid not in covered_sids_so_far or sid in evidence_to_review:
             ev = evidence_by_id[sid]
             ev_scope = {
                 "kind": "source-evidence",
@@ -1060,13 +1070,28 @@ def split_review_context_into_batches(
                 "header": base_header,
                 **ev_unit,
             }
-            if len(_build_prompt_from_batch_payload(ev_test)) > max_prompt_chars:
-                raise GeminiReviewError(
-                    f"來源證據 {sid!r} 單筆長度超過 {max_prompt_chars} 字元上限，無法安全拆分。",
-                    code="SOURCE_EVIDENCE_TOO_LARGE",
-                    details={"sourceId": sid, "maxPromptChars": max_prompt_chars},
-                )
-            work_units.append(ev_unit)
+            def add_source_excerpt(start: int, end: int) -> None:
+                excerpt = ev.get("excerpt")
+                part = dict(ev, excerpt=excerpt[start:end], excerptRange=[start, end])
+                unit = {**ev_unit, "sourceEvidence": [part]}
+                if len(_build_prompt_from_batch_payload({**ev_test, **unit})) <= max_prompt_chars:
+                    work_units.append(unit)
+                    return
+                if end - start <= 1:
+                    raise GeminiReviewError("Source evidence metadata exceeds batch size", code="SOURCE_EVIDENCE_TOO_LARGE")
+                middle = (start + end) // 2
+                newline = excerpt.find("\n", middle, min(end, middle + 512))
+                if middle < newline < end - 1:
+                    middle = newline + 1
+                add_source_excerpt(start, middle)
+                add_source_excerpt(middle, end)
+
+            if len(_build_prompt_from_batch_payload(ev_test)) <= max_prompt_chars:
+                work_units.append(ev_unit)
+            elif isinstance(ev.get("excerpt"), str):
+                add_source_excerpt(0, len(ev["excerpt"]))
+            else:
+                raise GeminiReviewError("Source evidence metadata exceeds batch size", code="SOURCE_EVIDENCE_TOO_LARGE")
 
     # 4. 將 work_units 合併為盡可能少但每個都不超過 max_prompt_chars 的批次
     merged_groups: list[dict[str, Any]] = []
@@ -1089,7 +1114,10 @@ def split_review_context_into_batches(
             merged_checks["checks"] = rows
 
         existing_sec_objs = list(base_u["reportSections"]) + list(add_u["reportSections"])
-        merged_evs = [evidence_by_id[sid] for sid in sids if sid in evidence_by_id]
+        merged_evs = list(base_u["sourceEvidence"])
+        for evidence in add_u["sourceEvidence"]:
+            if evidence not in merged_evs:
+                merged_evs.append(evidence)
 
         return {
             "scope": {
@@ -1652,11 +1680,23 @@ def run_gemini_review(
                 model=agy_meta.model,
                 print_timeout=print_timeout,
             )
+            input_text = None
+            if model == "gemini-4-neon-high":
+                cmd = [
+                    agy_meta.executable, "--mode=plan", "--sandbox", "--disable-slash-commands",
+                    "--model", model, "--input-format", "stream-json", "--output-format", "stream-json",
+                    "--print-timeout", "0", "--print", "",
+                ]
+                input_text = canonical_json({
+                    "event": "user",
+                    "message": {"role": "user", "content": [{"type": "text", "text": spec.prompt}]},
+                }) + "\n"
             proc = _run_isolated_subprocess(
                 cmd,
                 timeout_seconds=timeout_seconds,
                 base_env=base_env,
                 runner=runner,
+                input_text=input_text,
             )
             batch_end = utc_now_iso()
             raw_stdout = proc.stdout or ""
@@ -1697,7 +1737,15 @@ def run_gemini_review(
                     },
                 )
 
-            wrapper_status, payload = unwrap_agy_json_output(raw_stdout)
+            wrapper_stdout = raw_stdout
+            if input_text is not None:
+                events = [_parse_strict_json_object(line, context_label="Agy stream event")
+                          for line in raw_stdout.splitlines() if line.strip()]
+                results = [event.get("result") for event in events if event.get("event") == "result"]
+                if len(results) != 1 or not isinstance(results[0], dict) or results[0].get("status") != "SUCCESS":
+                    raise GeminiReviewError("Agy stream did not complete one successful turn", code="INCOMPLETE_AGY_STREAM")
+                wrapper_stdout = canonical_json(results[0])
+            wrapper_status, payload = unwrap_agy_json_output(wrapper_stdout)
             raw_findings_list = payload.get("findings")
             if not isinstance(raw_findings_list, list):
                 batch_traces.append(

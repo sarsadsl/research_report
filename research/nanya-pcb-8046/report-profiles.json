@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "profiles": {
+    "full-research": {
+      "kind": "generated",
+      "output": "public/research/reports/nanya-pcb-8046.html",
+      "layout": "research-standard-v2",
+      "sections": [
+        "package-sections"
+      ],
+      "expectedPages": 19
+    }
+  }
+}

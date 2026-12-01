@@ -1,0 +1,1230 @@
+{
+  "company": {
+    "id": "nanya-pcb-8046",
+    "ticker": "8046",
+    "market": "TW",
+    "name": "南亞電路板",
+    "slug": "nanya-pcb-8046",
+    "sector": "電子零組件",
+    "industry": "IC載板／ABF、BT與印刷電路板",
+    "currency": "TWD",
+    "description": "台灣PCB與IC載板供應商，產品包括傳統PCB、HDI、Rigid-Flex、ABF與PP載板；研究聚焦伺服器及交換器需求如何轉化為有效產能、產品組合、營業獲利與現金流。"
+  },
+  "dashboard": {
+    "currentView": "截至12月2日，最新財報為2026Q3，最新月營收為10月。Q3營收163.78億元、毛利率29.31%、營業利益43.23億元、EPS 5.10元；10月營收62.89億元、YoY +69.67%。整體黃燈：營業獲利改善已反映基本面回升，但前三季CFO約為歸母淨利84%，營運資金吸收74.86億元，產品別獲利貢獻及常態EPS仍待驗證。 10月月增12.59%採證交所9月精確基期5,585.816百萬元；月表前九月取整，與官方累計差0.017百萬元。",
+    "currentThesis": "伺服器與交換器需求回升正在轉化為營收與營業槓桿；待驗證的是高階載板有效產出與組合能否持續，以及營業獲利能否轉成現金，而非依賴匯兌或單季高點。",
+    "verificationChain": [
+      "11–12月營收能否維持高檔與強年增",
+      "Q4毛利率及營業利益能否延續Q1–Q3改善",
+      "應收帳款、存貨與合約負債能否轉成回款",
+      "追蹤法說應用組合與ABF、BT產品線揭露",
+      "公司所述1.6T量產及高層數ABF開發何時形成可核實出貨",
+      "營業現金流是否追上淨利，匯兌與業外占比是否回歸常態"
+    ],
+    "conclusion": "11月27日法說揭露前三季網通占50%、AI與高效運算占18%。前三季營業現金流57.57億元，減設備支出9.67億元後約47.9億元。營運資金吸收74.86億元，同時包含應收、存貨變動及前期預收款轉收入；後續分別追蹤回款、庫存與設備支出。",
+    "forecastScenario": "consensus",
+    "headlineForecastYears": [
+      2026,
+      2027
+    ],
+    "focusMetric": {
+      "field": "eps",
+      "label": "EPS（元）"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 10,
+      "unitDivisor": 100,
+      "unitLabel": "億元"
+    },
+    "cagrCards": [
+      {
+        "field": "revenue",
+        "label": "2025實績至2027自建基準營收 CAGR（30.64%）",
+        "baseYear": 2025,
+        "targetYear": 2027,
+        "baseValue": 40172.99,
+        "years": 2
+      }
+    ],
+    "estimateNote": "2026預估接續前三季實績，以十月營收及十一、十二月假設推算Q4。各情境由毛利扣費用、計入業外及所得稅後推估歸母，股數646.166百萬股。2027採全年損益模型。輸出價格為敏感度試算。 狼友小站券商觀點按出刊日與後續財報對照，原文限內部閱覽。",
+    "brokerReview": [
+      {
+        "period": "2026 Q1",
+        "reports": [
+          "01/16 富邦從 ASIC 與交換器需求觀察載板稼動率，復甦的第一個檢驗點是既有產線能否多出貨。",
+          "02/24 凱基把漲價、擴產與折舊納入討論；即使需求成長，設備成本仍影響獲利兌現速度。"
+        ],
+        "assessment": "Q1 毛利率 15.85%、營益率 12.10%，高於 2025Q4 的 12.52%、8.63%，EPS 由 1.86 元升至 2.03 元。改善已進入營業利益；財報未拆出漲價貢獻。依據：南電 2025 年及 2026Q1 合併財報。"
+      },
+      {
+        "period": "2026 Q2",
+        "reports": [
+          "05/11 富邦將 ASIC、交換器需求與稼動率、良率連在一起，用以判斷漲價能否帶動毛利。",
+          "06/29 玉山也關注交換器、報價與良率，並把供應吃緊和擴產列入後續觀察。"
+        ],
+        "assessment": "Q2 毛利率 24.75%，較 Q1 增加 8.90 個百分點；營益率 21.36%、EPS 3.50 元。營收放大後確有營業槓桿，但公開數字無法將其分別歸因於特定交換器規格或客戶。依據：南電 2026Q2 季報。"
+      },
+      {
+        "period": "2026 Q3",
+        "reports": [
+          "08/07 國泰證期聚焦 ASIC 所需的 ABF 載板；09/18 國泰進一步討論交換器、ABF、BT 與擴產。"
+        ],
+        "assessment": "Q3 營收 163.78 億元，毛利率升至 29.31%，EPS 5.10 元。財報揭露電路板收入 159.42 億元，未分列 ASIC、ABF 或交換器收入；獲利復甦有實績，應用別貢獻仍待揭露。依據：南電 2026Q3 季報。"
+      },
+      {
+        "period": "2026 Q4",
+        "reports": [
+          "10/02 國泰繼續追蹤 ASIC 與 ABF、BT 報價。",
+          "10/05 元大將漲價、稼動率及 1.6T 交換器一併考量。下一步須觀察出貨能否轉為現金。"
+        ],
+        "assessment": "10月營收62.89億元。11月27日公司法說披露前三季網通及AI/HPC占比分別為50%、18%。本頁券商資料最晚10月5日；11月27日為公司簡報。"
+      }
+    ]
+  },
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewer": "研究資料與官方財報初核（非會計師審計）",
+    "reviewedAt": "2026-12-02",
+    "coverageNote": "完成2023–2025年度與最近四季（2025Q4推導、2026Q1–Q3）的L1；對達門檻期間以公開合併財報附註完成可取得範圍的L2追查。2025Q4為FY減9M推導，並非公司單獨公告。逐項稅後歸屬無法完整核對，因此常態EPS均標待驗證。",
+    "periods": [
+      {
+        "id": "npc-eq-2023fy",
+        "period": "2023FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 42252.578,
+        "operatingIncome": 6329.982,
+        "nonOperatingNet": 776.676,
+        "pretaxIncome": 7106.658,
+        "incomeTax": 1290.069,
+        "netIncomeAttributable": 5816.589,
+        "reportedEps": 9,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 47907.916,
+        "adjustments": [
+          {
+            "id": "npc-eq-2023-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": 140.301,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "財報附註列匯兌利益；未拆分已實現及未實現。",
+            "sourceIds": [
+              "npc-src-annual-2024"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "不以稅前金額直接換算EPS。"
+          },
+          {
+            "id": "npc-eq-2023-subsidy",
+            "category": "other",
+            "realization": "not_applicable",
+            "pretaxAmount": 82.447,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "財報附註列政府補助收入。",
+            "sourceIds": [
+              "npc-src-annual-2024"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "持續性與現金收取時點需逐年核對。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-annual-2024"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2024fy",
+        "period": "2024FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 32283.331,
+        "operatingIncome": -1266.656,
+        "nonOperatingNet": 1429.722,
+        "pretaxIncome": 163.066,
+        "incomeTax": -40.661,
+        "netIncomeAttributable": 203.727,
+        "reportedEps": 0.32,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 45450.38,
+        "adjustments": [
+          {
+            "id": "npc-eq-2024-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": 557.097,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列外幣兌換利益；未提供可直接轉為歸母稅後EPS的拆分。",
+            "sourceIds": [
+              "npc-src-annual-2024"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "占稅前淨利重大，已實現/未實現及稅後歸屬不可一概而論。"
+          },
+          {
+            "id": "npc-eq-2024-subsidy",
+            "category": "other",
+            "realization": "not_applicable",
+            "pretaxAmount": 286.632,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列政府補助收入。",
+            "sourceIds": [
+              "npc-src-annual-2024"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "不將稅前補助金額直接換算EPS。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-annual-2024"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2025fy",
+        "period": "2025FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 40172.99,
+        "operatingIncome": 1982.415,
+        "nonOperatingNet": 363.099,
+        "pretaxIncome": 2345.514,
+        "incomeTax": 398.739,
+        "netIncomeAttributable": 1946.775,
+        "reportedEps": 3.01,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 46122.894,
+        "adjustments": [
+          {
+            "id": "npc-eq-2025-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": -158.026,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列外幣兌換損失；無逐項稅後歸屬調節。",
+            "sourceIds": [
+              "npc-src-annual-2025"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "全年匯兌方向不代表每季一致。"
+          },
+          {
+            "id": "npc-eq-2025-subsidy",
+            "category": "other",
+            "realization": "not_applicable",
+            "pretaxAmount": 63.717,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列政府補助收入。",
+            "sourceIds": [
+              "npc-src-annual-2025"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "未視為固定收入或直接轉成EPS調整。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-annual-2025"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2025q4",
+        "period": "2025Q4",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 11164.589,
+        "operatingIncome": 962.954,
+        "nonOperatingNet": 445.927,
+        "pretaxIncome": 1408.881,
+        "incomeTax": 207.022,
+        "netIncomeAttributable": 1201.859,
+        "reportedEps": 1.86,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 46122.894,
+        "adjustments": [
+          {
+            "id": "npc-eq-2025q4-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": 248.894,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "FY2025匯兌損失-158.026減2025年前三季匯兌損失-406.920，推導Q4匯兌利益約248.894百萬元。",
+            "sourceIds": [
+              "npc-src-annual-2025",
+              "npc-src-q3-2026"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "Q4為FY減9M推導；含已實現與未實現，無單項稅後EPS拆分。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-annual-2025",
+          "npc-src-q3-2026"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2026q1",
+        "period": "2026Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 11177.241,
+        "operatingIncome": 1352.237,
+        "nonOperatingNet": 245.96,
+        "pretaxIncome": 1598.197,
+        "incomeTax": 289.571,
+        "netIncomeAttributable": 1308.626,
+        "reportedEps": 2.03,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 46706.57,
+        "adjustments": [
+          {
+            "id": "npc-eq-2026q1-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": 111.877,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十六)列貨幣性項目匯兌利益（含已實現及未實現）111.877百萬元；損益表其他利益及損失111.910百萬元。",
+            "sourceIds": [
+              "npc-src-q1-2026"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "兩數接近但不能假設完全相同，未逐項估算稅後EPS。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-q1-2026"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2026q2",
+        "period": "2026Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 13575.475,
+        "operatingIncome": 2899.368,
+        "nonOperatingNet": 76.264,
+        "pretaxIncome": 2975.632,
+        "incomeTax": 713.848,
+        "netIncomeAttributable": 2261.784,
+        "reportedEps": 3.5,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 49260.894,
+        "adjustments": [
+          {
+            "id": "npc-eq-2026q2-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": -37.781,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列Q2外幣兌換損失37.781百萬元。",
+            "sourceIds": [
+              "npc-src-q2-2026"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "相對稅前淨利有限，不進行常態EPS調整。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-q2-2026"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      },
+      {
+        "id": "npc-eq-2026q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 16378.267,
+        "operatingIncome": 4322.646,
+        "nonOperatingNet": 130.912,
+        "pretaxIncome": 4453.558,
+        "incomeTax": 1155.821,
+        "netIncomeAttributable": 3297.737,
+        "reportedEps": 5.1,
+        "normalizedEps": null,
+        "weightedAverageShares": 646.166,
+        "shareholdersEquity": 52851.949,
+        "adjustments": [
+          {
+            "id": "npc-eq-2026q3-fx",
+            "category": "fx",
+            "realization": "mixed",
+            "pretaxAmount": -28.184,
+            "epsImpact": null,
+            "equityImpact": null,
+            "method": "附註六(十五)列Q3外幣兌換損失28.184百萬元。",
+            "sourceIds": [
+              "npc-src-q3-2026"
+            ],
+            "claimIds": [
+              "npc-claim-earnings-quality"
+            ],
+            "notes": "業外淨額同時含利息、其他收入及權益法損益，不直接換算EPS調整。"
+          }
+        ],
+        "sourceIds": [
+          "npc-src-q3-2026"
+        ],
+        "claimIds": [
+          "npc-claim-earnings-quality"
+        ],
+        "normalizationNote": "保留法定EPS。匯兌、補助或其他業外項目的逐項稅後歸屬/非控制權益影響未能由公開附註分離，故不推算常態EPS，也不以零替代。"
+      }
+    ],
+    "qualitativeFlags": [
+      "other"
+    ],
+    "l2": {
+      "status": "PASS",
+      "summary": "已核對2023–2025業外損益明細、2025Q4匯兌變動推導，以及2026Q1–Q3匯兌/其他收入附註；辨別損益匯兌與不列入EPS的OCI換算差額，並記錄政府補助。公司揭露匯兌含已實現及未實現，但未逐項揭露相關稅額/歸母稅後EPS影響，故不提供常態EPS；本項追查完成但報告保留WARN。",
+      "sourceIds": [
+        "npc-src-annual-2024",
+        "npc-src-annual-2025",
+        "npc-src-q1-2026",
+        "npc-src-q2-2026",
+        "npc-src-q3-2026"
+      ],
+      "claimIds": [
+        "npc-claim-earnings-quality"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "forecast",
+      "prospectiveModelOnly": true,
+      "doubleCountChecked": true,
+      "notes": "12/01 收盤 792 元；除以 2027 自建基準 EPS 16.71 元，隱含 47.4 倍。表中倍數為研究壓力測試假設，價格由各情境 EPS 乘以指定倍數。 資料欄位 consensus 對應本站自建基準。",
+      "scenarios": [
+        {
+          "id": "pe-bear-20",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bear",
+          "eps": 9.77,
+          "multiple": 20,
+          "impliedPrice": 195.4,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bear-30",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bear",
+          "eps": 9.77,
+          "multiple": 30,
+          "impliedPrice": 293.1,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bear-40",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bear",
+          "eps": 9.77,
+          "multiple": 40,
+          "impliedPrice": 390.8,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bear-50",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bear",
+          "eps": 9.77,
+          "multiple": 50,
+          "impliedPrice": 488.5,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-house-base-20",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "consensus",
+          "eps": 16.71,
+          "multiple": 20,
+          "impliedPrice": 334.2,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-house-base-30",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "consensus",
+          "eps": 16.71,
+          "multiple": 30,
+          "impliedPrice": 501.3,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-house-base-40",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "consensus",
+          "eps": 16.71,
+          "multiple": 40,
+          "impliedPrice": 668.4,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-house-base-50",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "consensus",
+          "eps": 16.71,
+          "multiple": 50,
+          "impliedPrice": 835.5,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bull-20",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bull",
+          "eps": 22.17,
+          "multiple": 20,
+          "impliedPrice": 443.4,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bull-30",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bull",
+          "eps": 22.17,
+          "multiple": 30,
+          "impliedPrice": 665.1,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bull-40",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bull",
+          "eps": 22.17,
+          "multiple": 40,
+          "impliedPrice": 886.8,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        },
+        {
+          "id": "pe-bull-50",
+          "epsBasis": "forecast",
+          "period": "2027F",
+          "scenario": "bull",
+          "eps": 22.17,
+          "multiple": 50,
+          "impliedPrice": 1108.5,
+          "sourceIds": [
+            "twse-close-8046",
+            "npc-src-q3-2026",
+            "npc-src-company-ir",
+            "npc-src-company-profile",
+            "npc-src-ir-presentation-2026h1",
+            "npc-nov-forum"
+          ]
+        }
+      ]
+    },
+    "notes": "L2 PASS表示已完成公開資料可得範圍追查，不代表常態EPS已精確計算或未來匯兌不再波動。 年報現金流量表另列未實現匯兌調整，與業外附註的全部匯兌口徑不同。2025年度其他收入的其他項為273.853百萬元，項目性質待細分。"
+  },
+  "actuals": [
+    {
+      "id": "npc-2023fy",
+      "period": "2023FY",
+      "fiscalYear": 2023,
+      "quarter": null,
+      "revenue": 42252.578,
+      "grossProfit": 8177.4,
+      "grossMargin": 19.35,
+      "operatingIncome": 6329.982,
+      "operatingMargin": 14.98,
+      "netIncome": 5816.589,
+      "netMargin": 13.77,
+      "eps": 9,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 5816.589,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利5,816,589千元",
+          "sourceId": "npc-src-annual-2024",
+          "location": "年度合併財報損益表及附註六(十二)：歸屬母公司淨利與普通股加權平均股數。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-annual-2024",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2024fy",
+      "period": "2024FY",
+      "fiscalYear": 2024,
+      "quarter": null,
+      "revenue": 32283.331,
+      "grossProfit": 357.698,
+      "grossMargin": 1.11,
+      "operatingIncome": -1266.656,
+      "operatingMargin": -3.92,
+      "netIncome": 203.727,
+      "netMargin": 0.63,
+      "eps": 0.32,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 203.727,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利203,727千元",
+          "sourceId": "npc-src-annual-2024",
+          "location": "年度合併財報損益表及附註六(十二)：歸屬母公司淨利與普通股加權平均股數。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-annual-2024",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2025fy",
+      "period": "2025FY",
+      "fiscalYear": 2025,
+      "quarter": null,
+      "revenue": 40172.99,
+      "grossProfit": 3647.052,
+      "grossMargin": 9.08,
+      "operatingIncome": 1982.415,
+      "operatingMargin": 4.93,
+      "netIncome": 1946.775,
+      "netMargin": 4.85,
+      "eps": 3.01,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1946.775,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利1,946,775千元",
+          "sourceId": "npc-src-annual-2025",
+          "location": "年度合併財報損益表及附註六(十二)：歸屬母公司淨利與普通股加權平均股數。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-annual-2025",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2025q4-derived",
+      "period": "2025Q4",
+      "fiscalYear": 2025,
+      "quarter": 4,
+      "revenue": 11164.589,
+      "grossProfit": 1398.173,
+      "grossMargin": 12.52,
+      "operatingIncome": 962.954,
+      "operatingMargin": 8.63,
+      "netIncome": 1201.859,
+      "netMargin": 10.76,
+      "eps": 1.86,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1201.859,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "FY減9M推導歸屬母公司淨利1,201,859千元",
+          "sourceId": "npc-src-annual-2025",
+          "location": "FY2025歸母淨利1,946.775百萬元減2025年前三季744.916百萬元，推導Q4歸母淨利1,201.859百萬元。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-q3-2026",
+          "location": "2025年前三季EPS附註：基本加權平均股數646,166千股；Q4為推導EPS，非單季公告值。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2026q1",
+      "period": "2026Q1",
+      "fiscalYear": 2026,
+      "quarter": 1,
+      "revenue": 11177.241,
+      "grossProfit": 1771.445,
+      "grossMargin": 15.85,
+      "operatingIncome": 1352.237,
+      "operatingMargin": 12.1,
+      "netIncome": 1308.626,
+      "netMargin": 11.71,
+      "eps": 2.03,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1308.626,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利（百萬元）",
+          "sourceId": "npc-src-q1-2026",
+          "location": "合併損益表及附註六(十二)：歸屬母公司淨利。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-q1-2026",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2026q2",
+      "period": "2026Q2",
+      "fiscalYear": 2026,
+      "quarter": 2,
+      "revenue": 13575.475,
+      "grossProfit": 3359.61,
+      "grossMargin": 24.75,
+      "operatingIncome": 2899.368,
+      "operatingMargin": 21.36,
+      "netIncome": 2261.784,
+      "netMargin": 16.66,
+      "eps": 3.5,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 2261.784,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利（百萬元）",
+          "sourceId": "npc-src-q2-2026",
+          "location": "合併損益表及附註六(十二)：歸屬母公司淨利。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-q2-2026",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    },
+    {
+      "id": "npc-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 16378.267,
+      "grossProfit": 4800.893,
+      "grossMargin": 29.31,
+      "operatingIncome": 4322.646,
+      "operatingMargin": 26.39,
+      "netIncome": 3297.737,
+      "netMargin": 20.13,
+      "eps": 5.1,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "IFRS consolidated; basic EPS attributable to owners of the parent; TWD/share",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3297.737,
+          "currency": "TWD",
+          "scale": "million",
+          "label": "歸屬母公司普通股權益持有人淨利（百萬元）",
+          "sourceId": "npc-src-q3-2026",
+          "location": "合併損益表及附註六(十二)：歸屬母公司淨利。"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 646.166,
+          "scale": "million",
+          "label": "加權平均普通股股數646,166千股",
+          "sourceId": "npc-src-q3-2026",
+          "location": "EPS附註六(十二)：普通股加權平均流通股數646,166千股。"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "nanya-pcb-8046"
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "year": 2026,
+      "month": 1,
+      "revenue": 3720,
+      "mom": -5.2,
+      "yoy": 44.97
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "revenue": 3166,
+      "mom": -14.89,
+      "yoy": 12.83
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "revenue": 4291,
+      "mom": 35.53,
+      "yoy": 39.05
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "revenue": 4451,
+      "mom": 3.73,
+      "yoy": 39.49
+    },
+    {
+      "year": 2026,
+      "month": 5,
+      "revenue": 4440,
+      "mom": -0.25,
+      "yoy": 35.82
+    },
+    {
+      "year": 2026,
+      "month": 6,
+      "revenue": 4684,
+      "mom": 5.5,
+      "yoy": 50.03
+    },
+    {
+      "year": 2026,
+      "month": 7,
+      "revenue": 5440,
+      "mom": 16.14,
+      "yoy": 50.23
+    },
+    {
+      "year": 2026,
+      "month": 8,
+      "revenue": 5353,
+      "mom": -1.6,
+      "yoy": 40.61
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "revenue": 5586,
+      "mom": 4.35,
+      "yoy": 57.84
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "revenue": 6288.839,
+      "mom": 12.585860329090682,
+      "yoy": 69.67407659622229
+    }
+  ],
+  "segments": [
+    {
+      "period": "2026Q3",
+      "segment": "電路板",
+      "revenue": 15942.371,
+      "share": 97.34,
+      "isEstimate": false
+    },
+    {
+      "period": "2026Q3",
+      "segment": "其他",
+      "revenue": 435.896,
+      "share": 2.66,
+      "isEstimate": false
+    },
+    {
+      "period": "2026YTD9M",
+      "segment": "電路板",
+      "revenue": 40024.948,
+      "share": 97.31,
+      "isEstimate": false
+    },
+    {
+      "period": "2026YTD9M",
+      "segment": "其他",
+      "revenue": 1106.035,
+      "share": 2.69,
+      "isEstimate": false
+    }
+  ],
+  "forecasts": [
+    {
+      "fiscalYear": 2026,
+      "scenario": "bear",
+      "revenue": 57519.822,
+      "grossMargin": 23.82,
+      "netIncome": 8845.021,
+      "eps": 13.69,
+      "optoShare": null,
+      "notes": "Q4營收16,388.839百萬元，毛利率23%、費用率5.50%、業外-160百萬元、稅率27%、非控制權益0百萬元。加計前三季歸母6,868.147百萬元。基礎股數646.166百萬股；EPS 13.69元。"
+    },
+    {
+      "fiscalYear": 2026,
+      "scenario": "consensus",
+      "revenue": 59619.822,
+      "grossMargin": 24.72,
+      "netIncome": 9849.472,
+      "eps": 15.24,
+      "optoShare": null,
+      "notes": "Q4營收18,488.839百萬元，毛利率26%、費用率4.50%、業外+0百萬元、稅率25%、非控制權益0百萬元。加計前三季歸母6,868.147百萬元。基礎股數646.166百萬股；EPS 15.24元。"
+    },
+    {
+      "fiscalYear": 2026,
+      "scenario": "bull",
+      "revenue": 61019.822,
+      "grossMargin": 25.73,
+      "netIncome": 10779.815,
+      "eps": 16.68,
+      "optoShare": null,
+      "notes": "Q4營收19,888.839百萬元，毛利率29%、費用率3.75%、業外+125百萬元、稅率24%、非控制權益0百萬元。加計前三季歸母6,868.147百萬元。基礎股數646.166百萬股；EPS 16.68元。"
+    },
+    {
+      "fiscalYear": 2027,
+      "scenario": "bear",
+      "revenue": 60000,
+      "grossMargin": 22,
+      "netIncome": 6314.5,
+      "eps": 9.77,
+      "optoShare": null,
+      "notes": "全年營收60,000.000百萬元，毛利率22%、費用率7.00%、業外-350百萬元、稅率27%、非控制權益0百萬元。基礎股數646.166百萬股；EPS 9.77元。"
+    },
+    {
+      "fiscalYear": 2027,
+      "scenario": "consensus",
+      "revenue": 68562.795,
+      "grossMargin": 26,
+      "netIncome": 10798.64,
+      "eps": 16.71,
+      "optoShare": null,
+      "notes": "全年營收68,562.795百萬元，毛利率26%、費用率5.00%、業外+0百萬元、稅率25%、非控制權益0百萬元。基礎股數646.166百萬股；EPS 16.71元。"
+    },
+    {
+      "fiscalYear": 2027,
+      "scenario": "bull",
+      "revenue": 77505.769,
+      "grossMargin": 28,
+      "netIncome": 14327.052,
+      "eps": 22.17,
+      "optoShare": null,
+      "notes": "全年營收77,505.769百萬元，毛利率28%、費用率4.00%、業外+250百萬元、稅率24%、非控制權益0百萬元。基礎股數646.166百萬股；EPS 22.17元。"
+    }
+  ],
+  "signals": [
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "整體研究判讀",
+      "status": "yellow",
+      "valueText": "黃燈｜營收與營業獲利快速回升，現金轉換和產品組合仍待驗證",
+      "notes": "基本面證據成熟度燈號，不是股價評等。"
+    },
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "營收動能",
+      "status": "green",
+      "valueText": "2026/10 62.89億元；YoY +69.67%；1–10月YoY +44.95%",
+      "notes": "10月用TWSE精確值；1–9月月趨勢採公司IR整百萬元公布數。"
+    },
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "毛利率與營業槓桿",
+      "status": "yellow",
+      "valueText": "2026Q3 GM 29.31%；OPM 26.39%",
+      "notes": "Q1到Q3連續改善，但目前僅一季毛利率超過25%，尚未證明穩態。"
+    },
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "現金轉換",
+      "status": "yellow",
+      "valueText": "2026年前三季CFO／歸母淨利約84%",
+      "notes": "營運資金吸收74.86億元，主要涉及應收、存貨及合約負債變動。"
+    },
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "盈餘品質／業外",
+      "status": "yellow",
+      "valueText": "2024年業外占比顯著，2025年度及個別季度持續追蹤；常態EPS尚待量化",
+      "notes": "匯兌及補助已追至財報附註；逐項稅後EPS無法可靠量化，常態EPS列待驗證。"
+    },
+    {
+      "asOfDate": "2026-12-02",
+      "metric": "新產品／產能兌現",
+      "status": "yellow",
+      "valueText": "公司稱1.6T交換器載板於2026Q2量產；產能與收入未揭露",
+      "notes": "11月27日法說展望Q4量產AI ASIC等產品，產能與個別產品收入待揭露。"
+    }
+  ],
+  "capacity": [
+    {
+      "label": "1.6T交換器應用載板量產",
+      "equipment": "ABF／高階IC載板產線",
+      "technology": "1.6T switch application substrate",
+      "deltaUnits": null,
+      "baseUnits": null,
+      "expectedOnlineDate": "2026-Q2",
+      "status": "公司稱已量產",
+      "notes": "公司簡報的管理層陳述；未揭露名目/有效產能、良率、出貨量、客戶或營收。量產不等於已知利用率或獲利貢獻。"
+    },
+    {
+      "label": "AI伺服器ASIC／CPU與高速交換器用高層數ABF開發",
+      "equipment": "ABF載板產線與客戶共同開發",
+      "technology": "大型尺寸／高層數IC載板",
+      "deltaUnits": null,
+      "baseUnits": null,
+      "expectedOnlineDate": "未揭露",
+      "status": "開發中；時程待驗證",
+      "notes": "法說PDF第7頁展望Q4量產AI ASIC等產品。第12頁另述新世代ASIC、CPU與高速交換器高層數載板開發；個別開發案認證、產能、良率與收入貢獻待揭露。"
+    }
+  ],
+  "catalysts": [
+    {
+      "title": "月營收延續高檔並保持年增",
+      "impact": "high",
+      "status": "active",
+      "notes": "10月營收年增69.67%；觀察11–12月是否維持近期規模，並確認營收穿透至毛利及營業現金流。"
+    },
+    {
+      "title": "1.6T交換器與AI伺服器高階載板放量",
+      "impact": "high",
+      "status": "monitor",
+      "notes": "公司稱1.6T交換器載板於2026Q2量產，並開發AI伺服器ASIC/CPU與高速交換器高層ABF；等待產品別收入、毛利或可核對出貨證據。"
+    },
+    {
+      "title": "毛利率改善維持並轉成現金",
+      "impact": "high",
+      "status": "monitor",
+      "notes": "Q1至Q3毛利率逐季提升；追蹤高階組合、折舊與現金回收，不將單季高點直接年化。"
+    }
+  ],
+  "risks": [
+    {
+      "title": "應收、存貨與合約負債使現金轉換落後",
+      "impact": "high",
+      "probability": "medium",
+      "status": "watch",
+      "notes": "2026年前三季營運資金變動吸收74.86億元；應收及存貨較2025年底增加，合約負債下降。若出貨未轉為回款，帳面獲利可能先於現金流。"
+    },
+    {
+      "title": "匯兌與政府補助造成業外及EPS波動",
+      "impact": "high",
+      "probability": "medium",
+      "status": "watch",
+      "notes": "2024年匯兌利益5.57億元、政府補助2.87億元；2025全年匯兌損失1.58億元，而2025年前三季匯兌損失4.07億元，期間變化顯著。未有逐項稅後歸屬前不調整法定EPS。"
+    },
+    {
+      "title": "高毛利產品組合、利用率與折舊未充分量化",
+      "impact": "high",
+      "probability": "medium",
+      "status": "watch",
+      "notes": "財報未按ABF、BT及一般PCB拆分收入，簡報也未披露新產品產能/良率/稼動率；若營收回升主要來自較低毛利品項，獲利率可能回落。 2023–2025年取得設備支出約117.79、23.79、24.22億元，折舊約58.96、64.60、68.94億元。需求成長所需資本支出與既有產能餘裕待確認。"
+    },
+    {
+      "title": "伺服器與網通資本支出、認證及供需循環",
+      "impact": "medium-high",
+      "probability": "medium",
+      "status": "monitor",
+      "notes": "公司對資料中心、伺服器和交換器需求的說明屬管理層觀點；客戶平台時程、供應商導入與終端支出變化會影響出貨延續。"
+    }
+  ],
+  "reports": [
+    {
+      "id": "nanya-pcb-8046-full-v1",
+      "title": "南亞電路板 8046｜PCB與高階IC載板研究",
+      "slug": "nanya-pcb-8046",
+      "summary": "2026Q3營收163.78億元、EPS 5.10元；10月營收62.89億元、年增69.67%。基本面快速回升，整體維持黃燈，待現金轉換、業外品質與產品貢獻持續驗證。 估值更新至12月1日收盤。",
+      "thesis": "高階伺服器／交換器需求 → ABF與PCB產品開發及量產 → 有效產能與產品組合 → 毛利率及營業利益 → 歸母EPS與營業現金流。",
+      "status": "published",
+      "version": "1.1",
+      "htmlPath": "/research/reports/nanya-pcb-8046.html",
+      "pdfPath": null,
+      "publishedAt": "2026-12-02"
+    }
+  ]
+}

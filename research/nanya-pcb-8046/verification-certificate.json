@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "algorithm": "Ed25519",
+  "keyId": "ed25519-09b536465ce2908f",
+  "payloadHash": "4c30a2cf4ddbd0acfcc6814ff6ab447415374c4720ba56bdc3410510a0e56831",
+  "payload": {
+    "schemaVersion": "1.0.0",
+    "policyVersion": "1.0.0",
+    "slug": "nanya-pcb-8046",
+    "status": "PASS",
+    "deterministicStatus": "PASS",
+    "modelInvoked": true,
+    "model": "gemini-4-neon-high",
+    "reviewProvider": "agy-gemini",
+    "assuranceLevel": "independent-model-review",
+    "fallbackReason": "",
+    "agyVersion": "1.5.21",
+    "reviewedAtUtc": "2026-12-01T23:36:57Z",
+    "packageVersion": "1.1.0",
+    "reportVersion": "1.1",
+    "asOfDate": "2026-12-02",
+    "packageHash": "509dd004c6c33026fb336f0917cadcbb109188d0e24557aa69478ff41ee2609f",
+    "manifestHash": "d5e2fe006f473376349f3700a03f285d3dd13df534b376235bc31b4d31e88ae2",
+    "profileHash": "c2fb042a3d40024c6f7f15ae748c0efef33c85f541d194166905f548c64e2fda",
+    "sourceHash": "2329b67f54b289daaa4c5d6fc63379182c4ca00697b01f76bd359a67cf59af3e",
+    "reportHash": "d96f8306a99a3310510f8268a1cb270772c49e2c2fdab69f1d548b0110fdaa75",
+    "policyHash": "65464db76c282a7acf6fe32d1f82065e0c4d1144aed78cec6929f49d82df3966",
+    "verifierCodeHash": "7525e2591ea49b522e4c27719037389ce06dc0b3bea3f249ef34ed8c023c56f2",
+    "evidenceHash": "6cd2cc7de5f8dd117366e3fb9f476b643c988663f914e39d6e55a5bf22e2cfe2",
+    "recomputeHash": "6abd89400dc73c4fc6bf05a6900acf1ff90a44806d8e2802f03b68b19070d497",
+    "checksHash": "962ed68c69c2ba8f6a6c27d366dc8097ddcb9bd726ba034f63cf0d029e77764a",
+    "reviewRecordHash": "58d7c5a3bd0bc831e14992eb284f3fe81e26f5318747d50e9bbf6c3e766820aa",
+    "promptSha256": "e1f31d1ac8f743d700088204a616c75504a63e83f0333371fe5af6300d0d69dd",
+    "responseSha256": "0319aedaf3ae3f183a3450f4f553bc0877f734eb0bdcc4ae149c5c0a215c1aeb",
+    "findingCounts": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 5
+    }
+  },
+  "signature": "hx/JByIilk3nqiQp2Ie4w1GpzOc+FYzSrn7L2xqMe0C3vwF3q40odDOe9Wfv+cLJ/ZPv5tIrhnM0ZpZGDZaBAw=="
+}

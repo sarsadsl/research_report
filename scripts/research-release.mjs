@@ -147,10 +147,10 @@ async function publishThroughGitHub({ slug, files, record, save }) {
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    publish: { type: "boolean" }, "evidence-dir": { type: "string" },
+    publish: { type: "boolean" }, "evidence-dir": { type: "string" }, "agy-model": { type: "string" },
   } });
   const [slug] = positionals;
-  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--publish]");
+  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--agy-model MODEL] [--publish]");
   assertSafeSlug(slug);
   const dir = `research/${slug}`;
   const releases = `.research-verification/${slug}/releases`;
@@ -159,13 +159,14 @@ async function main() {
   const record = { slug, status: "BLOCKED", reviews: [], repairs: [] };
   const save = () => writeFile(`${auditDir}/release.json`, JSON.stringify(record, null, 2) + "\n");
   const validationArgs = values["evidence-dir"] ? ["--evidence-dir", values["evidence-dir"]] : [];
+  const modelArgs = values["agy-model"] ? ["--agy-model", values["agy-model"]] : [];
   try {
     let requirePrimaryClearance = await hasUnclearedPrimaryFinding(releases);
     for (let round = 0; round <= 2; round++) {
       const attemptDir = `${auditDir}/attempt-${round}`;
       await mkdir(attemptDir);
       record.review = JSON.parse(command("python", ["-m", "verification.auto_review", slug,
-        "--output", `${attemptDir}/agy-review.json`, ...validationArgs], { allowBlocked: true }));
+        "--output", `${attemptDir}/agy-review.json`, ...validationArgs, ...modelArgs], { allowBlocked: true }));
       record.reviews.push(record.review);
       await save();
       const severities = record.review.findingSummary?.severityCounts ?? {};
