@@ -201,7 +201,7 @@ function forecastRead(vm,year){
   return bullets([
     headline?`${scenarioLabel(headline.scenario)}情境 ${year}F 營收 ${num(headline.revenue,1)} 百萬、EPS ${num(headline.eps)} 元。`:null,
     `悲觀到樂觀的 ${year}F EPS 區間為 ${range(rows.map(row=>row.eps),value=>num(value))} 元，代表結果對需求與產品組合有明顯敏感度。`,
-    headline&&Number.isFinite(headline[focus.field])?`${focus.label} ${scenarioLabel(headline.scenario)}情境為 ${metricValue(focus.field,headline[focus.field])}，需和實績揭露一起追蹤。`:null,
+    headline&&focus.field!=="eps"&&Number.isFinite(headline[focus.field])?`${focus.label} ${scenarioLabel(headline.scenario)}情境為 ${metricValue(focus.field,headline[focus.field])}，需和實績揭露一起追蹤。`:null,
     ...sortScenarios(rows).filter(row=>row.notes).map(row=>`${scenarioLabel(row.scenario)}假設：${row.notes}`),
   ]);
 }
@@ -559,6 +559,36 @@ content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabil
         content:eq01DeepDive(vm, "trace"),
       },
     );
+  }
+  const quarters = vm.dashboard.brokerReview ?? [];
+  const valuation = vm.earningsQuality?.valuation;
+  if (valuation?.epsBasis === "forecast" && valuation.scenarios?.length) {
+    const rows = valuation.scenarios;
+    const multiples = [...new Set(rows.map(row => row.multiple))].sort((a,b) => a-b);
+    const scenarios = [...new Set(sortScenarios(rows).map(row => row.scenario))];
+    const matrix = scenarios.map(scenario => {
+      const entries = rows.filter(row => row.scenario === scenario);
+      const prices = multiples.map(multiple => num(entries.find(row => row.multiple === multiple)?.impliedPrice, 2));
+      return `<tr><td>${esc(scenarioLabel(scenario))}</td><td>${num(entries[0].eps, 2)}</td>${prices.map(price => `<td>${price}</td>`).join("")}</tr>`;
+    }).join("");
+    pages.splice(pages.length - 1, 0, {
+      section: standardSection("standard-valuation", "2027 本益比與獲利敏感度", ["earningsQuality"], false),
+      content: module("VALUATION", "自建 EPS × 本益比（股價以新台幣元表示）",
+        table(["情境", "EPS（元）", ...multiples.map(multiple => `${multiple} 倍`)], matrix), "wide") +
+        module("ASSUMPTIONS", "試算基礎", esc(valuation.notes), "note"),
+    });
+  }
+  for (let i = 0; i < quarters.length; i += 2) {
+    const group = quarters.slice(i, i + 2);
+    const period = group.map(row => row.period).join("、");
+    const content = group.map(row =>
+      module("狼友小站券商研究", row.period, bullets(row.reports), "wide") +
+      module("財報核對", "實績與仍待驗證的假設", esc(row.assessment), "note")
+    ).join("");
+    pages.splice(pages.length - 1, 0, {
+      section: standardSection(`broker-review-${i + 1}`, `券商觀點與實績｜${period}`, [], false),
+      content,
+    });
   }
   return pages;
 }
