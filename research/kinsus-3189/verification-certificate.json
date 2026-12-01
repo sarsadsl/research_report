@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "algorithm": "Ed25519",
+  "keyId": "ed25519-09b536465ce2908f",
+  "payloadHash": "bcc17c1117bb5afe790ccb24b3717f812896ceb802f45258c29f2b03b32aabca",
+  "payload": {
+    "schemaVersion": "1.0.0",
+    "policyVersion": "1.0.0",
+    "slug": "kinsus-3189",
+    "status": "PASS",
+    "deterministicStatus": "PASS",
+    "modelInvoked": true,
+    "model": "gemini-4-neon-high",
+    "reviewProvider": "agy-gemini",
+    "assuranceLevel": "independent-model-review",
+    "fallbackReason": "",
+    "agyVersion": "1.5.21",
+    "reviewedAtUtc": "2026-12-01T23:52:43Z",
+    "packageVersion": "1.1.0",
+    "reportVersion": "1.1",
+    "asOfDate": "2026-12-02",
+    "packageHash": "9aa35edab8325a6350d08a024d7a9d6080ea21735fd8904f39a6ad0e167b701e",
+    "manifestHash": "0f67ab68941391230d47ec817390c11eb01f02c6862bf31b8f171e6dbec63fae",
+    "profileHash": "ad1cdcfa7b2e2d30e8885986409799c75ca7957efcd4359b898106a222dd2563",
+    "sourceHash": "b4aba92b1d99eeb4472780305b549d9ccf4900505c4fe536c22284ba074b34da",
+    "reportHash": "94a43b42bfb242e501d7b0484e8f8eec497c6436d67fafec832205d207f9482a",
+    "policyHash": "65464db76c282a7acf6fe32d1f82065e0c4d1144aed78cec6929f49d82df3966",
+    "verifierCodeHash": "7525e2591ea49b522e4c27719037389ce06dc0b3bea3f249ef34ed8c023c56f2",
+    "evidenceHash": "da268e1bde7d9b8750b386cb3438f3596a0f056f3f6e0cbffc783e8d76934397",
+    "recomputeHash": "174c78a2eb80ec6080471784d9e6557da4dc511ff27f3c9700e086d69008a8ed",
+    "checksHash": "74aceb5e0a8a84fba7a723f70d5ce33e3c80eae37e5fba737fbace5b8ca42fc3",
+    "reviewRecordHash": "dd75a7c7cd3a720bf9f5b563bf7d48c4d07a9364c7d9e446858a088fd8fbfc40",
+    "promptSha256": "b94e78469122ccb7e9fe8f32b0eb905c5c48f7a64fec91f1edaf5998995c50e3",
+    "responseSha256": "7bef866945a23f10c1bd27450a30c515e97cb52d55fbcb633c971c755326ad8f",
+    "findingCounts": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 3
+    }
+  },
+  "signature": "0p3aN4wzkMSFmh4LAcKCMdYtyMCQ/pxd9QC7xpAvPBhR67JN/4scqF8j4gkfftvzU1DUtS4SGgh3rKhPlfJBCw=="
+}

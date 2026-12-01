@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "ticker": "3189",
+  "market": "TW",
+  "slug": "kinsus-3189",
+  "reportVersion": "1.1",
+  "output": {
+    "dashboard": true,
+    "fullReport": true,
+    "standalone": true
+  },
+  "quality": {
+    "checkOverflow": true,
+    "checkOverlap": true,
+    "checkSources": true,
+    "desktopTest": true,
+    "mobileTest": true,
+    "offlineStandaloneTest": true
+  }
+}
