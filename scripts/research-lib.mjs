@@ -209,6 +209,19 @@ function validateDomain(manifest, pkg, errors) {
   if (manifest.output.standalone && !manifest.output.fullReport) errors.push("manifest: standalone requires fullReport");
 
   const dashboard = pkg.dashboard;
+  if (dashboard.anonymousBrokerEps) {
+    const {asOf, rows} = dashboard.anonymousBrokerEps;
+    const parsed = new Date(asOf);
+    if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== asOf || asOf > pkg.asOfDate) {
+      errors.push("dashboard.anonymousBrokerEps: invalid or future sample cutoff");
+    }
+    duplicateKeys(rows, (row) => row.fiscalYear + "|" + row.group, "dashboard.anonymousBrokerEps.rows", errors);
+    for (const row of rows) {
+      if (row.sampleCount < 2 ? row.median !== null : !Number.isFinite(row.median)) {
+        errors.push("dashboard.anonymousBrokerEps: exclude single-sample values; a published aggregate requires two usable estimates");
+      }
+    }
+  }
   for (const year of dashboard.headlineForecastYears) {
     if (!pkg.forecasts.some((row) => row.fiscalYear === year && row.scenario === dashboard.forecastScenario)) {
       errors.push(`dashboard: missing ${year} ${dashboard.forecastScenario} forecast`);

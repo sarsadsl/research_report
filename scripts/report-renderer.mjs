@@ -619,10 +619,21 @@ content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabil
       content:module("EARNINGS PER SHARE","實績與基本 EPS",actualTable(vm),"wide")};
     pages[6]={section:standardSection("public-actual-notes","公開揭露核對",["claims"]),
       content:module("DISCLOSURE","資料核對重點",bullets(vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text)),"wide")};
-    pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
+    if(vm.dashboard.anonymousBrokerEps){
+      pages[7]={section:standardSection("anonymous-broker-eps","EPS 預估矩陣｜匿名券商彙整",[],false),
+        content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
+          +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
+    }else pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
       content:module("EVIDENCE SCOPE","本公開版不提供預估",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p><p class="narrative">${esc(vm.dashboard.currentView)}</p>`,"wide")};
   }
   return pages;
+}
+
+function anonymousBrokerEpsTable(aggregate){
+  const group={domestic:"內資券商",foreign:"外資券商","investment-bank":"投行"};
+  const rows=aggregate.rows.map(row=>`<tr><td>${row.fiscalYear}F</td><td>${esc(group[row.group])}</td><td>${row.sampleCount} 家</td><td>${row.median==null?"樣本不足":num(row.median,2)}</td></tr>`).join("");
+  return table(["年度","預估來源類型","有效樣本數","EPS 中位數（元）"],rows,"anonymous-broker-eps")
+    +`<p class="narrative">資料截至 ${esc(aggregate.asOf)}。每家機構同年度只計一筆；同份資料口徑不一致者排除。兩家樣本的中位數是兩數平均，不代表市場共識或公司指引。</p>`;
 }
 
 function sourceIds(vm,s){return [...new Set(s.payloadRefs.flatMap(ref=>ref==="earningsQuality"&&vm.earningsQuality

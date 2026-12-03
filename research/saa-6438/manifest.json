@@ -3,7 +3,7 @@
   "ticker": "6438",
   "market": "TW",
   "slug": "saa-6438",
-  "reportVersion": "1.0.8",
+  "reportVersion": "1.0.9",
   "output": {
     "dashboard": true,
     "fullReport": true,
