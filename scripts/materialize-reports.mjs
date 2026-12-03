@@ -5,6 +5,8 @@ import { gunzipSync } from "node:zlib";
 import { buildReportViewModel, injectFullReportMetadata, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
 
 const root=process.cwd();
+const withdrawn=JSON.parse(await readFile(new URL("../lib/research/withdrawn-reports.json", import.meta.url),"utf8"));
+if (!Array.isArray(withdrawn) || !withdrawn.every(slug=>typeof slug==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) throw new Error("Invalid withdrawn report list");
 const requested=process.argv.slice(2);
 const slugs=requested.length?requested:(await readdir(join(root,"research"),{withFileTypes:true})).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
 const digest=value=>createHash("sha256").update(value).digest("hex");
@@ -30,6 +32,10 @@ async function renderBaseline(pkg,profileName,profile){
 
 let written=0;
 for(const slug of slugs){
+  if(withdrawn.includes(slug)){
+    if(requested.length) throw new Error("Report is withdrawn: "+slug);
+    continue;
+  }
   const directory=join(root,"research",slug);
   let pkg,profiles;
   try{
