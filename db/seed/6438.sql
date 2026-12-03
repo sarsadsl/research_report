@@ -73,7 +73,7 @@ ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,source_type=exclude
 INSERT INTO research_reports
 (id,company_id,title,slug,summary,thesis,status,version,html_path,pdf_path,created_at,updated_at,published_at)
 VALUES
-('saa-report-1','saa-6438','迅得 6438｜官方財務與營收追蹤','saa-6438','本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。','分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。','published','1.0.7','/research/reports/saa-6438.html',NULL,'2026-12-02','2026-12-02','2026-12-03')
+('saa-report-1','saa-6438','迅得 6438｜官方財務與營收追蹤','saa-6438','本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。','分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。','published','1.0.8','/research/reports/saa-6438.html',NULL,'2026-12-02','2026-12-02','2026-12-03')
 ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,title=excluded.title,slug=excluded.slug,summary=excluded.summary,thesis=excluded.thesis,status=excluded.status,version=excluded.version,html_path=excluded.html_path,pdf_path=excluded.pdf_path,created_at=excluded.created_at,updated_at=excluded.updated_at,published_at=excluded.published_at;
 
 INSERT INTO research_report_sections

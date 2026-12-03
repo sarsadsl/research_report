@@ -338,3 +338,14 @@ test("Gogolook scenarios recalculate from disclosed public-model assumptions",as
     assert.equal(y27.eps,round(ni27/36,2));
   }
 });
+
+test("public actuals chooses the same latest quarter regardless of period collation", async () => {
+  const pkg=JSON.parse(await readFile("research/saa-6438/research-package.json","utf8"));
+  const profile=JSON.parse(await readFile("research/saa-6438/report-profiles.json","utf8")).profiles["full-research"];
+  assert.equal(buildReportViewModel(pkg,"full-research",profile).latestActual.period,"2026Q3");
+  const rendered=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
+  const reverse={...pkg, actuals:[...pkg.actuals].reverse()};
+  assert.equal(buildReportViewModel(reverse,"full-research",profile).latestActual.period,"2026Q3");
+  assert.doesNotMatch(rendered,/相較 2026年前三季累計|較 2026年前三季累計|較 2026Q3 \+183\.5%/);
+  assert.match(rendered,/<small>2026Q3 EPS<\/small>/);
+});

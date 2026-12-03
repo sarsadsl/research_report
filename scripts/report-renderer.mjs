@@ -54,8 +54,32 @@ export function validateReportProfiles(doc){
   return true;
 }
 
+// Public actuals: compare recognized periods by fiscal coordinates, never host ICU collation.
+function officialActualPeriod(row){
+  const p=String(row.period??"");
+  const quarterly=/^(\d{4})Q([1-4])$/.exec(p);
+  if(quarterly)return {kind:"quarter", year:Number(quarterly[1]), order:Number(quarterly[2])};
+  const calendar=/^(\d{4})/.exec(p);
+  return {kind:/累計|YTD/i.test(p)?"ytd":"other",year:Number(calendar?.[1]??0),order:0};
+}
+const actualsOnly=vm=>vm.dashboard.forecastScenario==="public-disclosures-only";
+const codeOrder=(a,b)=>a===b?0:a<b?-1:1;
+function orderedActuals(vm){
+  if(!actualsOnly(vm)) return [...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
+  return [...vm.actuals].sort((a,b)=>{
+    const x=officialActualPeriod(a),y=officialActualPeriod(b);
+    return x.year-y.year||x.order-y.order||codeOrder(a.period,b.period)||codeOrder(a.id,b.id);
+  });
+}
+function headlineActuals(vm){
+  const rows=orderedActuals(vm);
+  if(!actualsOnly(vm))return rows;
+  const quarterRows=rows.filter(row=>officialActualPeriod(row).kind==="quarter");
+  return quarterRows.length?quarterRows:rows.filter(row=>officialActualPeriod(row).kind===officialActualPeriod(rows.at(-1)??{}).kind);
+}
+
 export function buildReportViewModel(pkg,profileName,profile){
-  const latestActual=[...pkg.actuals].sort((a,b)=>b.period.localeCompare(a.period))[0];
+  const latestActual=actualsOnly(pkg)?headlineActuals(pkg).at(-1):[...pkg.actuals].sort((a,b)=>b.period.localeCompare(a.period))[0];
   const headlineForecasts=pkg.dashboard.headlineForecastYears.map(year=>pkg.forecasts.find(r=>r.fiscalYear===year&&r.scenario===pkg.dashboard.forecastScenario)).filter(Boolean);
   const ranking=[...pkg.signalSnapshots].sort((a,b)=>score[b.status]-score[a.status]||a.metric.localeCompare(b.metric,"zh-TW")).map((r,i)=>({...r,rank:i+1,score:score[r.status],label:labels[r.status]}));
   const marketData=pkg.dashboard.demandOutlook?.length||pkg.dashboard.competitorComparison?.length?{demandOutlook:pkg.dashboard.demandOutlook??[],competitorComparison:pkg.dashboard.competitorComparison??[]}:{};
@@ -148,7 +172,7 @@ function monthlyTable(vm){
 }
 
 function financialChangeMetrics(vm){
-  const rows=[...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
+  const rows=headlineActuals(vm);
   const latest=rows.at(-1),previous=rows.at(-2);
   return metrics([
     metric("最新營收變化",signedPct(latest&&previous?((latest.revenue/previous.revenue)-1)*100:null),"相較前一實績期間"),
@@ -160,13 +184,13 @@ function financialChangeMetrics(vm){
 
 function profitabilityTable(vm){
   return table(["期間","毛利","毛利率","營業利益","營益率","淨利率","EPS"],makeRows(
-    [...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period)).slice(-4),
+    orderedActuals(vm).slice(-4),
     [r=>esc(r.period),r=>num(r.grossProfit,1),r=>pct(r.grossMargin),r=>num(r.operatingIncome,1),r=>pct(r.operatingMargin),r=>pct(r.netMargin),r=>num(r.eps)]
   ));
 }
 
 function profitabilityRead(vm){
-  const rows=[...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
+  const rows=headlineActuals(vm);
   const latest=rows.at(-1),previous=rows.at(-2);
   return bullets([
     latest?`${latest.period} 毛利率 ${pct(latest.grossMargin)}、營益率 ${pct(latest.operatingMargin)}、淨利率 ${pct(latest.netMargin)}。`:null,
@@ -298,7 +322,7 @@ function outlineGrid(yearA,yearB){
 }
 
 function actualBridge(vm){
-  const rows=[...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
+  const rows=headlineActuals(vm);
   const latest=rows.at(-1),previous=rows.at(-2);
   const cards=[
     {title:"營收層",body:latest?`${latest.period} 營收 ${num(latest.revenue,1)} 百萬。`:"目前沒有足夠實績。",note:latest&&previous?`較 ${previous.period} ${signedPct((latest.revenue/previous.revenue-1)*100)}。`:"尚無前期比較。"},
@@ -324,7 +348,7 @@ function monthlyMetrics(vm){
 function marginVisual(vm){
   // Keep the profitability chart and table to the same four latest disclosed periods;
   // older financial data remains available in the full actuals section and database.
-  const rows=[...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period)).slice(-4);
+  const rows=orderedActuals(vm).slice(-4);
   const max=Math.max(...rows.flatMap(row=>[row.grossMargin,row.operatingMargin,row.netMargin].filter(Number.isFinite)),50);
   const series=[
     ["gross","毛利率",row=>row.grossMargin],
@@ -471,7 +495,7 @@ function eq01DeepDive(vm, mode = "overview") {
 }
 
 function standardPages(vm){
-  const actuals=[...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
+  const actuals=headlineActuals(vm);
   const latest=actuals.at(-1)??{};
   const months=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month);
   const latestMonth=months.at(-1)??{};
