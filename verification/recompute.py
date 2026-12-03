@@ -1166,6 +1166,20 @@ def _find_target_forecast_metric(
     return float(val), str(chosen.get("scale") or "unit"), chosen
 
 
+def _is_explicit_public_actuals_only(pkg: dict[str, Any]) -> bool:
+    """Only absent forecast/valuation claims are inapplicable; never skip claimed numbers."""
+    dash = pkg.get("dashboard") or {}
+    val = (pkg.get("earningsQuality") or {}).get("valuation") or {}
+    sources = pkg.get("sources") or []
+    return (dash.get("forecastScenario") == "public-disclosures-only"
+            and pkg.get("forecasts") == [] and dash.get("headlineForecastYears") == []
+            and dash.get("cagrCards") == [] and val.get("epsBasis") == "not_applicable"
+            and val.get("doubleCountChecked") is True
+            and set(val).issubset({"epsBasis","doubleCountChecked","notes","prospectiveModelOnly"})
+            and not pkg.get("valuation") and not dash.get("valuation")
+            and bool(sources) and all(s.get("evidenceClass") == "official" for s in sources))
+
+
 def recompute_cagr_checks(
     pkg: dict[str, Any],
     evidence_availability: Any = None,
@@ -1188,6 +1202,13 @@ def recompute_cagr_checks(
     raw_cards = dashboard.get("cagrCards")
     cards_list = raw_cards if isinstance(raw_cards, list) else []
 
+    if _is_explicit_public_actuals_only(pkg):
+        return [_build_check(check_id="cagr.public_actuals_only.not_applicable",
+            category="cagr_recompute", file_path=file_path,
+            json_pointer=make_json_pointer("dashboard", "cagrCards"),
+            expected=[], actual=cards_list, status="PASS",
+            message="No CAGR or forecasts are claimed in this explicit official-actuals-only candidate.",
+            source_ids=[], tolerance=cagr_tol, node_for_hash=dashboard)]
     checks: list[dict[str, Any]] = []
     if not cards_list:
         checks.append(
@@ -1571,6 +1592,14 @@ def recompute_pe_valuation_checks(
     eq_l2 = eq.get("l2") if isinstance(eq.get("l2"), dict) else {}
     eq_periods = eq.get("periods") if isinstance(eq.get("periods"), list) else []
     fallback_sids = _extract_source_ids(eq_l2, *eq_periods)
+
+    if _is_explicit_public_actuals_only(pkg):
+        return [_build_check(check_id="valuation.public_actuals_only.not_applicable",
+            category="pe_valuation", file_path=file_path,
+            json_pointer=make_json_pointer("earningsQuality", "valuation"),
+            expected="not_applicable", actual=eq["valuation"]["epsBasis"], status="PASS",
+            message="No valuation is claimed in this explicit official-actuals-only candidate.",
+            source_ids=fallback_sids, tolerance=val_tol, node_for_hash=eq["valuation"])]
 
     candidate_locations: list[tuple[str, str, dict[str, Any]]] = []
     if isinstance(eq.get("valuation"), dict):

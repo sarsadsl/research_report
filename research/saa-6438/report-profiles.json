@@ -8,7 +8,8 @@
       "sections": [
         "package-sections"
       ],
-      "layoutRepair": "compact-cover-sources"
+      "layoutRepair": "compact-cover-sources",
+      "expectedPages": 16
     }
   }
 }

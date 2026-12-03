@@ -774,3 +774,30 @@ test("signed Codex failover keeps explicitly reduced assurance and rejects prove
     }), /provenance|provider|model|assurance|fallback/i);
   }
 });
+
+test("Codex primary issues a labelled certificate and binds exactly the reviewed public HTML", async (t) => {
+  const f=await createTempFixture(t);
+  const pkg=JSON.parse(await readFile(f.pkgPath,"utf8"));
+  pkg.sources[0].url="https://mopsov.twse.com.tw/example";
+  await writeFile(f.pkgPath,JSON.stringify(pkg));
+  f.setValidatorState(await f.computeValidatorOutput());
+  const reviewedReportHash=sha256Bytes(await readFile(f.reportPath));
+  const primary=f.buildReviewRecord({
+    model:"gpt-5.6-sol", reviewProvider:"codex-primary", assuranceLevel:"internal-primary-review",
+    agyVersion:"", agyMetadata:undefined, reviewerVersion:"codex-cli 1.0.0-test", fallbackReason:"", reviewedReportHash,
+  });
+  const verify={root:f.repoRoot,slug:SLUG,publicKey:f.publicKeyPath,validatorRunner:f.validatorRunner,stdout:captureIo().stdout};
+  const sign={root:f.repoRoot,slug:SLUG,review:f.reviewPath,privateKey:f.privateKeyPath,validatorRunner:f.validatorRunner,stdout:captureIo().stdout};
+  for(const wrong of [{...primary,fallbackReason:"AGY_NOT_FOUND"},{...primary,agyVersion:"agy 1.0"},{...primary,reviewedReportHash:makeHex("different HTML")}]) {
+    await writeFile(f.reviewPath,JSON.stringify(wrong));
+    await assert.rejects(runSignCommand(sign),/provenance|HTML hash/);
+  }
+  await writeFile(f.reviewPath,JSON.stringify(primary));
+  await runSignCommand(sign);
+  const decoded=await runVerifyCommand(verify);
+  assert.equal(decoded.certificate.payload.reviewProvider,"codex-primary");
+  assert.equal(decoded.certificate.payload.reviewerVersion,"codex-cli 1.0.0-test");
+  assert.equal(decoded.certificate.payload.agyVersion,"");
+  await writeFile(f.reportPath,"<article>modified</article>");
+  await assert.rejects(runVerifyCommand(verify),/mismatched reportHash/);
+});

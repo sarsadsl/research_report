@@ -775,7 +775,7 @@ def run_review_command(
         if not isinstance(details, Mapping):
             details = {}
         fallback_safe = (
-            gemini_result.metadata.get("provider") != "codex-fallback"
+            gemini_result.metadata.get("provider") not in {"codex-primary","codex-fallback"}
             and review_failure_code in {
                 "AGY_NOT_FOUND", "AGY_TIMEOUT", "AGY_OS_ERROR",
                 "AGY_VERSION_FAILED", "AGY_VERSION_EMPTY", "AGY_MODELS_FAILED",
@@ -850,6 +850,9 @@ def run_review_command(
         p3_dicts = []
         batches_dicts = []
 
+    provider = gemini_result.metadata.get("provider", "agy-gemini") if gemini_result else "agy-gemini"
+    assurance = {"codex-primary":"internal-primary-review", "codex-fallback":"internal-fallback-review"}.get(provider, "independent-model-review")
+    reviewer_version = str(gemini_result.metadata.get("reviewerVersion") or "") if gemini_result else ""
     record_payload: dict[str, Any] = {
         "schemaVersion": "1.0.0",
         "policyVersion": VERIFICATION_POLICY_VERSION,
@@ -858,10 +861,11 @@ def run_review_command(
         "ok": final_status in (REVIEW_STATUS_PASS, REVIEW_STATUS_PASS_WITH_P2),
         "deterministicStatus": det_status,
         "model": agy_meta_clean["model"],
-        "reviewProvider": "codex-fallback" if gemini_result and gemini_result.metadata.get("provider") == "codex-fallback" else "agy-gemini",
-        "assuranceLevel": "internal-fallback-review" if gemini_result and gemini_result.metadata.get("provider") == "codex-fallback" else "independent-model-review",
+        "reviewProvider": provider,
+        "assuranceLevel": assurance,
+        **({"reviewerVersion": reviewer_version, "reviewedReportHash": (full_report_obj or {}).get("sha256","")} if provider == "codex-primary" else {}),
         "fallbackReason": str(gemini_result.metadata.get("fallbackReason") or "") if gemini_result else "",
-        "agyVersion": agy_meta_clean["agyVersion"],
+        "agyVersion": "" if provider == "codex-primary" else agy_meta_clean["agyVersion"],
         "agyMetadata": agy_meta_clean,
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
@@ -912,10 +916,11 @@ def run_review_command(
         "ok": final_status in (REVIEW_STATUS_PASS, REVIEW_STATUS_PASS_WITH_P2),
         "deterministicStatus": det_status,
         "model": agy_meta_clean["model"],
-        "reviewProvider": "codex-fallback" if gemini_result and gemini_result.metadata.get("provider") == "codex-fallback" else "agy-gemini",
-        "assuranceLevel": "internal-fallback-review" if gemini_result and gemini_result.metadata.get("provider") == "codex-fallback" else "independent-model-review",
+        "reviewProvider": provider,
+        "assuranceLevel": assurance,
+        **({"reviewerVersion": reviewer_version, "reviewedReportHash": (full_report_obj or {}).get("sha256","")} if provider == "codex-primary" else {}),
         "fallbackReason": str(gemini_result.metadata.get("fallbackReason") or "") if gemini_result else "",
-        "agyVersion": agy_meta_clean["agyVersion"],
+        "agyVersion": "" if provider == "codex-primary" else agy_meta_clean["agyVersion"],
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
         "fallbackSafe": fallback_safe,
