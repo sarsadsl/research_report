@@ -2,7 +2,7 @@
 // Public outputs have no access to verifier-only evidence. New hosts require an explicit code review.
 const publicHosts = new Set([
   "mops.twse.com.tw", "mopsov.twse.com.tw", "openapi.twse.com.tw",
-  "www.twse.com.tw", "www.saa-symtek.com", "saa-symtek.com",
+  "www.twse.com.tw", "doc.twse.com.tw", "www.saa-symtek.com", "saa-symtek.com",
 ]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
