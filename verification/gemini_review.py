@@ -933,15 +933,31 @@ def split_review_context_into_batches(
             "sourceEvidence": [],
         })
 
+    # A chart referencing a single collection belongs in the same batch as
+    # its actual rows and their original evidence, not a standalone chart batch.
+    published_sections = {str(sec.get("id")): sec for sec in pkg.get("sections", []) if isinstance(sec, Mapping)}
+    linked_by_collection: dict[str, list[Mapping[str, Any]]] = {}
+    linked_ids: set[str] = set()
+    if couple_claims_to_sources:
+        for sec in report_sections:
+            refs = sec.get("payloadRefs") or []
+            sec_id = str(sec.get("id") or sec.get("sectionId"))
+            if sec.get("type") in {"bar-chart", "line-chart"} and len(refs) == 1 and refs[0] in package_collection_keys and isinstance(pkg[refs[0]], list):
+                # Use authored metadata, without the inferred whole-collection source list.
+                authored = published_sections.get(sec_id, sec)
+                linked_by_collection.setdefault(refs[0], []).append(authored)
+                linked_ids.add(sec_id)
+
     def _split_large_list_or_value(
         unit_kind: str,
         name: str,
         data_key: str,
         value: Any,
         extra_scope: Mapping[str, Any] | None = None,
+        linked_sections: tuple[Mapping[str, Any], ...] = (),
     ) -> list[dict[str, Any]]:
         """將單一集合或列表切分為可放進單批上限的子單元；若單一元素仍超大則阻擋。"""
-        ref_sids = _referenced_source_ids(value, set(all_source_ids))
+        ref_sids = _referenced_source_ids([value, *linked_sections], set(all_source_ids))
         evs = [evidence_by_id[sid] for sid in ref_sids if sid in evidence_by_id]
         scope_info = {
             "kind": unit_kind,
@@ -954,7 +970,7 @@ def split_review_context_into_batches(
             "scope": scope_info,
             "deterministicChecks": check_summary,
             "packageSlice": {data_key: value} if data_key else {},
-            "reportSections": [value] if unit_kind == "report-section" else [],
+            "reportSections": [value] if unit_kind == "report-section" else list(linked_sections),
             "sourceEvidence": evs,
         }
         test_payload = {
@@ -975,10 +991,10 @@ def split_review_context_into_batches(
         if isinstance(value, list) and len(value) > 1:
             mid = len(value) // 2
             left = _split_large_list_or_value(
-                unit_kind, f"{name}[0:{mid}]", data_key, value[:mid], extra_scope
+                unit_kind, f"{name}[0:{mid}]", data_key, value[:mid], extra_scope, linked_sections
             )
             right = _split_large_list_or_value(
-                unit_kind, f"{name}[{mid}:{len(value)}]", data_key, value[mid:], extra_scope
+                unit_kind, f"{name}[{mid}:{len(value)}]", data_key, value[mid:], extra_scope, linked_sections
             )
             return left + right
 
@@ -996,7 +1012,7 @@ def split_review_context_into_batches(
                     "scope": sub_scope,
                     "deterministicChecks": check_summary,
                     "packageSlice": {data_key: value} if data_key else {},
-                    "reportSections": [value] if unit_kind == "report-section" else [],
+                    "reportSections": [value] if unit_kind == "report-section" else list(linked_sections),
                     "sourceEvidence": [ev],
                 }
                 sub_test = {
@@ -1028,13 +1044,19 @@ def split_review_context_into_batches(
                 f"package.{col_key}",
                 col_key,
                 col_val,
-                extra_scope={"collections": [col_key]},
+                extra_scope={
+                    "collections": [col_key],
+                    "sectionIds": [str(sec.get("id") or sec.get("sectionId")) for sec in linked_by_collection.get(col_key, [])],
+                },
+                linked_sections=tuple(linked_by_collection.get(col_key, [])),
             )
         )
 
     # 2. 加入所有 reportSections 單元
     for sec in report_sections:
         sec_id = str(sec.get("id") or sec.get("sectionId")).strip()
+        if sec_id in linked_ids:
+            continue
         work_units.extend(
             _split_large_list_or_value(
                 "report-section",
@@ -1114,7 +1136,10 @@ def split_review_context_into_batches(
         if rows:
             merged_checks["checks"] = rows
 
-        existing_sec_objs = list(base_u["reportSections"]) + list(add_u["reportSections"])
+        existing_sec_objs = list(base_u["reportSections"])
+        for section in add_u["reportSections"]:
+            if section not in existing_sec_objs:
+                existing_sec_objs.append(section)
         merged_evs = list(base_u["sourceEvidence"])
         for evidence in add_u["sourceEvidence"]:
             if evidence not in merged_evs:
