@@ -32,7 +32,7 @@ export function isVerificationToolingOnly(files) {
 
 export function isWithdrawalOnly(files) {
   const list="lib/research/withdrawn-reports.json";
-  const allowed=new Set([list,"lib/research/repository.ts","scripts/materialize-reports.mjs","scripts/report-renderer.test.mjs","scripts/research-publish.test.mjs","scripts/research-publish.mjs","scripts/ci-scope.mjs",".github/workflows/deploy-cloudflare.yml"]);
+  const allowed=new Set([list,"lib/research/repository.ts","scripts/materialize-reports.mjs","scripts/report-renderer.test.mjs","scripts/research-publish.test.mjs","scripts/research-publish.mjs","scripts/research-certificate-check.mjs","scripts/ci-scope.mjs",".github/workflows/deploy-cloudflare.yml"]);
   return files.includes(list) && files.every(file=>allowed.has(file) || /^public\/research\/reports\/[a-z0-9-]+\.html$/.test(file));
 }
 

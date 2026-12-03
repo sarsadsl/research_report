@@ -70,7 +70,18 @@ export async function main({ root = process.cwd(), env = process.env } = {}) {
   const event = JSON.parse(await readFile(eventPath, "utf8"));
   const baseSha = await resolveBaseSha(root, event, env);
   const changedText = runGit(["diff", "--name-only", "--no-renames", "-z", `${baseSha}...HEAD`], root);
-  const files = changedText.split("\0").filter(Boolean);
+  let files = changedText.split("\0").filter(Boolean);
+  const withdrawnConfig = path.join(root, "lib/research/withdrawn-reports.json");
+  if (existsSync(withdrawnConfig)) {
+    const withdrawn = new Set(JSON.parse(await readFile(withdrawnConfig, "utf8")));
+    const deletions = new Set(runGit(["diff","--name-only","--no-renames","--diff-filter=D","-z",`${baseSha}...HEAD`],root).split("\0").filter(Boolean));
+    // A deleted static asset has nothing new to sign. Package edits and any
+    // added/modified asset still go through normal signature validation.
+    files = files.filter(file => {
+      const m=file.match(/^public\/research\/reports\/([a-z0-9]+(?:-[a-z0-9]+)*)\.html$/);
+      return !(m && deletions.has(file) && withdrawn.has(m[1]) && !existsSync(path.join(root,file)));
+    });
+  }
   const slugs = collectAffectedResearchSlugs(files, root);
   if (slugs.length === 0) {
     console.log("No research package or report changes; no report certificate required.");
