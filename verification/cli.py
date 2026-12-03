@@ -866,7 +866,7 @@ def run_review_command(
         **({"reviewerVersion": reviewer_version, "reviewedReportHash": (full_report_obj or {}).get("sha256","")} if provider == "codex-primary" else {}),
         "fallbackReason": str(gemini_result.metadata.get("fallbackReason") or "") if gemini_result else "",
         "agyVersion": "" if provider == "codex-primary" else agy_meta_clean["agyVersion"],
-        "agyMetadata": agy_meta_clean,
+        **({"agyMetadata": agy_meta_clean} if provider != "codex-primary" else {}),
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
         "fallbackSafe": fallback_safe,
