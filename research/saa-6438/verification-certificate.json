@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "algorithm": "Ed25519",
   "keyId": "ed25519-09b536465ce2908f",
-  "payloadHash": "2ff4aac02531e48e97c4b7c5e5803cbf1ac269f364eec84e91b7ad331c5d08f5",
+  "payloadHash": "0cdd0d0fa16b6888e1bff2fed669b7b13b01f244b2b7464932435066a616dad5",
   "payload": {
     "schemaVersion": "1.0.0",
     "policyVersion": "1.0.0",
@@ -16,23 +16,23 @@
     "fallbackReason": "",
     "agyVersion": "",
     "reviewerVersion": "codex-cli 0.152.1",
-    "reviewedAtUtc": "2026-12-03T04:01:15Z",
-    "packageVersion": "1.0.8",
-    "reportVersion": "1.0.8",
+    "reviewedAtUtc": "2026-12-03T07:24:33Z",
+    "packageVersion": "1.0.9",
+    "reportVersion": "1.0.9",
     "asOfDate": "2026-12-02",
-    "packageHash": "cca05561f9fce06f8d322afa74de5da4642b0bab0388844da3d4473b7a2cc4e6",
-    "manifestHash": "18f29991e624afc4cc351954df85a5e08d39ad4442a69a112bf6c53e25df7573",
+    "packageHash": "7f52323ea10875d28f3c753fe9ae07c3bc8b2b182bd06c64a63d6462860c94d1",
+    "manifestHash": "5377c57d773a147dd42bdb81a14400708b6a1cbdefab7abd50893733cf9474f6",
     "profileHash": "90388e4de3a699990ac1ceeda6b18455cf3dfc057441e99d95787586727b9d8b",
     "sourceHash": "89ba6bb5de4ff18e0d5e2d9163a207144c320498be46af052e4eca6192095edc",
-    "reportHash": "aaaff950dfe0f08080a0063a7db846365afcb1cfaaace979c43d6ec6fa0427f0",
+    "reportHash": "52bbec5e578849b2b3fed6e1c862b695725502aaee205b8c1beb275c4b2e0dca",
     "policyHash": "8302f5e9ccf8c54f83eea845f030f93b8b8d5fd84dcb7a5ae72cacc136fe265e",
-    "verifierCodeHash": "7dce3c732577a2d9481a0478554f1723ff558f9cae1b440f753b789d52549634",
+    "verifierCodeHash": "e464c675cf5d8d8f45757b6e5f35c052286e1ec02575990a7dfcbf2f6959f226",
     "evidenceHash": "cb7358ba65727e4e906f68a654242635e756dd8e5da6c3831cfb9a0ece7bd715",
-    "recomputeHash": "052c1e379c2f1d51dd87bddc278ed1b08111c93d6c5387bb466f9179ee6cd61f",
-    "checksHash": "70b7fcf1490affbdaa4eb0db41f4502a353adf309054f167d465a8a22d1f7e23",
-    "reviewRecordHash": "2d7eed97b5faad0f2e5af223f44e3fd09d1a0c2d36e053a23b994468abedd79d",
-    "promptSha256": "ff587080ac4794e4412c40b94cf1c444e3a56924eb5125a829b6cc0ccde29d76",
-    "responseSha256": "151b8726349f0e4f55d62dcc416d9806b3d41b19edcb401efc90bb5fb93ce76f",
+    "recomputeHash": "10e14d426aa34f2bfd567228dc63e2099b5bb9c37c19d52c4ff627c2cdfaaea5",
+    "checksHash": "e1b0bdda528eee62502ec8539530c4ce0e3e9c99e33ebad79082ee9340b807fb",
+    "reviewRecordHash": "94c75111ba12b5fc5ff2ade3830f8755a734d83f8b0ee47636dd7e686684e24e",
+    "promptSha256": "a3cbcc99301ccc3951e34eb767837259d7de1a551e2b30f87078150eadc32f5d",
+    "responseSha256": "15745be56861b511454ca6bd47f5a72bd0b23223e7fea189402e363d1d9eb5bd",
     "findingCounts": {
       "P0": 0,
       "P1": 0,
@@ -40,5 +40,5 @@
       "P3": 0
     }
   },
-  "signature": "wTb1HmPKbvJOy/SSaFegLquK/gP2cEhZa0i2TKJ8LZuN0lr8GovsWcH3YscFHdIOp0yEse0wGhvQKCd1iD/KDg=="
+  "signature": "HmUryoha+Q6azpI8NrgKWtprOMaFW/uLyFMe5tSYAvJANVIQgapgaf9Ofsqwo8zv7S9YjRRIpuWxAPfjwn4vCg=="
 }

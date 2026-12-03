@@ -85,3 +85,19 @@ test("report visibility supports unlisted publication and rejects unknown values
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((error) => error.includes("visibility")));
 });
+
+test("anonymous EPS refuses single-sample disclosure and raw source fields", async () => {
+  const input = await load();
+  input.manifest = JSON.parse(await readFile("research/saa-6438/manifest.json", "utf8"));
+  input.researchPackage = JSON.parse(await readFile("research/saa-6438/research-package.json", "utf8"));
+  assert.equal(validateResearch(input).ok, true);
+  const rows = input.researchPackage.dashboard.anonymousBrokerEps.rows;
+  rows[0].median = 0.01;
+  assert.equal(validateResearch(input).ok, false);
+  rows[0].median = null;
+  rows[1].institution = "fixture";
+  assert.equal(validateResearch(input).ok, false);
+  delete rows[1].institution;
+  rows.push(clone(rows[1]));
+  assert.equal(validateResearch(input).ok, false);
+});

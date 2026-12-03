@@ -31,7 +31,24 @@
       "unitLabel": "億"
     },
     "cagrCards": [],
-    "estimateNote": "本公開版僅呈現官方揭露，不刊載非公開資料或其預估。"
+    "estimateNote": "實績採官方揭露。EPS 預估只刊載匿名彙整；小樣本不代表市場共識或公司指引。",
+    "anonymousBrokerEps": {
+      "asOf": "2026-11-24",
+      "rows": [
+        {
+          "fiscalYear": 2026,
+          "group": "domestic",
+          "sampleCount": 1,
+          "median": null
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "domestic",
+          "sampleCount": 2,
+          "median": 11.93
+        }
+      ]
+    }
   },
   "earningsQuality": {
     "standard": "EQ-01-v1",
@@ -357,10 +374,10 @@
       "id": "saa-report-1",
       "title": "迅得 6438｜官方財務與營收追蹤",
       "slug": "saa-6438",
-      "summary": "本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。",
+      "summary": "本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。 另列匿名券商 EPS 統計，與官方實績分開。",
       "thesis": "分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。",
       "status": "published",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "htmlPath": "/research/reports/saa-6438.html",
       "pdfPath": null,
       "publishedAt": "2026-12-03"

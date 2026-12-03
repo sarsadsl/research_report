@@ -349,3 +349,11 @@ test("public actuals chooses the same latest quarter regardless of period collat
   assert.doesNotMatch(rendered,/相較 2026年前三季累計|較 2026年前三季累計|較 2026Q3 \+183\.5%/);
   assert.match(rendered,/<small>2026Q3 EPS<\/small>/);
 });
+
+test("Saa anonymous EPS matrix shows only aggregate data, not single samples", async () => {
+  const html = await readFile(new URL("../public/research/reports/saa-6438.html", import.meta.url), "utf8");
+  const table = html.match(/<table[^>]*anonymous-broker-eps[^>]*>([\s\S]*?)<\/table>/u)?.[1];
+  assert.ok(table);
+  assert.match(table,/2026F<\/td><td>內資券商<\/td><td>1 家<\/td><td>樣本不足/u);
+  assert.match(table,/2027F<\/td><td>內資券商<\/td><td>2 家<\/td><td>11\.93/u);
+});

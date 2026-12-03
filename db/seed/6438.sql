@@ -73,7 +73,7 @@ ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,source_type=exclude
 INSERT INTO research_reports
 (id,company_id,title,slug,summary,thesis,status,version,html_path,pdf_path,created_at,updated_at,published_at)
 VALUES
-('saa-report-1','saa-6438','迅得 6438｜官方財務與營收追蹤','saa-6438','本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。','分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。','published','1.0.8','/research/reports/saa-6438.html',NULL,'2026-12-02','2026-12-02','2026-12-03')
+('saa-report-1','saa-6438','迅得 6438｜官方財務與營收追蹤','saa-6438','本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。 另列匿名券商 EPS 統計，與官方實績分開。','分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。','published','1.0.9','/research/reports/saa-6438.html',NULL,'2026-12-02','2026-12-02','2026-12-03')
 ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,title=excluded.title,slug=excluded.slug,summary=excluded.summary,thesis=excluded.thesis,status=excluded.status,version=excluded.version,html_path=excluded.html_path,pdf_path=excluded.pdf_path,created_at=excluded.created_at,updated_at=excluded.updated_at,published_at=excluded.published_at;
 
 INSERT INTO research_report_sections
@@ -84,7 +84,7 @@ VALUES
 ('saa-section-3','saa-report-1','saa-section-3','官方月營收：2025更正後及2026年1–10月',3,'{"type":"bar-chart","payloadRefs":["monthlyRevenue"],"showSources":true}'),
 ('saa-section-5','saa-report-1','saa-section-5','來源與資料界線',4,'{"type":"sources","payloadRefs":["sources"],"showSources":true}'),
 ('saa-section-6','saa-report-1','saa-section-6','後續驗證',5,'{"type":"conclusion","payloadRefs":["thesis"],"showSources":true}'),
-('saa-report-1-dashboard','saa-report-1','dashboard-config','Dashboard Config',0,'{"currentView":"公開資訊觀測站2026年1–10月逐月資料已齊，逐月合計與10月公告累計61.86692億元相符；2月當期公告累計有1仟元時點差，未回填推論。","verificationChain":["官方實績與EPS口徑","官方月營收覆蓋期間","下一期官方財報及營收公告"],"conclusion":"基本EPS以歸屬母公司淨利計算，並非以合併本期淨利計算。2026年前三季基本EPS 6.12元，去年同期4.17元。","forecastScenario":"public-disclosures-only","headlineForecastYears":[],"focusMetric":{"field":"grossMargin","label":"毛利率"},"monthlyRevenue":{"focusYear":2026,"cumulativeThroughMonth":10,"unitDivisor":100,"unitLabel":"億"},"cagrCards":[],"estimateNote":"本公開版僅呈現官方揭露，不刊載非公開資料或其預估。"}')
+('saa-report-1-dashboard','saa-report-1','dashboard-config','Dashboard Config',0,'{"currentView":"公開資訊觀測站2026年1–10月逐月資料已齊，逐月合計與10月公告累計61.86692億元相符；2月當期公告累計有1仟元時點差，未回填推論。","verificationChain":["官方實績與EPS口徑","官方月營收覆蓋期間","下一期官方財報及營收公告"],"conclusion":"基本EPS以歸屬母公司淨利計算，並非以合併本期淨利計算。2026年前三季基本EPS 6.12元，去年同期4.17元。","forecastScenario":"public-disclosures-only","headlineForecastYears":[],"focusMetric":{"field":"grossMargin","label":"毛利率"},"monthlyRevenue":{"focusYear":2026,"cumulativeThroughMonth":10,"unitDivisor":100,"unitLabel":"億"},"cagrCards":[],"estimateNote":"實績採官方揭露。EPS 預估只刊載匿名彙整；小樣本不代表市場共識或公司指引。","anonymousBrokerEps":{"asOf":"2026-11-24","rows":[{"fiscalYear":2026,"group":"domestic","sampleCount":1,"median":null},{"fiscalYear":2027,"group":"domestic","sampleCount":2,"median":11.93}]}}')
 ON CONFLICT(id) DO UPDATE SET report_id=excluded.report_id,section_key=excluded.section_key,title=excluded.title,sort_order=excluded.sort_order,content_json=excluded.content_json;
 
 INSERT INTO research_earnings_quality
