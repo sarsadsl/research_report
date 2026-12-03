@@ -1,0 +1,369 @@
+{
+  "company": {
+    "id": "saa-6438",
+    "ticker": "6438",
+    "market": "TW",
+    "name": "迅得機械",
+    "slug": "saa-6438",
+    "sector": "上市公司",
+    "industry": "自動化設備",
+    "currency": "TWD",
+    "description": "本報告整理公開營收、財務實績及基本每股盈餘。"
+  },
+  "dashboard": {
+    "currentView": "公開資訊觀測站2026年1–10月逐月資料已齊，逐月合計與10月公告累計61.86692億元相符；2月當期公告累計有1仟元時點差，未回填推論。",
+    "verificationChain": [
+      "官方實績與EPS口徑",
+      "官方月營收覆蓋期間",
+      "下一期官方財報及營收公告"
+    ],
+    "conclusion": "基本EPS以歸屬母公司淨利計算，並非以合併本期淨利計算。2026年前三季基本EPS 6.12元，去年同期4.17元。",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "grossMargin",
+      "label": "毛利率"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 10,
+      "unitDivisor": 100,
+      "unitLabel": "億"
+    },
+    "cagrCards": [],
+    "estimateNote": "本公開版僅呈現官方揭露，不刊載非公開資料或其預估。"
+  },
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewedAt": "2026-12-03",
+    "reviewer": "本機按官方財報初核",
+    "notes": "資料有保留核閱結論，且未逐項估算業外稅後歸母影響。",
+    "coverageNote": "限 2026 年第三季及前三季累計，並非完整三年及四季追蹤；據公告合併財報第 5–6 頁及每股盈餘附註。",
+    "periods": [
+      {
+        "id": "saa-eq-2026q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 1944.767,
+        "operatingIncome": 261.136,
+        "pretaxIncome": 264.896,
+        "incomeTax": 63.52,
+        "nonOperatingNet": 3.76,
+        "netIncomeAttributable": 191.584,
+        "reportedEps": 2.33,
+        "weightedAverageShares": 82.206,
+        "shareholdersEquity": 6134.774,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "saa-q3"
+        ],
+        "claimIds": [
+          "saa-actual"
+        ],
+        "normalizationNote": "只列財報基本EPS，未推算各項業外損益的稅後歸母影響，故不填正常化EPS。"
+      },
+      {
+        "id": "saa-eq-2026ytdq3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 5513.22,
+        "operatingIncome": 662.154,
+        "pretaxIncome": 659.599,
+        "incomeTax": 154.303,
+        "nonOperatingNet": -2.555,
+        "netIncomeAttributable": 502.849,
+        "reportedEps": 6.12,
+        "weightedAverageShares": 82.206,
+        "shareholdersEquity": 6134.774,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "saa-q3"
+        ],
+        "claimIds": [
+          "saa-ytd"
+        ],
+        "normalizationNote": "只列財報基本EPS，未推算各項業外損益的稅後歸母影響，故不填正常化EPS。"
+      }
+    ],
+    "qualitativeFlags": [
+      "control_scope"
+    ],
+    "l2": {
+      "status": "PASS",
+      "summary": "第三季營業利益261.136百萬元，加業外淨額3.760百萬元，等於稅前264.896百萬元；前三季同一橋接為662.154減2.555等於659.599百萬元。歸母淨利與合併本期淨利分列；期中財報為保留核閱結論，不延伸估值。",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "claimIds": [
+        "saa-actual",
+        "saa-ytd"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "未對獲利做正常化調整，未給估值或預估，無重複扣除。"
+    }
+  },
+  "actuals": [
+    {
+      "id": "saa-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 1944.767,
+      "grossProfit": 564.34,
+      "grossMargin": 29.0184,
+      "operatingIncome": 261.136,
+      "operatingMargin": 13.4276,
+      "netIncome": 201.376,
+      "netMargin": 10.3548,
+      "eps": 2.33,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 191584,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "用以計算基本每股盈餘之淨利",
+          "sourceId": "saa-q3",
+          "location": "PDF p.42 附註29 115年7月1日至9月30日"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 82206,
+          "scale": "thousand",
+          "label": "基本EPS普通股加權平均股數",
+          "sourceId": "saa-q3",
+          "location": "PDF p.43 附註29 115年7月1日至9月30日"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "saa-6438"
+    },
+    {
+      "id": "saa-2026ytdq3",
+      "period": "2026年前三季累計",
+      "fiscalYear": 2026,
+      "quarter": null,
+      "revenue": 5513.22,
+      "grossProfit": 1496.886,
+      "grossMargin": 27.1508,
+      "operatingIncome": 662.154,
+      "operatingMargin": 12.0103,
+      "netIncome": 505.296,
+      "netMargin": 9.1652,
+      "eps": 6.12,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 502849,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "用以計算基本每股盈餘之淨利",
+          "sourceId": "saa-q3",
+          "location": "PDF p.42 附註29 115年1月1日至9月30日"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 82206,
+          "scale": "thousand",
+          "label": "基本EPS普通股加權平均股數",
+          "sourceId": "saa-q3",
+          "location": "PDF p.43 附註29 115年1月1日至9月30日"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "saa-6438"
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "year": 2025,
+      "month": 1,
+      "revenue": 508.82,
+      "mom": 19.29,
+      "yoy": 19.18
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "revenue": 469.109,
+      "mom": -7.8,
+      "yoy": 26.15
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "revenue": 577.083,
+      "mom": 23.01,
+      "yoy": 21.6
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "revenue": 481.472,
+      "mom": -16.56,
+      "yoy": 11.22
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "revenue": 537.887,
+      "mom": 11.71,
+      "yoy": 34.4
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "revenue": 612.058,
+      "mom": 13.78,
+      "yoy": 46.94
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "revenue": 605.495,
+      "mom": -1.07,
+      "yoy": 41.73
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "revenue": 529.101,
+      "mom": -12.61,
+      "yoy": 28.1
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "revenue": 531.46,
+      "mom": 0.44,
+      "yoy": 12.13
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "revenue": 525.839,
+      "mom": -1.05,
+      "yoy": 26.39
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "revenue": 570.456,
+      "mom": 8.48,
+      "yoy": 29.22
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "revenue": 518.657,
+      "mom": -9.08,
+      "yoy": 21.6
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "revenue": 565.533,
+      "mom": 9.03,
+      "yoy": 11.14
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "revenue": 511.781,
+      "mom": -9.5,
+      "yoy": 9.09
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "revenue": 667.469,
+      "mom": 30.42,
+      "yoy": 15.66
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "revenue": 638.366,
+      "mom": -4.36,
+      "yoy": 32.58
+    },
+    {
+      "year": 2026,
+      "month": 5,
+      "revenue": 592.379,
+      "mom": -7.2,
+      "yoy": 10.13
+    },
+    {
+      "year": 2026,
+      "month": 6,
+      "revenue": 592.925,
+      "mom": 0.09,
+      "yoy": -3.12
+    },
+    {
+      "year": 2026,
+      "month": 7,
+      "revenue": 638.075,
+      "mom": 7.61,
+      "yoy": 5.38
+    },
+    {
+      "year": 2026,
+      "month": 8,
+      "revenue": 611.32,
+      "mom": -4.19,
+      "yoy": 15.53
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "revenue": 695.372,
+      "mom": 13.74,
+      "yoy": 30.84
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "revenue": 673.472,
+      "mom": -3.14,
+      "yoy": 28.07
+    }
+  ],
+  "segments": [],
+  "forecasts": [],
+  "signals": [],
+  "capacity": [],
+  "catalysts": [],
+  "risks": [],
+  "reports": [
+    {
+      "id": "saa-report-1",
+      "title": "迅得 6438｜官方財務與營收追蹤",
+      "slug": "saa-6438",
+      "summary": "本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。",
+      "thesis": "分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。",
+      "status": "published",
+      "version": "1.0.7",
+      "htmlPath": "/research/reports/saa-6438.html",
+      "pdfPath": null,
+      "publishedAt": "2026-12-03"
+    }
+  ]
+}
