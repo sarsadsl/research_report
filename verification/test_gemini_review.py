@@ -680,6 +680,28 @@ class GeminiReviewTestCase(unittest.TestCase):
             self.assertEqual(chunk["excerptRange"], [cursor, cursor + len(chunk["excerpt"])])
             cursor += len(chunk["excerpt"])
 
+    def test_primary_chart_batches_keep_rows_and_original_evidence_together(self) -> None:
+        ctx = _make_synthetic_context()
+        source = ctx["sourceEvidence"][0]["id"]
+        section = {"id": "sec-monthly", "type": "bar-chart", "title": "Monthly sales",
+                   "payloadRefs": ["monthlyRevenue"]}
+        ctx["reportSections"].append({**section, "sourceIds": [source]})
+        ctx["package"]["sections"] = [section]
+        rows = [{"id": f"row-{i}", "revenue": i, "sourceIds": [source],
+                 "note": "x" * 220} for i in range(35)]
+        ctx["package"]["monthlyRevenue"] = rows
+        batches = split_review_context_into_batches(ctx, max_prompt_chars=5200,
+                                                     couple_claims_to_sources=True)
+        reviewed = []
+        for spec in batches:
+            if "sec-monthly" not in spec.scope["sectionIds"]:
+                continue
+            payload = spec.context_payload
+            self.assertEqual(sum(sec["id"] == "sec-monthly" for sec in payload["reportSections"]), 1)
+            self.assertIn(source, {src["id"] for src in payload["sourceEvidence"]})
+            reviewed.extend(payload["packageSlice"]["monthlyRevenue"])
+        self.assertEqual(reviewed, rows)
+
     def test_batch_splitting_preserves_all_ids_rejects_overlarge_unit_and_blocks_incomplete_batches(self) -> None:
         """
         測試 8：
