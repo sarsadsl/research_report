@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "profiles": {
+    "full-research": {
+      "kind": "generated",
+      "output": "public/research/reports/avc-3017.html",
+      "layout": "research-standard-v2",
+      "sections": [
+        "package-sections"
+      ],
+      "layoutRepair": "compact-cover-sources",
+      "expectedPages": 16
+    }
+  }
+}

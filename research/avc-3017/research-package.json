@@ -1,0 +1,1178 @@
+{
+  "actuals": [
+    {
+      "id": "avc-25q3",
+      "period": "2025Q3",
+      "fiscalYear": 2025,
+      "quarter": 3,
+      "revenue": 38937,
+      "grossProfit": 10172,
+      "grossMargin": 26.12,
+      "operatingIncome": 8085,
+      "operatingMargin": 20.77,
+      "netIncome": 5339.3,
+      "netMargin": 13.71,
+      "eps": 13.67,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-filing-q3"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 5339300,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "屬於本公司普通股股東之淨利",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 40 頁 每股盈餘附註 114 年 7–9 月"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 390524,
+          "scale": "thousand",
+          "label": "計算基本每股盈餘之普通股加權平均股數",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 40 頁 每股盈餘附註 114 年 7–9 月"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    },
+    {
+      "id": "avc-26q1",
+      "period": "2026Q1",
+      "fiscalYear": 2026,
+      "quarter": 1,
+      "revenue": 49038,
+      "grossProfit": 14597,
+      "grossMargin": 29.77,
+      "operatingIncome": 12019,
+      "operatingMargin": 24.51,
+      "netIncome": 7915.619,
+      "netMargin": 16.14,
+      "eps": 20.17,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q2-ir",
+        "avc-filing-q1"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 7915619,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "屬於本公司普通股股東之淨利",
+          "sourceId": "avc-filing-q1",
+          "location": "PDF 第 35 頁 每股盈餘附註 115 年 1–3 月"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 392484,
+          "scale": "thousand",
+          "label": "計算基本每股盈餘之普通股加權平均股數",
+          "sourceId": "avc-filing-q1",
+          "location": "PDF 第 35 頁 每股盈餘附註 115 年 1–3 月"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    },
+    {
+      "id": "avc-26q2",
+      "period": "2026Q2",
+      "fiscalYear": 2026,
+      "quarter": 2,
+      "revenue": 49121,
+      "grossProfit": 15999,
+      "grossMargin": 32.57,
+      "operatingIncome": 13478,
+      "operatingMargin": 27.44,
+      "netIncome": 9567.347,
+      "netMargin": 19.48,
+      "eps": 24.37,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q2-ir",
+        "avc-filing-q2"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 9567347,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "屬於本公司普通股股東之淨利",
+          "sourceId": "avc-filing-q2",
+          "location": "PDF 第 40 頁 每股盈餘附註 115 年 4–6 月"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 392587,
+          "scale": "thousand",
+          "label": "計算基本每股盈餘之普通股加權平均股數",
+          "sourceId": "avc-filing-q2",
+          "location": "PDF 第 40 頁 每股盈餘附註 115 年 4–6 月"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    },
+    {
+      "id": "avc-26q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 59089,
+      "grossProfit": 20010,
+      "grossMargin": 33.86,
+      "operatingIncome": 16856,
+      "operatingMargin": 28.53,
+      "netIncome": 11563.76,
+      "netMargin": 19.57,
+      "eps": 29.32,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-filing-q3"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 11563760,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "屬於本公司普通股股東之淨利",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 40 頁 每股盈餘附註 115 年 7–9 月"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 394430,
+          "scale": "thousand",
+          "label": "計算基本每股盈餘之普通股加權平均股數",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 40 頁 每股盈餘附註 115 年 7–9 月"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    },
+    {
+      "id": "avc-26ytd",
+      "period": "2026年前三季累計",
+      "fiscalYear": 2026,
+      "quarter": null,
+      "revenue": 157248,
+      "grossProfit": 50606,
+      "grossMargin": 32.18,
+      "operatingIncome": 42352,
+      "operatingMargin": 26.93,
+      "netIncome": 29046.726,
+      "netMargin": 18.47,
+      "eps": 73.86,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-filing-q3"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 29046726,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "屬於本公司普通股股東之淨利",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 39 頁 每股盈餘附註 115 年 1–9 月"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 393291,
+          "scale": "thousand",
+          "label": "計算基本每股盈餘之普通股加權平均股數",
+          "sourceId": "avc-filing-q3",
+          "location": "PDF 第 39 頁 每股盈餘附註 115 年 1–9 月"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "id": "avc-2026m01",
+      "year": 2026,
+      "month": 1,
+      "revenue": 17003.457,
+      "mom": 21.96,
+      "yoy": 150.01,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-01"
+      ]
+    },
+    {
+      "id": "avc-2026m02",
+      "year": 2026,
+      "month": 2,
+      "revenue": 14017.32,
+      "mom": -17.56,
+      "yoy": 74.73,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-02"
+      ]
+    },
+    {
+      "id": "avc-2026m03",
+      "year": 2026,
+      "month": 3,
+      "revenue": 18017.169,
+      "mom": 28.53,
+      "yoy": 111.72,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-03"
+      ]
+    },
+    {
+      "id": "avc-2026m04",
+      "year": 2026,
+      "month": 4,
+      "revenue": 15631.449,
+      "mom": -13.24,
+      "yoy": 71.62,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-04"
+      ]
+    },
+    {
+      "id": "avc-2026m05",
+      "year": 2026,
+      "month": 5,
+      "revenue": 15871.396,
+      "mom": 1.53,
+      "yoy": 60.64,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-05"
+      ]
+    },
+    {
+      "id": "avc-2026m06",
+      "year": 2026,
+      "month": 6,
+      "revenue": 17618.119,
+      "mom": 11.0,
+      "yoy": 66.11,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-06"
+      ]
+    },
+    {
+      "id": "avc-2026m07",
+      "year": 2026,
+      "month": 7,
+      "revenue": 18590.152,
+      "mom": 5.51,
+      "yoy": 57.39,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-07"
+      ]
+    },
+    {
+      "id": "avc-2026m08",
+      "year": 2026,
+      "month": 8,
+      "revenue": 19481.068,
+      "mom": 4.79,
+      "yoy": 54.34,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-08"
+      ]
+    },
+    {
+      "id": "avc-2026m09",
+      "year": 2026,
+      "month": 9,
+      "revenue": 21018.128,
+      "mom": 7.89,
+      "yoy": 44.91,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-09"
+      ]
+    },
+    {
+      "id": "avc-2026m10",
+      "year": 2026,
+      "month": 10,
+      "revenue": 22102.758,
+      "mom": 5.16,
+      "yoy": 34.35,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-10"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "id": "avc-mix-server",
+      "period": "2026Q3",
+      "segment": "伺服器應用",
+      "revenue": 38800,
+      "share": 65,
+      "isEstimate": false,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ]
+    },
+    {
+      "id": "avc-mix-other-tmg",
+      "period": "2026Q3",
+      "segment": "TMG 其餘應用",
+      "revenue": 11800,
+      "share": 20,
+      "isEstimate": false,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ]
+    },
+    {
+      "id": "avc-mix-sig",
+      "period": "2026Q3",
+      "segment": "系統組裝（SIG）",
+      "revenue": 4000,
+      "share": 7,
+      "isEstimate": false,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ]
+    },
+    {
+      "id": "avc-mix-fositek",
+      "period": "2026Q3",
+      "segment": "轉軸（Fositek）",
+      "revenue": 4500,
+      "share": 8,
+      "isEstimate": false,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ]
+    }
+  ],
+  "forecasts": [],
+  "capacity": [],
+  "catalysts": [
+    {
+      "id": "avc-cat-liquid",
+      "title": "高功耗平台液冷放量",
+      "impact": "high",
+      "status": "active",
+      "notes": "GPU 與客製 ASIC 專案節奏有別。冷板、歧管與機箱可提高單機供應價值；供應份額、驗證及量產時點仍須分開追蹤。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ]
+    },
+    {
+      "id": "avc-cat-margin",
+      "title": "產品價值量能否轉為獲利",
+      "impact": "high",
+      "status": "active",
+      "notes": "新增品項、良率及自動化是毛利可能改善的三條路；若放量卻沒有轉成毛利，先查售價、產品組合與利用率。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-margin"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "avc-risk-ramp",
+      "title": "平台排程與驗證遞延",
+      "impact": "high",
+      "status": "watch",
+      "notes": "換代空窗及新平台驗證不確定；CDU 的系統認證與冷板、歧管等零件份額不是同一件事。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-mix"
+      ],
+      "probability": "medium"
+    },
+    {
+      "id": "avc-risk-inv",
+      "title": "備貨速度快於現金轉換",
+      "impact": "high",
+      "status": "watch",
+      "notes": "存貨與週轉天數同時上升；若下季出貨轉弱、應收拉長或自由現金流轉差，重新檢查備貨假設。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-inventory"
+      ],
+      "probability": "medium"
+    },
+    {
+      "id": "avc-risk-fx",
+      "title": "匯率及擴產成本",
+      "impact": "high",
+      "status": "watch",
+      "notes": "外匯損益影響稅前數字；未確認稅後歸母及重複性前，不調整 EPS。新增產能還會增加折舊與爬坡成本。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-fx"
+      ],
+      "probability": "medium"
+    }
+  ],
+  "signalRules": [
+    {
+      "id": "avc-rule-1",
+      "metric": "月營收",
+      "greenCondition": "實績趨勢改善且有官方資料佐證",
+      "yellowCondition": "指標轉弱或需下一期驗證",
+      "redCondition": "營運或現金轉換連續惡化",
+      "weight": 1,
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-mops-2026-10"
+      ]
+    },
+    {
+      "id": "avc-rule-2",
+      "metric": "毛利率",
+      "greenCondition": "實績趨勢改善且有官方資料佐證",
+      "yellowCondition": "指標轉弱或需下一期驗證",
+      "redCondition": "營運或現金轉換連續惡化",
+      "weight": 1,
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ]
+    },
+    {
+      "id": "avc-rule-3",
+      "metric": "存貨週轉",
+      "greenCondition": "實績趨勢改善且有官方資料佐證",
+      "yellowCondition": "指標轉弱或需下一期驗證",
+      "redCondition": "營運或現金轉換連續惡化",
+      "weight": 1,
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "avc-q3-ir"
+      ]
+    }
+  ],
+  "signalSnapshots": [
+    {
+      "id": "avc-signal-1",
+      "asOfDate": "2026-12-03",
+      "metric": "月營收",
+      "status": "green",
+      "valueText": "10 月 221.03 億元",
+      "notes": "月增 5.16%，年增 34.35%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-10"
+      ],
+      "claimIds": [
+        "avc-revenue"
+      ]
+    },
+    {
+      "id": "avc-signal-2",
+      "asOfDate": "2026-12-03",
+      "metric": "毛利率",
+      "status": "green",
+      "valueText": "Q3 33.86%",
+      "notes": "季增 1.29 個百分點；不等同液冷個別毛利率。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-margin"
+      ]
+    },
+    {
+      "id": "avc-signal-3",
+      "asOfDate": "2026-12-03",
+      "metric": "存貨週轉",
+      "status": "yellow",
+      "valueText": "Q3 160 天",
+      "notes": "較第二季增加 15 天，觀察次季出貨與營業現金流。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "claimIds": [
+        "avc-inventory"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "avc-section-1",
+      "type": "summary",
+      "title": "研究摘要",
+      "sortOrder": 1,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "avc-section-2",
+      "type": "financial-table",
+      "title": "官方財務實績",
+      "sortOrder": 2,
+      "payloadRefs": [
+        "actuals"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "avc-section-3",
+      "type": "bar-chart",
+      "title": "月營收",
+      "sortOrder": 3,
+      "payloadRefs": [
+        "monthlyRevenue"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "avc-section-4",
+      "type": "catalysts-risks",
+      "title": "催化與風險",
+      "sortOrder": 4,
+      "payloadRefs": [
+        "catalysts",
+        "risks"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "avc-section-5",
+      "type": "sources",
+      "title": "資料邊界",
+      "sortOrder": 5,
+      "payloadRefs": [
+        "sources"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "avc-section-6",
+      "type": "conclusion",
+      "title": "下一季查核",
+      "sortOrder": 6,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "avc-q3-ir",
+      "evidenceClass": "official",
+      "provider": "奇鋐科技",
+      "title": "奇鋐 2026 年第三季法說簡報",
+      "url": "https://mopsov.twse.com.tw/server-java/FileDownLoad?fileName=301720261110M002.pdf&filePath=/home/html/nas/STR/&functionName=t100sb02_1&step=9",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026Q3",
+        "2026YTDQ3",
+        "2025Q3",
+        "2025YTDQ3"
+      ],
+      "confidence": "high",
+      "notes": "p.3–4 損益（含兩年同期累計）、p.13 應用別、p.15–16 業外、p.17–19 資產及現金流。"
+    },
+    {
+      "id": "avc-q2-ir",
+      "evidenceClass": "official",
+      "provider": "奇鋐科技",
+      "title": "奇鋐 2026 年第二季法說簡報",
+      "url": "https://mopsov.twse.com.tw/server-java/FileDownLoad?fileName=301720260812M001.pdf&filePath=/home/html/nas/STR/&functionName=t100sb02_1&step=9",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026Q2",
+        "2026Q1",
+        "2025Q2",
+        "2026H1",
+        "2025H1"
+      ],
+      "confidence": "high",
+      "notes": "p.3–4 損益（含 2026H1／2025H1），p.13 應用別。"
+    },
+    {
+      "id": "avc-mops-2026-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 1 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_1_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-01"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 2 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_2_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-02"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 3 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_3_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-03"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 4 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_4_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-04"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 5 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_5_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-05"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 6 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_6_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-06"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 7 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_7_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-07"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 8 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_8_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-08"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 9 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-09"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-mops-2026-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026 年 10 月營業收入公告",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-10"
+      ],
+      "confidence": "high",
+      "notes": "公司代號 3017；原始金額為新台幣千元。"
+    },
+    {
+      "id": "avc-filing-q1",
+      "evidenceClass": "official",
+      "provider": "奇鋐科技／臺灣證券交易所",
+      "title": "奇鋐 115 年第 1 季 IFRSs 合併財報",
+      "url": "https://doc.twse.com.tw/server-java/t57sb01?co_id=3017&colorchg=1&mtype=A&step=1&year=115",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026Q1"
+      ],
+      "confidence": "high",
+      "notes": "證交所電子書清單選擇 202601_3017_AI1.pdf；合併損益表及每股盈餘附註。"
+    },
+    {
+      "id": "avc-filing-q2",
+      "evidenceClass": "official",
+      "provider": "奇鋐科技／臺灣證券交易所",
+      "title": "奇鋐 115 年第 2 季 IFRSs 合併財報",
+      "url": "https://doc.twse.com.tw/server-java/t57sb01?co_id=3017&colorchg=1&mtype=A&step=1&year=115",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026Q2"
+      ],
+      "confidence": "high",
+      "notes": "證交所電子書清單選擇 202602_3017_AI1.pdf；合併損益表及每股盈餘附註。"
+    },
+    {
+      "id": "avc-filing-q3",
+      "evidenceClass": "official",
+      "provider": "奇鋐科技／臺灣證券交易所",
+      "title": "奇鋐 115 年第 3 季 IFRSs 合併財報",
+      "url": "https://doc.twse.com.tw/server-java/t57sb01?co_id=3017&colorchg=1&mtype=A&step=1&year=115",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025Q3",
+        "2026Q3",
+        "2026YTDQ3"
+      ],
+      "confidence": "high",
+      "notes": "證交所電子書清單選擇 202603_3017_AI1.pdf；合併損益表及每股盈餘附註。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "avc-mix",
+      "text": "2026Q3 伺服器應用營收約 388 億、占 65%，高於 2025Q3 的 54%，但低於 2026Q2 的 66%（約 324 億）。伺服器不等同液冷或 ASIC。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-q2-ir"
+      ],
+      "inputClaimIds": [],
+      "method": "兩季法說 p.13，沿用公司應用分類及四捨五入口徑。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-margin",
+      "text": "第三季毛利率 33.86%，較第二季增加 1.29 個百分點；營益率由 27.44% 升至 28.53%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "inputClaimIds": [],
+      "method": "法說 p.3，兩個單季比較。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-profit",
+      "text": "第三季官方 EPS 29.32 元，歸母淨利約 115.64 億元；前三季累計 EPS 73.86 元，兩者不可當同期間比較。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-filing-q3"
+      ],
+      "inputClaimIds": [],
+      "method": "第三季合併財報每股盈餘附註；精確歸母淨利除以基本加權平均股數後四捨五入。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-revenue",
+      "text": "10 月營收 221.02758 億元，年增 34.35%、月增 5.16%；1–10 月營收 1,793.51016 億元、年增 65.58%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-mops-2026-10"
+      ],
+      "inputClaimIds": [],
+      "method": "月報仟元換算億元；累計與逐月加總互核。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-cash",
+      "text": "前三季營業現金流約 369.66 億元，資本支出約 120.04 億元，自由現金流約 249.62 億元；上年同期約 176.35 億元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "inputClaimIds": [],
+      "method": "法說 p.19；自由現金流採公司定義。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-fx",
+      "text": "第三季業外淨損 1.04 億元，匯兌損失 3.04 億元；第二季業外淨利 4.57 億元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "inputClaimIds": [],
+      "method": "法說 p.15；這些是稅前數字，不用來直接加回 EPS。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-inventory",
+      "text": "9 月底存貨 752.65 億元，6 月底 578.74 億元；存貨週轉天數從 145 天升至 160 天。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-q3-ir"
+      ],
+      "inputClaimIds": [],
+      "method": "法說 p.17–18，時點餘額與週轉指標分開。",
+      "confidence": "high"
+    },
+    {
+      "id": "avc-review-scope",
+      "text": "第三季合併財報是保留核閱結論，原因為部分非重要子公司及權益法被投資公司未受核閱；不可讀成無保留查核。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "avc-filing-q3"
+      ],
+      "inputClaimIds": [],
+      "method": "第三季財報 PDF p.3–4 會計師核閱報告。",
+      "confidence": "high"
+    }
+  ],
+  "schemaVersion": "1.0.0",
+  "packageVersion": "1.1.0",
+  "asOfDate": "2026-12-03",
+  "company": {
+    "id": "avc-3017",
+    "ticker": "3017",
+    "market": "TW",
+    "name": "奇鋐科技",
+    "slug": "avc-3017",
+    "sector": "電子工業",
+    "industry": "伺服器散熱與機構件",
+    "currency": "TWD",
+    "description": "涵蓋散熱零件、機箱、伺服器系統相關組裝與轉軸。"
+  },
+  "report": {
+    "id": "avc-report-1",
+    "title": "奇鋐 3017｜液冷放量之後，毛利能留多少？",
+    "slug": "avc-3017",
+    "summary": "液冷、客製 ASIC 與機櫃內零件增加供應機會，但良率、產品組合與備貨決定放量能否轉成現金。第三季伺服器應用營收約 388 億元，年比占比提高、季比小降；本季毛利率 33.86%。",
+    "thesis": "把平台出貨、每機零件價值、量產良率與收現分開驗證。",
+    "status": "published",
+    "version": "1.1.0",
+    "publishedAt": "2026-12-03"
+  },
+  "thesis": {
+    "summary": "第三季伺服器應用營收約 388 億元，占比 65%，較去年同期 54% 高、較第二季 66% 低。擴產、產品組合與良率可一起改善利潤，現階段不能把全部毛利改善歸給液冷。",
+    "coreChain": [
+      "GPU／客製 ASIC 平台進度",
+      "冷板、歧管與機櫃內零件價值",
+      "產品組合、良率、毛利與營益率",
+      "存貨、應收與現金流"
+    ],
+    "claimIds": [
+      "avc-mix",
+      "avc-margin",
+      "avc-cash"
+    ]
+  },
+  "dashboard": {
+    "currentView": "偏多，仍需驗證。伺服器金額季增，不代表占比季增。第三季存貨週轉升至 160 天，下一季用毛利率、週轉與自由現金流檢查擴產是否真正兌現。",
+    "verificationChain": [
+      "官方實績與每股盈餘附註",
+      "內外資跨期假設、最新 EPS 分組",
+      "量產良率、存貨週轉與現金流"
+    ],
+    "conclusion": "放量已反映在本業獲利。下一步看新增零件與專案能否彌補折舊、備貨與價格壓力，而不只看營收新高。",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "grossMargin",
+      "label": "毛利率"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 10,
+      "unitDivisor": 100,
+      "unitLabel": "億"
+    },
+    "cagrCards": [],
+    "estimateNote": "清點 138 筆 Drive 來源；112 筆去重後納入研究，另 26 筆重複。EPS 僅留第三季公布後且年度可辨識之最新版；內外資分組，不稱市場共識。原始券商檔僅供私人核對。 月營收入庫單位為百萬元（官方仟元先除以 1,000）；頁面再除以 100 顯示億元。",
+    "anonymousBrokerEps": {
+      "asOf": "2026-11-24",
+      "rows": [
+        {
+          "fiscalYear": 2026,
+          "group": "domestic",
+          "sampleCount": 2,
+          "median": 107.45
+        },
+        {
+          "fiscalYear": 2026,
+          "group": "foreign",
+          "sampleCount": 3,
+          "median": 107.89
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "domestic",
+          "sampleCount": 2,
+          "median": 167.59
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "foreign",
+          "sampleCount": 3,
+          "median": 160.22
+        },
+        {
+          "fiscalYear": 2028,
+          "group": "domestic",
+          "sampleCount": 1,
+          "median": null
+        },
+        {
+          "fiscalYear": 2028,
+          "group": "foreign",
+          "sampleCount": 3,
+          "median": 214.06
+        }
+      ]
+    },
+    "brokerReview": [
+      {
+        "period": "1–3 月｜平台與產品",
+        "reports": [
+          "內資從 GPU 換代追蹤冷板、歧管與快接頭；外資也把客製 ASIC 視為獨立需求，不只看單一 GPU 平台。",
+          "3 月部分外資加入手機均熱板假設；不是所有營收增量都屬於液冷。"
+        ],
+        "assessment": "平台採用、供應份額與客戶量產時程是三件事，券商所估採用量不能當成已確認訂單。"
+      },
+      {
+        "period": "4–6 月｜量與利分開",
+        "reports": [
+          "內資下修換代期間的短期拉貨，但部分上修良率與毛利假設；外資也辨識 GPU 轉換的出貨空窗。兩家可同口徑追蹤的外資，從 1–2 月至 5 月將 2027 EPS 上修約 26%–44%；這是樣本變動幅度，不是所有外資。"
+        ],
+        "assessment": "Q2 營收約 491.21 億元、季增約 0.17%；毛利率卻從 Q1 的 29.77% 升至 32.57%。短期出貨不等於單位獲利。"
+      },
+      {
+        "period": "7–9 月｜效率、擴產與同業",
+        "reports": [
+          "內資追蹤良率、自動化及雙面冷板；外資關注客製 ASIC 量產。比較奇鋐與雙鴻時先看同層的冷板、歧管與機櫃內零件。",
+          "CDU 屬系統層；有無認證不能直接代替零件供應份額。缺同口徑資料，不排名市占與毛利。"
+        ],
+        "assessment": "9 月底存貨 752.65 億元、週轉 160 天。擴產計畫尚非量產，放量檢查應加入存貨與現金。"
+      },
+      {
+        "period": "11 月｜研判與官方對照",
+        "reports": [
+          "同一家券商跨期比較顯示，年初到下半年多次修正液冷與 ASIC 假設；第三季後，外資 2027 EPS 有上修也有小幅下修。",
+          "歷史與調整後口徑只供比較；當期矩陣只採較新、年度可辨識且分組口徑清楚的估計。"
+        ],
+        "assessment": "伺服器應用占比：Q2 法說第 13 頁為 66%，Q3 為 65%、上年 Q3 為 54%；Q3 EPS 採財報附註基本 EPS 29.32 元。"
+      }
+    ]
+  },
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewedAt": "2026-12-03",
+    "reviewer": "依公開法說數字核對",
+    "notes": "115 年第三季為保留核閱結論；基本 EPS 已重算。公司未逐項揭露業外的稅後歸母效果，本報告不自行調整 EPS。",
+    "coverageNote": "涵蓋 2026Q3 單季及前三季；業外橋接採法說百萬元整數，EPS 分子與分母採財報精確口徑。 權益欄為合併權益合計 752.88 億元，包含非控制權益；歸屬母公司權益 672.69 億元不是同一口徑。",
+    "periods": [
+      {
+        "id": "avc-eq-2026Q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 59089,
+        "operatingIncome": 16856,
+        "pretaxIncome": 16752,
+        "incomeTax": 4165.969,
+        "nonOperatingNet": -104,
+        "netIncomeAttributable": 11563.76,
+        "reportedEps": 29.32,
+        "weightedAverageShares": 394.43,
+        "shareholdersEquity": 75288,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "avc-q3-ir",
+          "avc-filing-q3"
+        ],
+        "claimIds": [
+          "avc-profit",
+          "avc-fx"
+        ],
+        "normalizationNote": "以已核閱的歸母淨利與加權平均股數重算基本 EPS；不將業外稅前數額直接加回。"
+      },
+      {
+        "id": "avc-eq-2026YTDQ3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 157248,
+        "operatingIncome": 42352,
+        "pretaxIncome": 42666,
+        "incomeTax": 11127.165,
+        "nonOperatingNet": 314,
+        "netIncomeAttributable": 29046.726,
+        "reportedEps": 73.86,
+        "weightedAverageShares": 393.291,
+        "shareholdersEquity": 75288,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "avc-q3-ir",
+          "avc-filing-q3"
+        ],
+        "claimIds": [
+          "avc-profit",
+          "avc-fx"
+        ],
+        "normalizationNote": "以已核閱的歸母淨利與加權平均股數重算基本 EPS；不將業外稅前數額直接加回。"
+      }
+    ],
+    "qualitativeFlags": [],
+    "l2": {
+      "status": "PASS",
+      "summary": "第三季營業利益 168.56 億元減業外淨損 1.04 億元，等於稅前淨利 167.52 億元。前三季營業利益 423.52 億元加業外 3.14 億元，等於稅前淨利 426.66 億元。",
+      "sourceIds": [
+        "avc-q3-ir",
+        "avc-filing-q3"
+      ],
+      "claimIds": [
+        "avc-fx",
+        "avc-profit"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "正式版只呈現官方實績及匿名 EPS 樣本，不給目標價。情境方向：認證遞延、良率或收現不及預期時，應同步下修獲利與本益比假設；未用歷史 EPS 正常化。"
+    }
+  }
+}
