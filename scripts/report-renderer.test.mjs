@@ -351,7 +351,9 @@ test("public actuals chooses the same latest quarter regardless of period collat
 });
 
 test("Saa anonymous EPS matrix shows only aggregate data, not single samples", async () => {
-  const html = await readFile(new URL("../public/research/reports/saa-6438.html", import.meta.url), "utf8");
+  const pkg = JSON.parse(await readFile("research/saa-6438/research-package.json","utf8"));
+  const profile = JSON.parse(await readFile("research/saa-6438/report-profiles.json","utf8")).profiles["full-research"];
+  const html = renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
   const table = html.match(/<table[^>]*anonymous-broker-eps[^>]*>([\s\S]*?)<\/table>/u)?.[1];
   assert.ok(table);
   assert.match(table,/2026F<\/td><td>內資券商<\/td><td>1 家<\/td><td>樣本不足/u);

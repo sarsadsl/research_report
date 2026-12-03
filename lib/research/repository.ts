@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "@/db/research-schema";
 import { gogolookSeed, jinguSeed, stlSeed, vpecSeed } from "./seed";
+import withdrawnReports from "./withdrawn-reports.json";
 import { latestActual } from "./calculations";
 import type { DashboardConfig, EarningsQualityAudit, ResearchDetail, ResearchListItem, ResearchRepository, SignalStatus } from "./types";
 
@@ -15,7 +16,7 @@ function parseDashboardConfig(value: string | null | undefined): DashboardConfig
 }
 
 function createSeedRepository(): ResearchRepository {
-  const seeds = [vpecSeed, stlSeed, jinguSeed, gogolookSeed];
+  const seeds = [vpecSeed, stlSeed, jinguSeed, gogolookSeed].filter(seed => !withdrawnReports.includes(seed.company.slug));
   return {
     async listPublishedCompanies() {
       return seeds.flatMap((seed) => {
@@ -36,6 +37,7 @@ function createD1Repository(db: DrizzleD1Database<typeof schema>): ResearchRepos
       const companies = await db.select().from(schema.researchCompanies).where(eq(schema.researchCompanies.status,"active"));
       const results: ResearchListItem[]=[];
       for (const company of companies) {
+        if (withdrawnReports.includes(company.slug)) continue;
         const reports=await db.select().from(schema.researchReports).where(and(eq(schema.researchReports.companyId,company.id),eq(schema.researchReports.status,"published"))).orderBy(desc(schema.researchReports.publishedAt));
         if(!reports[0]) continue;
         const actuals=await db.select().from(schema.researchFinancialActuals).where(eq(schema.researchFinancialActuals.companyId,company.id)).orderBy(desc(schema.researchFinancialActuals.period));
@@ -51,6 +53,7 @@ function createD1Repository(db: DrizzleD1Database<typeof schema>): ResearchRepos
       return results;
     },
     async getBySlug(slug) {
+      if (withdrawnReports.includes(slug)) return null;
       const company=(await db.select().from(schema.researchCompanies).where(eq(schema.researchCompanies.slug,slug)).limit(1))[0];
       if(!company) return null;
       const [actuals,monthlyRevenue,segments,forecasts,capacity,catalysts,risks,reports]=await Promise.all([

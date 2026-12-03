@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
 import { expectedReportPages, hashFiles, parseDeployment, treeFiles } from "./research-publish.mjs";
-import { isDocumentationOnly, researchSlugs } from "./ci-scope.mjs";
+import { isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
 
 const candidate = { reportHash: "report-sha", expectedPages: 14, buildHash: "build-sha" };
 const qcResult = () => ({
@@ -213,5 +213,13 @@ test("CI scope uses the whole push range and catches renames out of runtime path
   const script = fileURLToPath(new URL("./ci-scope.mjs", import.meta.url));
   const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(output, "utf8"), "publish=true\nslug=vpec-2455\n");
+  assert.equal(await readFile(output, "utf8"), "publish=true\nslug=vpec-2455\nwithdraw=false\n");
+});
+
+test("withdrawals cannot carry a package or unrelated app changes", () => {
+  const list="lib/research/withdrawn-reports.json";
+  assert.equal(isWithdrawalOnly([list,"public/research/reports/saa-6438.html"]),true);
+  assert.equal(isWithdrawalOnly([list,"research/saa-6438/manifest.json"]),false);
+  assert.equal(isWithdrawalOnly([list,"app/page.tsx"]),false);
+  assert.equal(isWithdrawalOnly(["public/research/reports/saa-6438.html"]),false);
 });

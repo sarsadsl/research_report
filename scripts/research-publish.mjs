@@ -90,6 +90,10 @@ export async function publishResearch(options, rootDir = process.cwd()) {
       pkg = loaded.researchPackage;
       validation = loaded.result;
       assertValid(validation);
+      if(remote){
+        const withdrawn=JSON.parse(await readFile(join(rootDir,"lib/research/withdrawn-reports.json"),"utf8"));
+        if(withdrawn.includes(slug)) throw new Error("Report is withdrawn: "+slug);
+      }
       profileDocument = JSON.parse(await readFile(join(rootDir, "research", slug, "report-profiles.json"), "utf8"));
       config = JSON.parse(await readFile(join(rootDir, "wrangler.jsonc"), "utf8"));
       const binding = config.d1_databases?.find(item => item.binding === "RESEARCH_DB");

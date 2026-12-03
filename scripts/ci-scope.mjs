@@ -30,7 +30,14 @@ export function isVerificationToolingOnly(files) {
     ].includes(file));
 }
 
+export function isWithdrawalOnly(files) {
+  const list="lib/research/withdrawn-reports.json";
+  const allowed=new Set([list,"lib/research/repository.ts","scripts/materialize-reports.mjs","scripts/report-renderer.test.mjs","scripts/research-publish.test.mjs","scripts/research-publish.mjs","scripts/ci-scope.mjs",".github/workflows/deploy-cloudflare.yml"]);
+  return files.includes(list) && files.every(file=>allowed.has(file) || /^public\/research\/reports\/[a-z0-9-]+\.html$/.test(file));
+}
+
 async function main() {
+  let withdraw = false;
   let publish = true; // Unknown ranges and manual dispatches must not silently skip release checks.
   let slug = process.env.RESEARCH_SLUG || "vpec-2455";
   if (process.env.GITHUB_EVENT_NAME === "push") {
@@ -42,12 +49,34 @@ async function main() {
       const slugs = researchSlugs(files);
       if (slugs.length > 1) throw new Error("One release may publish only one research slug: " + slugs.join(", "));
       if (slugs.length === 1) slug = slugs[0];
-      publish = !isDocumentationOnly(files) && !isVerificationToolingOnly(files);
+      if (isWithdrawalOnly(files)) {
+        const list="lib/research/withdrawn-reports.json";
+        const existed=spawnSync("git",["ls-tree","--name-only",event.before,"--",list],{encoding:"utf8"});
+        if(existed.status!==0) throw new Error("Cannot inspect earlier withdrawal list");
+        const prior=existed.stdout.trim()
+          ? spawnSync("git",["show",event.before+":"+list],{encoding:"utf8"})
+          : {status:0,stdout:"[]"};
+        if(prior.status!==0) throw new Error("Cannot read earlier withdrawal list");
+        const previous=JSON.parse(prior.stdout);
+        const current=JSON.parse(await readFile(list,"utf8"));
+        const added=new Set(current.filter(slug=>!previous.includes(slug)));
+        const assetChanges=files.filter(file=>file.startsWith("public/research/reports/"));
+        const deleted=spawnSync("git",["diff","--name-only","--no-renames","--diff-filter=D","-z",event.before,event.after,"--","public/research/reports/"],{encoding:"utf8"});
+        if(deleted.status!==0) throw new Error("Cannot verify removed report assets");
+        const deletions=new Set(deleted.stdout.split("\0").filter(Boolean));
+        if(!added.size || previous.some(slug=>!current.includes(slug)) ||
+          !current.every(slug=>typeof slug==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) ||
+          !assetChanges.every(file=>deletions.has(file)&&added.has(file.slice("public/research/reports/".length,-5)))) {
+          throw new Error("Withdrawal-only changes must add holds and may only remove newly withdrawn assets");
+        }
+        withdraw=true;
+      }
+      publish = !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files);
     }
   }
   if (!process.env.GITHUB_OUTPUT) throw new Error("GITHUB_OUTPUT is required");
-  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + publish + "\nslug=" + slug + "\n");
-  console.log(publish ? "Release validation required for " + slug : "Documentation-only: no remote import or deployment");
+  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + publish + "\nslug=" + slug + "\nwithdraw=" + withdraw + "\n");
+  console.log(withdraw ? "Withdrawal-only build: no D1 writes" : publish ? "Release validation required for " + slug : "Documentation-only: no remote import or deployment");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
