@@ -959,7 +959,7 @@
     }
   ],
   "schemaVersion": "1.0.0",
-  "packageVersion": "1.1.0",
+  "packageVersion": "1.1.1",
   "asOfDate": "2026-12-03",
   "company": {
     "id": "avc-3017",
@@ -979,7 +979,7 @@
     "summary": "液冷、客製 ASIC 與機櫃內零件增加供應機會，但良率、產品組合與備貨決定放量能否轉成現金。第三季伺服器應用營收約 388 億元，年比占比提高、季比小降；本季毛利率 33.86%。",
     "thesis": "把平台出貨、每機零件價值、量產良率與收現分開驗證。",
     "status": "published",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "publishedAt": "2026-12-03"
   },
   "thesis": {
