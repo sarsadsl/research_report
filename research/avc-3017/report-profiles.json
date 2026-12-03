@@ -9,7 +9,9 @@
         "package-sections"
       ],
       "layoutRepair": "compact-cover-sources",
-      "expectedPages": 16
+      "expectedPages": 15,
+      "omitEmptyCapacityPage": true,
+      "brokerReportHeadings": true
     }
   }
 }

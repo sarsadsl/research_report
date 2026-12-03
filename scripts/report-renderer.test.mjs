@@ -359,3 +359,23 @@ test("Saa anonymous EPS matrix shows only aggregate data, not single samples", a
   assert.match(table,/2026F<\/td><td>內資券商<\/td><td>1 家<\/td><td>樣本不足/u);
   assert.match(table,/2027F<\/td><td>內資券商<\/td><td>2 家<\/td><td>11\.93/u);
 });
+
+test("AVC omits undisclosed equipment and uses neutral broker headings", async () => {
+  const [pkg, profiles] = await Promise.all([
+    readFile("research/avc-3017/research-package.json", "utf8").then(JSON.parse),
+    readFile("research/avc-3017/report-profiles.json", "utf8").then(JSON.parse),
+  ]);
+  const profile=profiles.profiles["full-research"];
+  assert.equal(validateReportProfiles(profiles),true);
+  const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
+  assert.equal((html.match(/<section class="page slide/g)||[]).length,15);
+  assert.doesNotMatch(html,/產能、能力與成長兌現|CAPACITY REALIZATION PATH|狼友小站|匿名券商/);
+  assert.match(html,/券商報告/);
+  assert.match(html,/EPS 預估矩陣/);
+  assert.match(html,/data-title="驗證訊號與目前狀態"/);
+  const seeded=structuredClone(pkg);
+  seeded.capacity.push({id:"synthetic-capacity-fixture",label:"Test equipment",equipment:"Fixture",status:"active",sourceIds:[],notes:"Test only"});
+  const withEquipment=renderGeneratedReport(buildReportViewModel(seeded,"full-research",{...profile,expectedPages:16}));
+  assert.match(withEquipment,/產能、能力與成長兌現/);
+  assert.match(withEquipment,/Test equipment/);
+});

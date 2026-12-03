@@ -3,7 +3,7 @@
   "ticker": "3017",
   "market": "TW",
   "slug": "avc-3017",
-  "reportVersion": "1.1.0",
+  "reportVersion": "1.1.1",
   "output": {
     "dashboard": true,
     "fullReport": true,

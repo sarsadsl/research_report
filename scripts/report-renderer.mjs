@@ -41,6 +41,9 @@ export function validateReportProfiles(doc){
     if(!/^(?:public\/research\/reports|\.research-drafts\/reports)\/[a-z0-9-]+\.html$/.test(p.output??""))errors.push(`${name}: invalid output path`);
     if(p.expectedPages!==undefined&&(!Number.isInteger(p.expectedPages)||p.expectedPages<1))errors.push(`${name}: invalid expectedPages`);
     if(p.layout!==undefined&&p.layout!=="research-standard-v2")errors.push(`${name}: invalid layout`);
+    for(const key of ["omitEmptyCapacityPage","brokerReportHeadings"]){
+      if(p[key]!==undefined&&(typeof p[key]!=="boolean"||p.layout!=="research-standard-v2"))errors.push(`${name}: invalid ${key}`);
+    }
     if(!Array.isArray(p.sections)||!p.sections.length)errors.push(`${name}: sections are required`);
     if(p.kind==="baseline"){
       if(!Number.isInteger(p.sourcePages)||p.sourcePages<1)errors.push(`${name}: baseline sourcePages are required`);
@@ -311,8 +314,8 @@ function ruleRead(vm){
   ]);
 }
 
-function outlineGrid(yearA,yearB){
-  const titles=[
+function outlineGrid(yearA,yearB,renderedTitles){
+  const titles=renderedTitles??[
     "投資摘要與研究框架","已實現財務表現","月營收動能","產品組合與分部結構",
     "獲利結構與營運槓桿",`${yearA}F 獲利與情境區間`,`${yearB}F 成長與獲利兌現`,
     "情境、敏感度與判讀邏輯","產能、能力與成長兌現","驗證訊號與目前狀態",
@@ -606,7 +609,7 @@ content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabil
     const group = quarters.slice(i, i + 2);
     const period = group.map(row => row.period).join("、");
     const content = group.map(row =>
-      module("狼友小站券商研究", row.period, bullets(row.reports), "wide") +
+      module(vm.profile.brokerReportHeadings ? "券商報告" : "狼友小站券商研究", row.period, bullets(row.reports), "wide") +
       module("財報核對", "實績與仍待驗證的假設", esc(row.assessment), "note")
     ).join("");
     pages.splice(pages.length - 1, 0, {
@@ -620,11 +623,16 @@ content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabil
     pages[6]={section:standardSection("public-actual-notes","公開揭露核對",["claims"]),
       content:module("DISCLOSURE","資料核對重點",bullets(vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text)),"wide")};
     if(vm.dashboard.anonymousBrokerEps){
-      pages[7]={section:standardSection("anonymous-broker-eps","EPS 預估矩陣｜匿名券商彙整",[],false),
+      pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
     }else pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
       content:module("EVIDENCE SCOPE","本公開版不提供預估",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p><p class="narrative">${esc(vm.dashboard.currentView)}</p>`,"wide")};
+  }
+  if(vm.profile.omitEmptyCapacityPage && !vm.capacity.length){
+    const capacityIndex=pages.findIndex(({section})=>section.id==="standard-capacity");
+    if(capacityIndex>=0)pages.splice(capacityIndex,1);
+    pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
   }
   return pages;
 }

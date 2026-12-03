@@ -94,7 +94,7 @@ ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,source_type=exclude
 INSERT INTO research_reports
 (id,company_id,title,slug,summary,thesis,status,version,html_path,pdf_path,created_at,updated_at,published_at)
 VALUES
-('avc-report-1','avc-3017','奇鋐 3017｜液冷放量之後，毛利能留多少？','avc-3017','液冷、客製 ASIC 與機櫃內零件增加供應機會，但良率、產品組合與備貨決定放量能否轉成現金。第三季伺服器應用營收約 388 億元，年比占比提高、季比小降；本季毛利率 33.86%。','把平台出貨、每機零件價值、量產良率與收現分開驗證。','published','1.1.0','/research/reports/avc-3017.html',NULL,'2026-12-03','2026-12-03','2026-12-03')
+('avc-report-1','avc-3017','奇鋐 3017｜液冷放量之後，毛利能留多少？','avc-3017','液冷、客製 ASIC 與機櫃內零件增加供應機會，但良率、產品組合與備貨決定放量能否轉成現金。第三季伺服器應用營收約 388 億元，年比占比提高、季比小降；本季毛利率 33.86%。','把平台出貨、每機零件價值、量產良率與收現分開驗證。','published','1.1.1','/research/reports/avc-3017.html',NULL,'2026-12-03','2026-12-03','2026-12-03')
 ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,title=excluded.title,slug=excluded.slug,summary=excluded.summary,thesis=excluded.thesis,status=excluded.status,version=excluded.version,html_path=excluded.html_path,pdf_path=excluded.pdf_path,created_at=excluded.created_at,updated_at=excluded.updated_at,published_at=excluded.published_at;
 
 INSERT INTO research_report_sections
