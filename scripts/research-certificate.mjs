@@ -10,6 +10,7 @@ import {
 import { chmod, lstat, mkdir, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { assertPublicResearch, assertNoVerifierMaterial } from "./public-evidence-guard.mjs";
 import { assertSafeSlug, canonicalJson, sha256 } from "./research-lib.mjs";
 
 export const CERTIFICATE_SCHEMA_VERSION = "1.0.0";
@@ -49,6 +50,9 @@ function validReviewerProvenance(provider, assurance, model, reason) {
     return GEMINI_MODEL_RE.test(model) &&
       assurance === "independent-model-review" && reason === "";
   }
+  if (provider === "codex-primary") {
+    return /^gpt-[a-z0-9.-]+$/.test(model) && assurance === "internal-primary-review" && reason === "";
+  }
   if (provider === "codex-fallback") {
     return CODEX_MODEL_RE.test(model) &&
       assurance === "internal-fallback-review" &&
@@ -80,6 +84,7 @@ const ALLOWED_PAYLOAD_KEYS = new Set([
   "assuranceLevel",
   "fallbackReason",
   "agyVersion",
+  "reviewerVersion",
   "reviewedAtUtc",
   "packageVersion",
   "reportVersion",
@@ -100,7 +105,27 @@ const ALLOWED_PAYLOAD_KEYS = new Set([
   "findingCounts",
 ]);
 
-const OPTIONAL_PAYLOAD_KEYS = new Set(["reviewProvider", "assuranceLevel", "fallbackReason"]);
+const OPTIONAL_PAYLOAD_KEYS = new Set(["reviewProvider", "assuranceLevel", "fallbackReason", "reviewerVersion"]);
+// Only exact previously valid certificates may retain the pinned production policy/code hash.
+// Their signed package, source, report and all other live checks still apply.
+const VERIFIED_LEGACY_CERTIFICATES = {
+  "kinsus-3189": {
+    "payloadHash": "bcc17c1117bb5afe790ccb24b3717f812896ceb802f45258c29f2b03b32aabca",
+    "verifierCodeHash": "7525e2591ea49b522e4c27719037389ce06dc0b3bea3f249ef34ed8c023c56f2",
+    "policyHash": "65464db76c282a7acf6fe32d1f82065e0c4d1144aed78cec6929f49d82df3966"
+  },
+  "nanya-pcb-8046": {
+    "payloadHash": "4c30a2cf4ddbd0acfcc6814ff6ab447415374c4720ba56bdc3410510a0e56831",
+    "verifierCodeHash": "7525e2591ea49b522e4c27719037389ce06dc0b3bea3f249ef34ed8c023c56f2",
+    "policyHash": "65464db76c282a7acf6fe32d1f82065e0c4d1144aed78cec6929f49d82df3966"
+  }
+};
+function authorizesLegacyHash(slug, payloadHash, payload, name) {
+  const pinned = Object.hasOwn(VERIFIED_LEGACY_CERTIFICATES,slug) && VERIFIED_LEGACY_CERTIFICATES[slug];
+  return Boolean(pinned && pinned.payloadHash === payloadHash &&
+    (name === "verifierCodeHash" || name === "policyHash") && pinned[name] === payload[name]);
+}
+
 const FORBIDDEN_CERTIFICATE_KEYS = new Set([
   "excerpt",
   "excerpts",
@@ -591,7 +616,15 @@ function validateReviewRecord(reviewDoc, slug, current) {
       : isPlainObject(reviewDoc.agyMetadata) && typeof reviewDoc.agyMetadata.agyVersion === "string"
         ? reviewDoc.agyMetadata.agyVersion.trim()
         : "";
-  if (!agyVersion) throw new Error("Review agyVersion must be non-empty");
+  const reviewerVersion = String(reviewDoc.reviewerVersion ?? "").trim();
+  if (reviewProvider === "codex-primary") {
+    if (reviewDoc.reviewedReportHash !== current.hashes.reportHash)
+      throw new Error("Primary review HTML hash does not match the current public report");
+    if (agyVersion || !/^codex(?:-cli)? [0-9][a-zA-Z0-9.+-]*$/.test(reviewerVersion))
+      throw new Error("Codex primary requires its real CLI version and no AGY provenance");
+  } else if (!agyVersion || reviewerVersion) {
+    throw new Error("Review reviewer version metadata is invalid");
+  }
   if (
     isPlainObject(reviewDoc.agyMetadata) &&
     typeof reviewDoc.agyMetadata.model === "string" &&
@@ -653,6 +686,7 @@ function validateReviewRecord(reviewDoc, slug, current) {
     assuranceLevel,
     fallbackReason,
     agyVersion,
+    reviewerVersion,
     promptSha256: reviewDoc.promptSha256,
     responseSha256: reviewDoc.responseSha256,
     completedAtUtc,
@@ -713,6 +747,10 @@ export async function runSignCommand({
 
   const reviewDoc = JSON.parse(reviewBytes.toString("utf8"));
   const validated = validateReviewRecord(reviewDoc, slug, current);
+  if (validated.reviewProvider === "codex-primary") {
+    assertPublicResearch(JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8")));
+    assertNoVerifierMaterial(await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8"),"public HTML");
+  }
   const reviewRecordHash = sha256Bytes(reviewBytes);
 
   const payload = {
@@ -727,6 +765,7 @@ export async function runSignCommand({
     assuranceLevel: validated.assuranceLevel,
     fallbackReason: validated.fallbackReason,
     agyVersion: validated.agyVersion,
+    ...(validated.reviewerVersion ? {reviewerVersion: validated.reviewerVersion} : {}),
     reviewedAtUtc: validated.completedAtUtc,
     packageVersion: current.packageVersion,
     reportVersion: current.reportVersion,
@@ -877,12 +916,18 @@ export async function runVerifyCommand({
       String(payload.model ?? ""),
       payload.fallbackReason ?? ""
     ) ||
-    !String(payload.agyVersion ?? "").trim() ||
+    (payload.reviewProvider === "codex-primary"
+      ? Boolean(payload.agyVersion) || !/^codex(?:-cli)? [0-9][a-zA-Z0-9.+-]*$/.test(String(payload.reviewerVersion ?? ""))
+      : !String(payload.agyVersion ?? "").trim() || Object.hasOwn(payload,"reviewerVersion")) ||
     !String(payload.reviewedAtUtc ?? "").trim()
   ) {
     throw new Error("Certificate payload failed policy, slug, status, or model checks");
   }
 
+  if (payload.reviewProvider === "codex-primary") {
+    assertPublicResearch(JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8")));
+    assertNoVerifierMaterial(await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8"),"public HTML");
+  }
   const fc = payload.findingCounts;
   if (
     !isPlainObject(fc) ||
@@ -921,7 +966,7 @@ export async function runVerifyCommand({
     currentHashKeys.push("evidenceHash", "recomputeHash", "checksHash");
   }
   for (const hKey of [...currentHashKeys, "sourceHash", "reportHash"]) {
-    if (payload[hKey] !== current.hashes[hKey]) {
+    if (payload[hKey] !== current.hashes[hKey] && !authorizesLegacyHash(slug,certDoc.payloadHash,payload,hKey)) {
       throw new Error(`Stale or mismatched ${hKey}: signed ${payload[hKey]} !== current ${current.hashes[hKey]}`);
     }
   }

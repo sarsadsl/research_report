@@ -825,6 +825,7 @@ def split_review_context_into_batches(
     review_context: Mapping[str, Any],
     *,
     max_prompt_chars: int = MAX_PROMPT_CHARS,
+    couple_claims_to_sources: bool = False,
 ) -> list[ReviewBatchSpec]:
     """將結構化 review context 拆分為有明確範圍（scope）且每次輸入不超過 `max_prompt_chars`（預設 24,000 字）的批次。
 
@@ -964,7 +965,7 @@ def split_review_context_into_batches(
         if len(_build_prompt_from_batch_payload(test_payload)) <= max_prompt_chars:
             return [candidate_unit]
 
-        if evs:
+        if evs and not couple_claims_to_sources:
             without_evidence = {**candidate_unit, "sourceEvidence": []}
             if len(_build_prompt_from_batch_payload({**test_payload, **without_evidence})) <= max_prompt_chars:
                 evidence_to_review.update(ref_sids)

@@ -36,6 +36,8 @@ POLICY_SPEC: dict[str, Any] = {
         "missingRequiredSourceBlocks": True,
         "geminiFailureBlocksWithoutEligibleFallback": True,
         "agyPrimaryCodexTransportFallbackOnly": True,
+        "codexPrimaryPublicEvidenceOnly": True,
+        "publicActualsOnlyOmitsUnclaimedForecastValuation": True,
         "fallbackRequiresNoFindingsOrPartialResponse": True,
     },
 }
@@ -49,6 +51,8 @@ VERIFIER_CODE_FILES: tuple[str, ...] = (
     "verification/gemini_review.py",
     "verification/auto_review.py",
     "verification/codex_review.py",
+    "verification/codex_primary.py",
+    "scripts/public-evidence-guard.mjs",
     "verification/validator.py",
     "verification/cli.py",
     "verification/__main__.py",

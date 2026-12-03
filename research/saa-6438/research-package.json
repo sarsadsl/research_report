@@ -1,0 +1,970 @@
+{
+  "actuals": [
+    {
+      "id": "saa-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 1944.767,
+      "grossProfit": 564.34,
+      "grossMargin": 29.0184,
+      "operatingIncome": 261.136,
+      "operatingMargin": 13.4276,
+      "netIncome": 201.376,
+      "netMargin": 10.3548,
+      "eps": 2.33,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "claimIds": [
+        "saa-actual"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 191584,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "用以計算基本每股盈餘之淨利",
+          "sourceId": "saa-q3",
+          "location": "PDF p.42 附註29 115年7月1日至9月30日"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 82206,
+          "scale": "thousand",
+          "label": "基本EPS普通股加權平均股數",
+          "sourceId": "saa-q3",
+          "location": "PDF p.43 附註29 115年7月1日至9月30日"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    },
+    {
+      "id": "saa-2026ytdq3",
+      "period": "2026年前三季累計",
+      "fiscalYear": 2026,
+      "quarter": null,
+      "revenue": 5513.22,
+      "grossProfit": 1496.886,
+      "grossMargin": 27.1508,
+      "operatingIncome": 662.154,
+      "operatingMargin": 12.0103,
+      "netIncome": 505.296,
+      "netMargin": 9.1652,
+      "eps": 6.12,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "claimIds": [
+        "saa-ytd"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 502849,
+          "currency": "TWD",
+          "scale": "thousand",
+          "label": "用以計算基本每股盈餘之淨利",
+          "sourceId": "saa-q3",
+          "location": "PDF p.42 附註29 115年1月1日至9月30日"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 82206,
+          "scale": "thousand",
+          "label": "基本EPS普通股加權平均股數",
+          "sourceId": "saa-q3",
+          "location": "PDF p.43 附註29 115年1月1日至9月30日"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "id": "saa-2025m1",
+      "year": 2025,
+      "month": 1,
+      "revenue": 508.82,
+      "mom": 19.29,
+      "yoy": 19.18,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-01"
+      ]
+    },
+    {
+      "id": "saa-2025m2",
+      "year": 2025,
+      "month": 2,
+      "revenue": 469.109,
+      "mom": -7.8,
+      "yoy": 26.15,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-02"
+      ]
+    },
+    {
+      "id": "saa-2025m3",
+      "year": 2025,
+      "month": 3,
+      "revenue": 577.083,
+      "mom": 23.01,
+      "yoy": 21.6,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-03"
+      ]
+    },
+    {
+      "id": "saa-2025m4",
+      "year": 2025,
+      "month": 4,
+      "revenue": 481.472,
+      "mom": -16.56,
+      "yoy": 11.22,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-04"
+      ]
+    },
+    {
+      "id": "saa-2025m5",
+      "year": 2025,
+      "month": 5,
+      "revenue": 537.887,
+      "mom": 11.71,
+      "yoy": 34.4,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-05"
+      ]
+    },
+    {
+      "id": "saa-2025m6",
+      "year": 2025,
+      "month": 6,
+      "revenue": 612.058,
+      "mom": 13.78,
+      "yoy": 46.94,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-06"
+      ]
+    },
+    {
+      "id": "saa-2025m7",
+      "year": 2025,
+      "month": 7,
+      "revenue": 605.495,
+      "mom": -1.07,
+      "yoy": 41.73,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-07"
+      ]
+    },
+    {
+      "id": "saa-2025m8",
+      "year": 2025,
+      "month": 8,
+      "revenue": 529.101,
+      "mom": -12.61,
+      "yoy": 28.1,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-08"
+      ]
+    },
+    {
+      "id": "saa-2025m9",
+      "year": 2025,
+      "month": 9,
+      "revenue": 531.46,
+      "mom": 0.44,
+      "yoy": 12.13,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-09"
+      ]
+    },
+    {
+      "id": "saa-2025m10",
+      "year": 2025,
+      "month": 10,
+      "revenue": 525.839,
+      "mom": -1.05,
+      "yoy": 26.39,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-10"
+      ]
+    },
+    {
+      "id": "saa-2025m11",
+      "year": 2025,
+      "month": 11,
+      "revenue": 570.456,
+      "mom": 8.48,
+      "yoy": 29.22,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2025-11"
+      ]
+    },
+    {
+      "id": "saa-2025m12",
+      "year": 2025,
+      "month": 12,
+      "revenue": 518.657,
+      "mom": -9.08,
+      "yoy": 21.6,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-dec-correction",
+        "saa-2025-audit"
+      ]
+    },
+    {
+      "id": "saa-2026m01",
+      "year": 2026,
+      "month": 1,
+      "revenue": 565.533,
+      "mom": 9.03,
+      "yoy": 11.14,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-01"
+      ]
+    },
+    {
+      "id": "saa-2026m02",
+      "year": 2026,
+      "month": 2,
+      "revenue": 511.781,
+      "mom": -9.5,
+      "yoy": 9.09,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-02"
+      ]
+    },
+    {
+      "id": "saa-2026m03",
+      "year": 2026,
+      "month": 3,
+      "revenue": 667.469,
+      "mom": 30.42,
+      "yoy": 15.66,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-03"
+      ]
+    },
+    {
+      "id": "saa-2026m04",
+      "year": 2026,
+      "month": 4,
+      "revenue": 638.366,
+      "mom": -4.36,
+      "yoy": 32.58,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-04"
+      ]
+    },
+    {
+      "id": "saa-2026m05",
+      "year": 2026,
+      "month": 5,
+      "revenue": 592.379,
+      "mom": -7.2,
+      "yoy": 10.13,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-05"
+      ]
+    },
+    {
+      "id": "saa-2026m06",
+      "year": 2026,
+      "month": 6,
+      "revenue": 592.925,
+      "mom": 0.09,
+      "yoy": -3.12,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-06"
+      ]
+    },
+    {
+      "id": "saa-2026m07",
+      "year": 2026,
+      "month": 7,
+      "revenue": 638.075,
+      "mom": 7.61,
+      "yoy": 5.38,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-07"
+      ]
+    },
+    {
+      "id": "saa-2026m08",
+      "year": 2026,
+      "month": 8,
+      "revenue": 611.32,
+      "mom": -4.19,
+      "yoy": 15.53,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-08"
+      ]
+    },
+    {
+      "id": "saa-2026m09",
+      "year": 2026,
+      "month": 9,
+      "revenue": 695.372,
+      "mom": 13.74,
+      "yoy": 30.84,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-09"
+      ]
+    },
+    {
+      "id": "saa-2026m10",
+      "year": 2026,
+      "month": 10,
+      "revenue": 673.472,
+      "mom": -3.14,
+      "yoy": 28.07,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-mops-2026-10"
+      ]
+    }
+  ],
+  "segments": [],
+  "forecasts": [],
+  "capacity": [],
+  "catalysts": [],
+  "risks": [],
+  "signalRules": [],
+  "signalSnapshots": [],
+  "sections": [
+    {
+      "id": "saa-section-1",
+      "type": "summary",
+      "title": "投資摘要",
+      "sortOrder": 1,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "saa-section-2",
+      "type": "financial-table",
+      "title": "官方財務實績",
+      "sortOrder": 2,
+      "payloadRefs": [
+        "actuals"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "saa-section-3",
+      "type": "bar-chart",
+      "title": "官方月營收：2025更正後及2026年1–10月",
+      "sortOrder": 3,
+      "payloadRefs": [
+        "monthlyRevenue"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "saa-section-5",
+      "type": "sources",
+      "title": "來源與資料界線",
+      "sortOrder": 4,
+      "payloadRefs": [
+        "sources"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "saa-section-6",
+      "type": "conclusion",
+      "title": "後續驗證",
+      "sortOrder": 5,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "saa-q3",
+      "evidenceClass": "official",
+      "provider": "迅得機械",
+      "title": "115年第三季合併財報",
+      "url": "https://www.saa-symtek.com/zh_tw/INVESTOR/download/SAA%EF%BC%8D115Q3%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1(final).pdf",
+      "accessedDate": "2026-12-02",
+      "coveredPeriods": [
+        "2026Q3",
+        "2026YTD"
+      ],
+      "confidence": "high",
+      "notes": "PDF第6頁損益表、第42至43頁附註29；EPS採基本口徑。"
+    },
+    {
+      "id": "saa-2025-audit",
+      "evidenceClass": "official",
+      "provider": "迅得機械",
+      "title": "114年度查核合併財報",
+      "url": "https://www.saa-symtek.com/zh_tw/INVESTOR/download/SAA%EF%BC%8D114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1.pdf",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025"
+      ],
+      "confidence": "high",
+      "notes": "合併綜合損益表銷貨收入6,467,437仟元，與12月更正後全年同額。"
+    },
+    {
+      "id": "saa-dec-correction",
+      "evidenceClass": "official",
+      "provider": "迅得機械／公開資訊觀測站",
+      "title": "114年12月更正後營收申報（公開資訊觀測站彙總）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_12_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-12"
+      ],
+      "confidence": "high",
+      "notes": "公開資訊觀測站114年12月歷史表，迅得6438：月營收518,657千元，累計6,467,437千元。"
+    },
+    {
+      "id": "saa-2026-rev-twse",
+      "evidenceClass": "official",
+      "provider": "臺灣證券交易所",
+      "title": "上市公司每月營業收入彙總表：6438／資料年月11510",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-09",
+        "2026-10"
+      ],
+      "confidence": "high",
+      "notes": "出表1151117；本月673,472仟元、上月695,372仟元、累計6,186,692仟元。資料是按最新快照變動。"
+    },
+    {
+      "id": "saa-mops-2026-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-01 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_1_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-01"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-02 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_2_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-02"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。二月公告累計略高於兩月個別公告合計1仟元，按各月公告金額保留。"
+    },
+    {
+      "id": "saa-mops-2026-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-03 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_3_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-03"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-04 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_4_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-04"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-05 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_5_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-05"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-06 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_6_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-06"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-07 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_7_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-07"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-08 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_8_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-08"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-09 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-09"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2026-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2026-10 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2026-10"
+      ],
+      "confidence": "high",
+      "notes": "6438刊載當月金額及年增率；仟元。"
+    },
+    {
+      "id": "saa-mops-2025-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-01 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_1_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-01"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-02 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_2_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-02"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-03 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_3_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-03"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-04 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_4_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-04"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-05 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_5_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-05"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-06 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_6_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-06"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-07 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_7_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-07"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-08 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_8_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-08"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-09 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_9_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-09"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-10 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_10_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-10"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    },
+    {
+      "id": "saa-mops-2025-11",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "迅得 2025-11 月營收（千元）",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_11_0.html",
+      "accessedDate": "2026-12-03",
+      "coveredPeriods": [
+        "2025-11"
+      ],
+      "confidence": "high",
+      "notes": "上市公司累計與當月營收。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "saa-actual",
+      "text": "2026Q3合併本期淨利201.376百萬元，歸屬母公司191.584百萬元；後者為基本EPS 2.33元的分子。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "inputClaimIds": [],
+      "method": "191584仟元除以82206仟股，四捨五入至兩位。",
+      "confidence": "high"
+    },
+    {
+      "id": "saa-ytd",
+      "text": "2026年前三季營收5,513.220百萬元、基本EPS 6.12元；2025年前三季比較基準為營收4,852.485百萬元、基本EPS 4.17元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "inputClaimIds": [],
+      "method": "同一財報第6頁累計比較欄及附註29。",
+      "confidence": "high"
+    },
+    {
+      "id": "saa-working-capital",
+      "text": "2026年9月底合併存貨2,603.279百萬元，2025年底為1,721.754百萬元；非關係人應收帳款淨額由1,208.937增至1,595.728百萬元。這些是時點餘額，不據此認定收現惡化。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "inputClaimIds": [],
+      "method": "Q3合併財報第5頁，115/9/30與114/12/31比較。不含另列之關係人應收款。",
+      "confidence": "high"
+    }
+  ],
+  "schemaVersion": "1.0.0",
+  "packageVersion": "1.0.7",
+  "asOfDate": "2026-12-02",
+  "company": {
+    "id": "saa-6438",
+    "ticker": "6438",
+    "market": "TW",
+    "name": "迅得機械",
+    "slug": "saa-6438",
+    "sector": "上市公司",
+    "industry": "自動化設備",
+    "currency": "TWD",
+    "description": "本報告整理公開營收、財務實績及基本每股盈餘。"
+  },
+  "report": {
+    "id": "saa-report-1",
+    "title": "迅得 6438｜官方財務與營收追蹤",
+    "slug": "saa-6438",
+    "summary": "本報告僅使用公開財報及營收揭露。2026年第三季合併財報為保留核閱結論：部分被投資公司財報未經核閱，如經核閱，合併財報可能調整。",
+    "thesis": "分列合併本期淨利、歸屬母公司淨利與基本EPS，並以官方揭露追蹤月營收。",
+    "status": "published",
+    "version": "1.0.7",
+    "publishedAt": "2026-12-03"
+  },
+  "thesis": {
+    "summary": "2026年第三季合併本期淨利2.01376億元，歸屬母公司淨利1.91584億元，基本EPS 2.33元。",
+    "coreChain": [
+      "官方合併財報",
+      "實績與EPS口徑",
+      "逐月營收公告",
+      "定期查核"
+    ],
+    "claimIds": [
+      "saa-actual",
+      "saa-ytd",
+      "saa-working-capital"
+    ]
+  },
+  "dashboard": {
+    "currentView": "公開資訊觀測站2026年1–10月逐月資料已齊，逐月合計與10月公告累計61.86692億元相符；2月當期公告累計有1仟元時點差，未回填推論。",
+    "verificationChain": [
+      "官方實績與EPS口徑",
+      "官方月營收覆蓋期間",
+      "下一期官方財報及營收公告"
+    ],
+    "conclusion": "基本EPS以歸屬母公司淨利計算，並非以合併本期淨利計算。2026年前三季基本EPS 6.12元，去年同期4.17元。",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "grossMargin",
+      "label": "毛利率"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 10,
+      "unitDivisor": 100,
+      "unitLabel": "億"
+    },
+    "cagrCards": [],
+    "estimateNote": "本公開版僅呈現官方揭露，不刊載非公開資料或其預估。"
+  },
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewedAt": "2026-12-03",
+    "reviewer": "本機按官方財報初核",
+    "notes": "資料有保留核閱結論，且未逐項估算業外稅後歸母影響。",
+    "coverageNote": "限 2026 年第三季及前三季累計，並非完整三年及四季追蹤；據公告合併財報第 5–6 頁及每股盈餘附註。",
+    "periods": [
+      {
+        "id": "saa-eq-2026q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 1944.767,
+        "operatingIncome": 261.136,
+        "pretaxIncome": 264.896,
+        "incomeTax": 63.52,
+        "nonOperatingNet": 3.76,
+        "netIncomeAttributable": 191.584,
+        "reportedEps": 2.33,
+        "weightedAverageShares": 82.206,
+        "shareholdersEquity": 6134.774,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "saa-q3"
+        ],
+        "claimIds": [
+          "saa-actual"
+        ],
+        "normalizationNote": "只列財報基本EPS，未推算各項業外損益的稅後歸母影響，故不填正常化EPS。"
+      },
+      {
+        "id": "saa-eq-2026ytdq3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 5513.22,
+        "operatingIncome": 662.154,
+        "pretaxIncome": 659.599,
+        "incomeTax": 154.303,
+        "nonOperatingNet": -2.555,
+        "netIncomeAttributable": 502.849,
+        "reportedEps": 6.12,
+        "weightedAverageShares": 82.206,
+        "shareholdersEquity": 6134.774,
+        "normalizedEps": null,
+        "adjustments": [],
+        "sourceIds": [
+          "saa-q3"
+        ],
+        "claimIds": [
+          "saa-ytd"
+        ],
+        "normalizationNote": "只列財報基本EPS，未推算各項業外損益的稅後歸母影響，故不填正常化EPS。"
+      }
+    ],
+    "qualitativeFlags": [
+      "control_scope"
+    ],
+    "l2": {
+      "status": "PASS",
+      "summary": "第三季營業利益261.136百萬元，加業外淨額3.760百萬元，等於稅前264.896百萬元；前三季同一橋接為662.154減2.555等於659.599百萬元。歸母淨利與合併本期淨利分列；期中財報為保留核閱結論，不延伸估值。",
+      "sourceIds": [
+        "saa-q3"
+      ],
+      "claimIds": [
+        "saa-actual",
+        "saa-ytd"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "未對獲利做正常化調整，未給估值或預估，無重複扣除。"
+    }
+  }
+}
