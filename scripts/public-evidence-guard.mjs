@@ -4,6 +4,15 @@ const publicHosts = new Set([
   "mops.twse.com.tw", "mopsov.twse.com.tw", "openapi.twse.com.tw",
   "www.twse.com.tw", "doc.twse.com.tw", "www.saa-symtek.com", "saa-symtek.com",
 ]);
+const mpiIssuerPaths = new Set([
+  "/wp-content/uploads/2026/05/%E6%97%BA%E7%9F%BD115.Q1%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E6%AD%A3%E7%A8%BFV2.pdf",
+  "/wp-content/uploads/2026/08/%E6%97%BA%E7%9F%BD115.06%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf",
+  "/wp-content/uploads/2026/03/%E6%97%BA%E7%9F%BD114.12%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E6%AD%A3%E7%A8%BF.pdf",
+  "/wp-content/uploads/2025/03/%E6%97%BA%E7%9F%BD113Q4%E5%90%88%E4%BD%B5%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf",
+  "/wp-content/uploads/2026/11/%E6%97%BA%E7%9F%BD115%E7%AC%AC%E4%B8%89%E5%AD%A3%E8%B2%A1%E5%A0%B1%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf",
+  "/about/",
+  "/investors-relationship/monthly-revenue/",
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -20,8 +29,12 @@ export function assertPublicResearch(pkg) {
   for (const s of pkg.sources) {
     let url;
     try { url=new URL(s.url); } catch {}
+    // Explicit issuer URLs verified against the financial-statements index; no private paths.
+    const mpiIssuerSource = pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" &&
+      url?.hostname.toLowerCase() === "www.mpi.com.tw" && !url.search && !url.hash &&
+      s.url === url.origin + url.pathname && mpiIssuerPaths.has(url.pathname);
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
-        !publicHosts.has(url.hostname.toLowerCase()) || s.evidenceClass!=="official" || s.attachment ||
+        (!publicHosts.has(url.hostname.toLowerCase()) && !mpiIssuerSource) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }
@@ -38,4 +51,3 @@ export function assertPublicResearch(pkg) {
   };
   check(pkg);
 }
-
