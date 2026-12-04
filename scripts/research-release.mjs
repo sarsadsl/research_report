@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { lstat, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { assertSafeSlug } from "./research-lib.mjs";
+import { assertSafeSlug, sha256 as canonicalHash } from "./research-lib.mjs";
 import { assertReleaseQc } from "./research-publish-lib.mjs";
 import { runReportQc } from "./report-qc.mjs";
 
@@ -28,25 +28,6 @@ const node = (script, args, options) => command(process.execPath, [`scripts/${sc
 const git = (...args) => command("git", args);
 const gh = (...args) => command("gh", [...args, "-R", repo]);
 const readJson = async file => JSON.parse(await readFile(file, "utf8"));
-
-async function hasUnclearedPrimaryFinding(releases) {
-  const reviews = [];
-  for (const entry of await readdir(releases, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const prior = await readJson(`${releases}/${entry.name}/release.json`).catch(error => {
-      if (error.code === "ENOENT") return null;
-      throw error;
-    });
-    for (const review of prior?.reviews ?? []) {
-      const severity = review.findingSummary?.severityCounts ?? {};
-      if (review.reviewProvider === "agy-gemini" && (review.ok || severity.P0 > 0 || severity.P1 > 0)) {
-        reviews.push(review);
-      }
-    }
-  }
-  reviews.sort((a, b) => a.completedAtUtc.localeCompare(b.completedAtUtc));
-  return reviews.at(-1)?.ok === false;
-}
 
 async function applyRepair(dir, auditDir, round, slug) {
   const plan = await readJson(`.research-verification/${slug}/repairs/${round}.json`).catch(error => {
@@ -147,10 +128,10 @@ async function publishThroughGitHub({ slug, files, record, save }) {
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    publish: { type: "boolean" }, "evidence-dir": { type: "string" }, "agy-model": { type: "string" },
+    publish: { type: "boolean" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" },
   } });
   const [slug] = positionals;
-  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--agy-model MODEL] [--publish]");
+  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish]");
   assertSafeSlug(slug);
   const dir = `research/${slug}`;
   const releases = `.research-verification/${slug}/releases`;
@@ -159,37 +140,44 @@ async function main() {
   const record = { slug, status: "BLOCKED", reviews: [], repairs: [] };
   const save = () => writeFile(`${auditDir}/release.json`, JSON.stringify(record, null, 2) + "\n");
   const validationArgs = values["evidence-dir"] ? ["--evidence-dir", values["evidence-dir"]] : [];
-  const modelArgs = values["agy-model"] ? ["--agy-model", values["agy-model"]] : [];
+  const modelArgs = values["codex-model"] ? ["--model", values["codex-model"]] : [];
   try {
-    let requirePrimaryClearance = await hasUnclearedPrimaryFinding(releases);
+    let generated;
     for (let round = 0; round <= 2; round++) {
       const attemptDir = `${auditDir}/attempt-${round}`;
       await mkdir(attemptDir);
-      record.review = JSON.parse(command("python", ["-m", "verification.auto_review", slug,
-        "--output", `${attemptDir}/agy-review.json`, ...validationArgs, ...modelArgs], { allowBlocked: true }));
+      // Regenerate after each repair so the public guard and independent reviewer
+      // see the exact same HTML and package later used for QC and signing.
+      generated = JSON.parse(node("research-generate", [slug]));
+      node("materialize-reports", [slug]);
+      record.review = JSON.parse(command("python", ["-m", "verification.codex_primary", slug,
+        "--output", `${attemptDir}/codex-primary-review.json`, ...validationArgs, ...modelArgs], { allowBlocked: true }));
       record.reviews.push(record.review);
       await save();
       const severities = record.review.findingSummary?.severityCounts ?? {};
       if (record.review.ok || severities.P0 > 0 || round === 2) break;
       if (!(severities.P1 > 0 || severities.P2 > 0 || record.review.deterministicStatus !== "PASS")) break;
-      requirePrimaryClearance ||= record.review.reviewProvider === "agy-gemini" && severities.P1 > 0;
       const repair = await applyRepair(dir, auditDir, round + 1, slug);
       if (!repair) break;
       record.repairs.push(repair);
       await save();
     }
-    const generated = JSON.parse(node("research-generate", [slug]));
     const qc = await runReportQc({ slug });
     const report = `public/research/reports/${slug}.html`;
     assertReleaseQc(qc, { reportHash: sha256(await readFile(report)), expectedPages: qc.expectedPages });
     record.qc = qc;
-    if (record.review.ok !== true || !["PASS", "PASS_WITH_P2"].includes(record.review.status)) {
+    const severity = record.review.findingSummary?.severityCounts ?? {};
+    if (record.review.ok !== true || record.review.reviewProvider !== "codex-primary" ||
+        record.review.deterministicStatus !== "PASS" || record.review.modelInvoked !== true ||
+        severity.P0 !== 0 || severity.P1 !== 0 ||
+        !["PASS", "PASS_WITH_P2"].includes(record.review.status)) {
       const checks = record.review.deterministicIssues?.map(check => check.id).join(", ");
       const reason = record.review.blockedReasons?.join("; ") || "missing passing review";
       throw new Error(`Review blocked: ${reason}${checks ? ` [${checks}]` : ""}`);
     }
-    if (requirePrimaryClearance && record.review.reviewProvider !== "agy-gemini") {
-      throw new Error("Agy must verify the correction of its earlier P0 or P1 finding");
+    if (record.review.reviewedReportHash !== qc.reportHash ||
+        record.review.hashes?.packageHash !== canonicalHash(await readJson(`${dir}/research-package.json`))) {
+      throw new Error("The reviewed package or HTML differs from the QC candidate");
     }
     if (!values.publish) {
       record.status = "VERIFIED";
