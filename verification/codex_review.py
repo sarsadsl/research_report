@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Isolated read-only Codex review, with separately labelled primary and fallback modes."""
 from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
 
 import json
 import os
@@ -180,8 +181,9 @@ def run_codex_review(
                 raise _codex_error("CODEX_UNAVAILABLE", "Codex CLI health check failed")
             cli_version = version.stdout.strip().splitlines()[0][:100]
             # Each job uses a completely new process/session and does not inherit repository instructions.
-            unfinished = []
-            for spec in batch_specs:
+            def run_one_batch(spec):
+                traces, all_findings, unfinished = [], [], []
+                actual_model = None
                 started_trace_count = len(traces)
                 attempt_errors = []
                 batch_started = utc_now_iso()
@@ -305,6 +307,27 @@ def run_codex_review(
                             response_sha256="", wrapper_status="CODEX_BATCH_INCOMPLETE",
                             parsed_response=None, findings=[], errors=[*attempt_errors, code],
                         ))
+                return traces, all_findings, unfinished, actual_model
+
+            # Independent wrapper sessions may run concurrently for Delta.
+            # Projection order and model binding remain checked by the collector.
+            delta_parallel = (primary and runner is None
+                              and review_context.get("package", {}).get("company", {}).get("slug")=="delta-2308")
+            unfinished = []
+            if delta_parallel:
+                with ThreadPoolExecutor(max_workers=3, thread_name_prefix="delta-audit") as pool:
+                    ordered = list(pool.map(run_one_batch, batch_specs))
+            else:
+                ordered = map(run_one_batch, batch_specs)
+            for replies, checked_findings, failures, observed in ordered:
+                traces.extend(replies)
+                all_findings.extend(checked_findings)
+                unfinished.extend(failures)
+                if observed:
+                    if actual_model and observed!=actual_model:
+                        unfinished.append("CODEX_MODEL_CHANGED")
+                    else:
+                        actual_model=observed
         status, findings, p3, blocked = evaluate_findings_decision(all_findings)
         if unfinished:
             status = REVIEW_STATUS_BLOCKED
