@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { lstat, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { assertSafeSlug, sha256 as canonicalHash } from "./research-lib.mjs";
 import { assertReleaseQc } from "./research-publish-lib.mjs";
 import { runReportQc } from "./report-qc.mjs";
@@ -102,9 +104,7 @@ async function publishThroughGitHub({ slug, files, record, save }) {
     const outside = changed.split("\0").filter(file => file && !files.includes(file));
     if (outside.length) throw new Error(`Unrelated paths in release branch or index: ${outside.join(", ")}`);
   };
-  // A previously committed public source index can accompany the report.
-  const branchFiles = git("diff", "--name-only", "-z", "origin/main...HEAD")
-    .split("\0").filter(file => file !== `research/${slug}/notes.md`).join("\0");
+  const branchFiles = git("diff", "--name-only", "-z", "origin/main...HEAD");
   assertOnlyReleaseFiles(branchFiles);
   assertOnlyReleaseFiles(git("diff", "--cached", "--name-only", "-z"));
   git("add", "--", ...files);
@@ -118,6 +118,7 @@ async function publishThroughGitHub({ slug, files, record, save }) {
     "--title", `Publish ${slug} Full Report`, "--body", `Signed Full Report for ${slug}. The production workflow verifies the certificate and QC before importing into D1.`);
   await save();
   record.ci = await waitForWorkflow("research-quality-pr.yml", record.commit, "pull_request");
+  record.linuxLayout = await waitForWorkflow("research-linux-layout.yml", record.commit, "pull_request");
   gh("pr", "merge", record.pullRequest, "--merge", "--match-head-commit", record.commit);
   record.mergeCommit = JSON.parse(gh("pr", "view", record.pullRequest, "--json", "mergeCommit")).mergeCommit?.oid;
   if (!record.mergeCommit) throw new Error("GitHub did not confirm the merge commit");
@@ -126,12 +127,50 @@ async function publishThroughGitHub({ slug, files, record, save }) {
   record.production = await checkProduction(slug, record.qc.reportHash);
 }
 
+export async function loadVerifiedRelease(root, slug, runId) {
+  assertSafeSlug(slug);
+  if (typeof runId !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(runId))
+    throw new Error("Expected a local verified release ID");
+  const resolved = await realpath(root);
+  const base = path.join(resolved, ".research-verification", slug, "releases", runId);
+  const file = path.join(base, "release.json");
+  if (await realpath(file) !== file || !(await lstat(file)).isFile())
+    throw new Error("Verified release receipt must be a regular file in this worktree");
+  const previous = await readJson(file);
+  const review = previous?.review;
+  if (previous?.slug !== slug || previous.status !== "VERIFIED" || !review ||
+      review.reviewProvider !== "codex-primary" || review.modelInvoked !== true ||
+      !review.hashes?.packageHash || review.findingSummary?.severityCounts?.P0 !== 0 ||
+      review.findingSummary?.severityCounts?.P1 !== 0 || review.ok !== true ||
+      review.deterministicStatus !== "PASS" || !["PASS", "PASS_WITH_P2"].includes(review.status) ||
+      !Number.isInteger(review.findingSummary.totalBatches) || review.findingSummary.totalBatches < 1 ||
+      typeof review.recordPath !== "string" || !review.recordPath.trim())
+    throw new Error("Receipt is not a completed independent verification of this report");
+  const raw = path.resolve(resolved, review.recordPath);
+  const rel = path.relative(base, raw);
+  if (!rel || rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel) ||
+      await realpath(raw) !== raw || !(await lstat(raw)).isFile())
+    throw new Error("Review record must be the original artifact under the verified release");
+  const detailed = await readJson(raw);
+  if (detailed.slug !== slug || detailed.reviewProvider !== review.reviewProvider ||
+      detailed.model !== review.model || detailed.status !== review.status ||
+      detailed.reviewedReportHash !== review.reviewedReportHash ||
+      canonicalHash(detailed.hashes) !== canonicalHash(review.hashes) ||
+      !Array.isArray(detailed.batches) || detailed.batches.length !== review.findingSummary.totalBatches ||
+      detailed.batches.some((b,i)=>b.wrapperStatus!=="CODEX_SUCCESS" || b.batchIndex!==i+1))
+    throw new Error("Verified release is missing exact original batch evidence");
+  assertReleaseQc(previous.qc, {reportHash: review.reviewedReportHash, expectedPages: previous.qc?.expectedPages});
+  return previous;
+}
+
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    publish: { type: "boolean" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" },
+    publish: { type: "boolean" }, "from-verified-run": { type: "string" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" },
   } });
   const [slug] = positionals;
-  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish]");
+  if (values["from-verified-run"] && (!values.publish || values["codex-model"]))
+    throw new Error("--from-verified-run requires --publish and uses the recorded model");
+  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish [--from-verified-run UUID]]");
   assertSafeSlug(slug);
   const dir = `research/${slug}`;
   const releases = `.research-verification/${slug}/releases`;
@@ -143,7 +182,12 @@ async function main() {
   const modelArgs = values["codex-model"] ? ["--model", values["codex-model"]] : [];
   try {
     let generated;
-    for (let round = 0; round <= 2; round++) {
+    if (values["from-verified-run"]) {
+      const earlier = await loadVerifiedRelease(process.cwd(), slug, values["from-verified-run"]);
+      record.review = earlier.review;
+      record.reviewReusedFrom = values["from-verified-run"];
+      generated = JSON.parse(node("research-generate", [slug, "--check"]));
+    } else for (let round = 0; round <= 2; round++) {
       const attemptDir = `${auditDir}/attempt-${round}`;
       await mkdir(attemptDir);
       // Regenerate after each repair so the public guard and independent reviewer
@@ -212,4 +256,6 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

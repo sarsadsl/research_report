@@ -579,6 +579,19 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       content:sourcePage(vm),
     },
   ];
+  if (vm.dashboard.brokerDerived && vm.risks.length >= 6) {
+    const riskIndex = pages.findIndex(item => item.section.id === "standard-risks");
+    if (riskIndex < 0) throw new Error("Missing risk page for dense reference report");
+    const groups = [];
+    for (let i = 0; i < vm.risks.length; i += 4) groups.push(vm.risks.slice(i, i+4));
+    pages.splice(riskIndex,1,...groups.map((risks,i)=>({
+      section:standardSection(i ? "standard-risks-"+(i+1) : "standard-risks",
+        "催化劑與風險矩陣｜"+(i+1), ["catalysts","risks"],false),
+      content:renderers["catalysts-risks"]({...vm,risks,catalysts:i ? [] : vm.catalysts})+
+        (i===groups.length-1 ? module("BOUNDARY","判讀邊界",
+          `<p class="narrative">${esc(vm.dashboard.currentView)}</p><p class="fineprint">${esc(vm.dashboard.estimateNote)}</p>`,"note") : "")
+    })));
+  }
   if (vm.earningsQuality && evaluateEarningsQuality(vm.earningsQuality).requiresL2) {
     pages.splice(5, 0,
       {
