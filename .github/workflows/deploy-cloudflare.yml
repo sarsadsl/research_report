@@ -10,6 +10,13 @@ on:
         type: string
   push:
     branches: [main]
+    paths-ignore:
+      - 'db/migrations/0004_research_earnings_quality_partial.sql'
+      - '.github/workflows/research-d1-partial-migration.yml'
+      - '.github/workflows/deploy-cloudflare.yml'
+      - 'verification/test_d1_partial_schema.py'
+      - 'scripts/migrate-d1-partial.mjs'
+      - 'research_system/RESEARCH_AUTO_RELEASE_POLICY.md'
 
 permissions:
   contents: read

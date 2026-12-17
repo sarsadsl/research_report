@@ -1,0 +1,36 @@
+name: Research D1 Partial Status Migration
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the one approved earnings-quality migration (false is read-only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: research-report-production
+  cancel-in-progress: false
+jobs:
+  schema:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: python -m unittest verification.test_d1_partial_schema
+      - run: npm ci
+      - run: node scripts/write-wrangler.mjs
+        env:
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+      - name: Read production snapshot and optionally apply tested migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APPLY_MIGRATION: ${{ inputs.apply }}
+        run: |
+          node scripts/migrate-d1-partial.mjs
