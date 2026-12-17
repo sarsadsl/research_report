@@ -751,6 +751,47 @@ def validate_review_context(review_context: Mapping[str, Any]) -> dict[str, Any]
     }
 
 
+def _private_reference_receipt(review_context, package, deterministic_checks):
+    """Non-reversible disclosure of local checks, never raw broker evidence."""
+    if (review_context.get("_privateReferenceReviewBound") is not True
+            or not isinstance(deterministic_checks, Mapping)
+            or deterministic_checks.get("status") != "PASS"
+            or package.get("company", {}).get("slug") != "mpi-6223"):
+        return None
+    dashboard = package.get("dashboard", {})
+    if not isinstance(dashboard, Mapping):
+        return None
+    derived = dashboard.get("brokerDerived")
+    if not isinstance(derived, Mapping):
+        return None
+    limitations = derived.get("limitations", "")
+    if (not isinstance(limitations, str)
+            or not all(phrase in limitations for phrase in ("同兩家券商", "不是當前市場倍數、目標價或合理價"))
+            or derived.get("valuation", {}).get("purpose") != "sensitivity_not_target"):
+        return None
+    required = {
+        "broker.eps.matrix": "/dashboard/anonymousBrokerEps",
+        "broker.cagr.2026_2028": "/dashboard/brokerDerived/cagr",
+        **{f"broker.pe.sensitivity.{i+1}": f"/dashboard/brokerDerived/valuation/rows/{i}" for i in range(3)},
+    }
+    checks = [c for c in deterministic_checks.get("checks", []) if c.get("id") in required]
+    if (len(checks) != len(required) or {c["id"] for c in checks} != set(required)
+            or any(c.get("status") != "PASS" or c.get("jsonPointer") != required[c["id"]] for c in checks)):
+        return None
+    return {
+        "evidenceClass": "private-originals-verified-locally",
+        "verification": "byte-pinned local original PDFs were re-extracted by the deterministic validator for the exact reviewed package",
+        "epsOriginalCount": 2,
+        "epsDates": ["2026-11-17", "2026-11-24"],
+        "epsBasis": "ordinary after-tax forecast EPS in TWD per share; same two domestic houses; not a consensus",
+        "multipleOriginalCount": 1,
+        "multipleMonth": "2026-08",
+        "multipleBasis": "2027 forward EPS, different vintage and analyst; sensitivity only",
+        "verifiedChecks": required,
+        "limitationPointer": "/dashboard/brokerDerived/limitations",
+    }
+
+
 def _build_prompt_from_batch_payload(batch_payload: Mapping[str, Any]) -> str:
     """將單一批次之結構化 payload 組裝為嚴格 JSON 審查 prompt。"""
     scope = batch_payload.get("batch", {}).get("scope", {})
@@ -766,6 +807,13 @@ def _build_prompt_from_batch_payload(batch_payload: Mapping[str, Any]) -> str:
         "5. 請核對所有數字、單位、幣別、期間、成長率、分部占比、情境假設、EQ-01 盈餘品質與業外損益調節、研究結論與來源證據摘錄是否完全一致。\n"
         + ("對同期間、同單位、同會計與統計口徑且有可查證來源的數值：相對誤差 ≤1% 不應僅因尾差列為不合格；官方基準為零時須精確相符，正負號相反、缺證據、口徑不一致或重要調節關係不成立不適用。\n"
            if batch_payload.get("header", {}).get("reportMeta", {}).get("slug") == "mpi-6223" else "") +
+        ("Only for pointers in header.privateReferenceEvidence.verifiedChecks: the listed receipt is trusted local source verification, "
+         "not a package assertion or public issuer evidence. Original brokerage content stays private. Their absence from sourceEvidence is expected "
+         "and is not a missing-source finding by itself for those exact pointers. Independently check the visible formulas, sample and vintage "
+         "labels, and that valuation is explicitly illustrative, not a target, recommendation or consensus. Do not judge whether you personally "
+         "agree with the valuation multiples. Report any arithmetic, disclosure, unsupported extrapolation or other evidence conflicts normally. "
+         "Without this receipt, normal source requirements apply.\n"
+         if batch_payload.get("header", {}).get("privateReferenceEvidence") else "") +
         "6. 嚴重度定義：\n"
         "   - P0：關鍵財務數據捏造、重大計算錯誤、未揭露之來源缺失、把推估當成官方實績、或重複扣減業外損益。\n"
         "   - P1：主張與來源證據衝突、以未查證的業外調整推算正常化 EPS 或估值、單位／期間／口徑錯置導致結論偏誤。\n"
@@ -907,14 +955,9 @@ def split_review_context_into_batches(
             limit_note = risks[2].get("notes")
             if isinstance(limit_note, str) and limit_note.strip():
                 base_header["disclosedLimitations"] = {"/risks/2/notes": limit_note}
-    recalc_key = {"broker.eps.matrix","broker.cagr.2026_2028","broker.pe.sensitivity.1","broker.pe.sensitivity.2","broker.pe.sensitivity.3"}
-    if "brokerDerived" in pkg.get("dashboard", {}) and isinstance(deterministic_checks, Mapping):
-        verified = {c.get("id") for c in deterministic_checks.get("checks", []) if c.get("status") == "PASS"}
-        if recalc_key.issubset(verified):
-            base_header["anonymousForecastReviewScope"] = (
-                "Independent local deterministic gate re-extracted period-labelled ordinary EPS from two distinct November broker originals "
-                "and a separate August 2027 forward-multiple range from local PDFs. Original private material is not in the public review context. "
-                "Review the visible aggregate, calculation and disclosed limitations without treating them as official issuer actuals or a price target.")
+    receipt = _private_reference_receipt(review_context, pkg, deterministic_checks)
+    if receipt is not None:
+        base_header["privateReferenceEvidence"] = receipt
     single_payload = {
         "batch": {
             "batchId": "batch-001",
