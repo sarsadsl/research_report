@@ -50,6 +50,7 @@ export default async function ResearchPage() {
           </div>
         </div>
         <div className="researchIndexGrid">
+          {!items.some(({ company }) => company.slug === "delta-2308") && (
           <a className="reportIndexItem" href="/research/reports/delta-2308.html">
             <div className="reportIndexBody">
               <div className="reportIndexTopline"><span className="reportTicker">TW · 2308 / PREVIEW</span></div>
@@ -58,6 +59,7 @@ export default async function ResearchPage() {
               <p className="reportSummary">研究預覽，盈餘品質及券商推估尚未完成審核。</p>
             </div>
           </a>
+          )}
           <a className="reportIndexItem" href="/research/reports/liteon-2301.html">
             <div className="reportIndexBody">
               <div className="reportIndexTopline"><span className="reportTicker">TW · 2301 / PREVIEW</span></div>
