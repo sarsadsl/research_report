@@ -65,6 +65,8 @@ function officialActualPeriod(row){
   const calendar=/^(\d{4})/.exec(p);
   return {kind:/累計|YTD/i.test(p)?"ytd":"other",year:Number(calendar?.[1]??0),order:0};
 }
+const parentActuals=vm=>vm.actuals.length>0&&vm.actuals.every(row=>row.netIncomeBasis==="parentOrdinary");
+const netMarginLabel=vm=>parentActuals(vm)?"歸母淨利率":"淨利率";
 const actualsOnly=vm=>vm.dashboard.forecastScenario==="public-disclosures-only";
 const codeOrder=(a,b)=>a===b?0:a<b?-1:1;
 function orderedActuals(vm){
@@ -111,7 +113,7 @@ const metrics=items=>`<div class="metrics">${items.join("")}</div>`;
 const renderers={
   summary(vm){const text=vm.dashboard.currentView.replace(/^目前判讀：?\s*/,"");const explicit=["黃綠燈、偏綠","黃綠燈","偏綠","偏黃","紅燈","黃燈","綠燈"].find(label=>vm.thesis.summary.includes(label));const signal=(explicit??text.match(/^([^。；]+)/)?.[1]??"待驗證").trim();const status=/紅|風險/.test(signal)?"red":/綠|正向/.test(signal)?"green":"yellow";return `${InvestmentSignal({signal,summary:vm.thesis.summary,status})}${ThesisChain(vm.thesis.coreChain)}${TechnicalSketch(vm.company.industry)}`},
   "kpi-grid"(vm){const focus=vm.headlineForecasts.at(-1),field=vm.dashboard.focusMetric.field;return metrics([metric(`${vm.latestActual?.period??"最新"} EPS`,num(vm.latestActual?.eps),"已實現","","official"),...vm.headlineForecasts.map(x=>metric(`${x.fiscalYear}F EPS`,num(x.eps),`${scenarioLabel(x.scenario)}情境`,"",x.evidenceClass)),metric(vm.dashboard.focusMetric.label,metricValue(field,focus?.[field]),"焦點 KPI","",focus?.evidenceClass)])},
-  "financial-table"(vm,s){return s.payloadRefs.includes("segments")?table(["期間","分部","營收","占比","資料層級"],makeRows(vm.segments,[r=>esc(r.period),r=>esc(r.segment),r=>num(r.revenue,1),r=>pct(r.share),r=>r.isEstimate?SourceLabel("estimate"):SourceLabel(r.evidenceClass)])):table(["期間","資料層級","營收","毛利率","營業利益","淨利","EPS"],makeRows(vm.actuals,[r=>esc(r.period),r=>SourceLabel(r.evidenceClass),r=>num(r.revenue,1),r=>pct(r.grossMargin),r=>num(r.operatingIncome,1),r=>num(r.netIncome,1),r=>num(r.eps)]))},
+  "financial-table"(vm,s){return s.payloadRefs.includes("segments")?table(["期間","分部","營收","占比","資料層級"],makeRows(vm.segments,[r=>esc(r.period),r=>esc(r.segment),r=>num(r.revenue,1),r=>pct(r.share),r=>r.isEstimate?SourceLabel("estimate"):SourceLabel(r.evidenceClass)])):table(["期間","資料層級","營收","毛利率","營業利益",parentActuals(vm)?"歸母淨利":"淨利","EPS"],makeRows(vm.actuals,[r=>esc(r.period),r=>SourceLabel(r.evidenceClass),r=>num(r.revenue,1),r=>pct(r.grossMargin),r=>num(r.operatingIncome,1),r=>num(r.netIncome,1),r=>num(r.eps)]))},
   "bar-chart"(vm){const rows=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month),max=Math.max(...rows.map(r=>r.revenue),1),cfg=vm.dashboard.monthlyRevenue;return ResearchChart(`<div class="bars">${rows.map((r,index)=>`<div class="${index===rows.length-1?"latest":""}"><span>${r.year}/${String(r.month).padStart(2,"0")}</span><i><b style="width:${Math.max(2,r.revenue/max*100)}%"></b></i><strong>${num(r.revenue/cfg.unitDivisor,1)} ${esc(cfg.unitLabel)}</strong></div>`).join("")}</div>`,"Monthly revenue")},
   "line-chart"(vm){return renderers["bar-chart"](vm)},
   bridge(vm){return `<div class="thesis"><h2>${esc(vm.dashboard.verificationChain.join(" → "))}</h2><p>${esc(vm.dashboard.estimateNote)}</p></div>`},
@@ -186,7 +188,7 @@ function financialChangeMetrics(vm){
 }
 
 function profitabilityTable(vm){
-  return table(["期間","毛利","毛利率","營業利益","營益率","淨利率","EPS"],makeRows(
+  return table(["期間","毛利","毛利率","營業利益","營益率",netMarginLabel(vm),"EPS"],makeRows(
     orderedActuals(vm).slice(-4),
     [r=>esc(r.period),r=>num(r.grossProfit,1),r=>pct(r.grossMargin),r=>num(r.operatingIncome,1),r=>pct(r.operatingMargin),r=>pct(r.netMargin),r=>num(r.eps)]
   ));
@@ -196,7 +198,7 @@ function profitabilityRead(vm){
   const rows=headlineActuals(vm);
   const latest=rows.at(-1),previous=rows.at(-2);
   return bullets([
-    latest?`${latest.period} 毛利率 ${pct(latest.grossMargin)}、營益率 ${pct(latest.operatingMargin)}、淨利率 ${pct(latest.netMargin)}。`:null,
+    latest?`${latest.period} 毛利率 ${pct(latest.grossMargin)}、營益率 ${pct(latest.operatingMargin)}、${netMarginLabel(vm)} ${pct(latest.netMargin)}。`:null,
     latest&&previous?`相較 ${previous.period}，毛利率 ${signedPct(latest.grossMargin-previous.grossMargin)}、營益率 ${signedPct(latest.operatingMargin-previous.operatingMargin)}。`:null,
     latest?`EPS ${num(latest.eps)} 元；後續需觀察獲利率是否與營收成長同步，而非只看單季絕對金額。`:null,
   ]);
@@ -330,7 +332,7 @@ function actualBridge(vm){
   const cards=[
     {title:"營收層",body:latest?`${latest.period} 營收 ${num(latest.revenue,1)} 百萬。`:"目前沒有足夠實績。",note:latest&&previous?`較 ${previous.period} ${signedPct((latest.revenue/previous.revenue-1)*100)}。`:"尚無前期比較。"},
     {title:"利潤層",body:latest?`毛利率 ${pct(latest.grossMargin)}、營益率 ${pct(latest.operatingMargin)}。`:"目前沒有足夠實績。",note:latest&&previous?`毛利率較前期 ${signedPct(latest.grossMargin-previous.grossMargin)}。`:"尚無前期比較。"},
-    {title:"每股層",body:latest?`EPS ${num(latest.eps)} 元，淨利率 ${pct(latest.netMargin)}。`:"目前沒有足夠實績。",note:latest&&previous?`EPS 較前期 ${signedNum(latest.eps-previous.eps,2)} 元。`:"尚無前期比較。"},
+    {title:"每股層",body:latest?`EPS ${num(latest.eps)} 元，${netMarginLabel(vm)} ${pct(latest.netMargin)}。`:"目前沒有足夠實績。",note:latest&&previous?`EPS 較前期 ${signedNum(latest.eps-previous.eps,2)} 元。`:"尚無前期比較。"},
   ];
   return `<div class="twocol">${cards.map(card=>`<div class="split good"><h3>${esc(card.title)}</h3><p>${esc(card.body)}</p><small>${esc(card.note)}</small></div>`).join("")}</div>`;
 }
@@ -339,9 +341,10 @@ function monthlyMetrics(vm){
   const config=vm.dashboard.monthlyRevenue;
   const rows=[...vm.monthlyRevenue].filter(row=>row.year===config.focusYear&&row.month<=config.cumulativeThroughMonth);
   const latest=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month).at(-1);
-  const cumulative=rows.reduce((sum,row)=>sum+Number(row.revenue||0),0)/(config.unitDivisor||1);
+  const complete=rows.length===config.cumulativeThroughMonth && new Set(rows.map(row=>row.month)).size===config.cumulativeThroughMonth && rows.every(row=>row.month>=1 && Number.isFinite(row.revenue));
+  const cumulative=complete?rows.reduce((sum,row)=>sum+row.revenue,0)/(config.unitDivisor||1):null;
   return metrics([
-    metric(`${config.focusYear} 1-${config.cumulativeThroughMonth}M 累計`,`${num(cumulative,1)} ${config.unitLabel}`,"公開月營收加總"),
+    metric(`${config.focusYear} 1-${config.cumulativeThroughMonth}M 累計`,`${num(cumulative,1)} ${config.unitLabel}`,complete?"公開月營收加總":"月份未齊，不以部分月份估算"),
     metric("最新月營收",latest?`${num(latest.revenue/(config.unitDivisor||1),1)} ${config.unitLabel}`:"—","最新可得月份"),
     metric("最新月增率",latest?pct(latest.mom):"—","單月動能"),
     metric("最新年增率",latest?pct(latest.yoy):"—","需求方向"),
@@ -356,7 +359,7 @@ function marginVisual(vm){
   const series=[
     ["gross","毛利率",row=>row.grossMargin],
     ["operating","營益率",row=>row.operatingMargin],
-    ["net","淨利率",row=>row.netMargin],
+    ["net",netMarginLabel(vm),row=>row.netMargin],
   ];
   const legend=`<div class="chart-legend" aria-label="利潤率圖例">${series.map(([key,label])=>`<span class="${key}"><i></i>${esc(label)}</span>`).join("")}</div>`;
   return ResearchChart(`${legend}<div class="bars">${series.flatMap(([key,label,get])=>rows.map(row=>`<div class="margin-bar ${key}"><span>${esc(label)} ${esc(row.period)}</span><i><b style="width:${Math.max(2,(get(row)||0)/max*100)}%"></b></i><strong>${pct(get(row))}</strong></div>`)).join("")}</div>`,"Profitability trend");
@@ -466,7 +469,8 @@ function eq01Summary(eq) {
     + metric("業外損益占稅前獲利", pct(eq01Ratio(row)), "此為業外損益淨額，非全部權益法收益")
     + metric(title, readerEarningsLabel(eq.reviewStatus, alert), alert ? "需確認業外損益是否來自一次性項目" : "未達重大異常檢查門檻")
     + '</div><p class="fineprint">'
-    + esc(eq.coverageNote || eq.valuation.notes || "特殊收益未必持續發生；未實現投資評價不能當作營運現金收入。")
+    + esc(eq.l2?.status === "PARTIAL" ? eq.l2.summary :
+      (eq.coverageNote || eq.valuation.notes || "特殊收益未必持續發生；未實現投資評價不能當作營運現金收入。"))
     + '</p>';
 }
 function eq01DeepDive(vm, mode = "overview") {
@@ -536,7 +540,7 @@ content:`${monthlyMetrics(vm)}${module("MOMENTUM",`${latestMonthLabel} 月營收
     },
     {
       section:standardSection("standard-profitability","獲利結構與營運槓桿",["actuals"]),
-content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabilityTable(vm),"wide")}${module("MARGIN PROFILE","各利潤率的實績輪廓",marginVisual(vm),"wide")}${ResearchAnnotation("GM 改善後，OP Margin 是否同步穿透？")}${module("MARGIN READ-THROUGH","獲利結構判讀",profitabilityRead(vm),"note")}${vm.earningsQuality ? module("財報提醒",evaluateEarningsQuality(vm.earningsQuality).requiresL2 ? "業外收入警報 🚨" : "業外損益檢查",eq01Summary(vm.earningsQuality),"wide") : module("FOCUS","需要連續驗證的指標",bullets([`毛利率與 ${vm.dashboard.focusMetric.label} 是否同步改善。`,`營收放量後，營益率是否能維持而非被折舊、費用或低毛利產品抵銷。`]),"note")}`,
+content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照`,profitabilityTable(vm),"wide")}${module("MARGIN PROFILE","各利潤率的實績輪廓",marginVisual(vm),"wide")}${ResearchAnnotation("GM 改善後，OP Margin 是否同步穿透？")}${module("MARGIN READ-THROUGH","獲利結構判讀",profitabilityRead(vm),"note")}${vm.earningsQuality ? module("財報提醒",evaluateEarningsQuality(vm.earningsQuality).requiresL2 ? "業外收入警報 🚨" : "業外損益檢查",eq01Summary(vm.earningsQuality),"wide") : module("FOCUS","需要連續驗證的指標",bullets([`毛利率與 ${vm.dashboard.focusMetric.label} 是否同步改善。`,`營收放量後，營益率是否能維持而非被折舊、費用或低毛利產品抵銷。`]),"note")}`,
     },
     {
       section:standardSection("standard-forecast-a",`${forecastYearA}F 獲利與情境區間`,["forecasts"]),
@@ -626,6 +630,28 @@ content:`${module("PROFITABILITY","毛利、營益與淨利率對照",profitabil
       pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
+      if (vm.profile.brokerReportHeadings && vm.company.slug === "mpi-6223") {
+        const publicClaims=vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text);
+        const checkPages=[];
+        for(let offset=0; offset<publicClaims.length; offset+=12) {
+          const part=checkPages.length+1;
+          checkPages.push({section:standardSection("public-actual-notes-"+part,"公開揭露核對｜"+part,["claims"]),
+            content:module("DISCLOSURE","資料核對重點",bullets(publicClaims.slice(offset,offset+12)),"wide")});
+        }
+        const derived=vm.dashboard.brokerDerived;
+        pages[8]=derived ? {section:standardSection("mpi-derived-calculations","EPS 成長率與估值敏感度",[],false),
+          content:module("FORECAST CAGR","券商預估 EPS ｜ "+derived.cagr.startYear+"F → "+derived.cagr.endYear+"F",
+            table(["起點 EPS","終點 EPS","期間（年）","CAGR"],"<tr><td>"+num(derived.cagr.baseEps,2)+"</td><td>"+num(derived.cagr.endEps,2)+"</td><td>"+derived.cagr.years+"</td><td>"+num(derived.cagr.percent,2)+"%</td></tr>"),"wide")
+          +module("VALUATION SENSITIVITY",derived.valuation.fiscalYear+"F EPS "+num(derived.valuation.eps,2)+" 元 × 假設本益比",
+            table(["試算本益比","對應試算價格（元）"],derived.valuation.rows.map(v=>"<tr><td>"+num(v.multiple,0)+" 倍</td><td>"+num(v.impliedPrice,2)+"</td></tr>").join("")),"wide")
+          +module("LIMITS","不是合理價或目標價",esc(derived.limitations),"note")}
+        : {section:standardSection("mpi-valuation-policy","券商估值口徑",[],false),
+          content:module("VALUATION BASIS","先對齊所用 EPS 的年度",bullets(["同一會計年度本益比，須與相同年度 EPS 對照。","跨期盈餘與剩餘收益法不可直接與單年本益比比較。","舊版目標價不代表現時估值；本報告不給自行目標價。"]),"wide")};
+        pages[9]={section:standardSection("mpi-forecast-drivers","預估情境的觀察重點",[],false),
+          content:module("ASSUMPTIONS","三項會改變預估的觀察",bullets(["高階探針卡放量須同時核對良率與毛利。","設備銷售應區分驗證、一次交機與量產重複下單。","擴產若只增加折舊且稼動率未起，勿將其視為已發生的 EPS 成長。"]),"wide")};
+        pages.splice(6,1,...checkPages);
+        pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
+      }
     }else pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
       content:module("EVIDENCE SCOPE","本公開版不提供預估",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p><p class="narrative">${esc(vm.dashboard.currentView)}</p>`,"wide")};
   }

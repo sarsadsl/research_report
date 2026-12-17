@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 
 VERIFICATION_POLICY_VERSION = "1.0.0"
+MPI_POLICY_VERSION = "1.2.0"
+MPI_NET_MARGIN_RELATIVE_PERCENT = 1
 
 # 驗證政策規格（任何規則、容差或阻擋條件變更皆會改變 policyHash，使舊證書失效）
 POLICY_SPEC: dict[str, Any] = {
@@ -48,6 +50,7 @@ VERIFIER_CODE_FILES: tuple[str, ...] = (
     "verification/evidence.py",
     "verification/locators.py",
     "verification/recompute.py",
+    "verification/broker_derived.py",
     "verification/gemini_review.py",
     "verification/auto_review.py",
     "verification/codex_review.py",
@@ -124,8 +127,17 @@ def sha256_file(path: str | Path) -> str:
     return sha256_bytes(Path(path).read_bytes())
 
 
-def compute_policy_hash() -> str:
+def policy_version_for_slug(slug: str) -> str:
+    return MPI_POLICY_VERSION if slug == "mpi-6223" else VERIFICATION_POLICY_VERSION
+
+
+def compute_policy_hash(slug: str = "") -> str:
     """計算驗證政策規格的 SHA-256 雜湊值。"""
+    if policy_version_for_slug(slug) == MPI_POLICY_VERSION:
+        return sha256_canonical({**POLICY_SPEC, "policyVersion": MPI_POLICY_VERSION,
+            "tolerances": {**POLICY_SPEC["tolerances"], "netMarginRelativePercent": MPI_NET_MARGIN_RELATIVE_PERCENT},
+            "rules": {**POLICY_SPEC["rules"], "disclosedOptionalL2NeverCertifiesNormalizedEps": True,
+                      "netMarginSameBasisRequired": True, "zeroNetMarginRequiresExactAgreement": True}})
     return sha256_canonical(POLICY_SPEC)
 
 

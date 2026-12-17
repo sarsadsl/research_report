@@ -680,6 +680,30 @@ class GeminiReviewTestCase(unittest.TestCase):
             self.assertEqual(chunk["excerptRange"], [cursor, cursor + len(chunk["excerpt"])])
             cursor += len(chunk["excerpt"])
 
+    def test_row_calculations_do_not_duplicate_deterministic_check_coverage(self):
+        ctx = _make_synthetic_context()
+        rows = [{"id": f"act-{i}", "netMargin": i, "sourceIds": ["src-q3-fs"],
+                 "note": "x" * 220} for i in range(25)]
+        ctx["package"]["actuals"] = rows
+        checks = ctx["deterministicChecks"]["checks"]
+        checks.extend({"id": f"net-{i}", "jsonPointer": f"/actuals/{i}/netMargin",
+                       "comparisonUnit": "relativePercent", "status": "PASS",
+                       "sourceIds": ["src-q3-fs"], "message": f"Exact calculation {i}%"} for i in range(len(rows)))
+        batches = split_review_context_into_batches(ctx, max_prompt_chars=5200, couple_claims_to_sources=True)
+        self.assertGreater(len(batches), 1)
+        self.assertEqual(checks, [c for b in batches
+                                  for c in b.context_payload["deterministicChecks"].get("checks", [])])
+        covered = set()
+        for batch in batches:
+            payload = batch.context_payload
+            for row in payload["packageSlice"].get("actuals", []):
+                origin = int(row["id"].split("-")[1])
+                key = f"/actuals/{origin}/netMargin"
+                self.assertEqual(payload["rowCalculationEvidence"][key]["message"], f"Exact calculation {origin}%")
+                self.assertIn("src-q3-fs", {src["id"] for src in payload["sourceEvidence"]})
+                covered.add(key)
+        self.assertEqual(covered, {row["jsonPointer"] for row in checks[1:]})
+
     def test_primary_chart_batches_keep_rows_and_original_evidence_together(self) -> None:
         ctx = _make_synthetic_context()
         source = ctx["sourceEvidence"][0]["id"]

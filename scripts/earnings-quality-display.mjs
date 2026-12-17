@@ -37,6 +37,7 @@ export const readerEarningsLabel = (reviewStatus, alert) => {
 };
 
 export const readerEarningsReviewLabel = (reviewStatus) => {
+  if (reviewStatus === "PARTIAL") return "部分核實";
   if (reviewStatus === "PASS") return "主要項目已完成核對";
   if (reviewStatus === "WARN") return "部分細項仍待核對";
   if (reviewStatus === "FAIL") return "仍有重要資料需補齊";
