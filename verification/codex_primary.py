@@ -34,7 +34,7 @@ _MPI_PAGES = {
 }
 
 
-_DELTA_PACKAGE = "b92ee65d8cf25e16bf1046df04a921b28f60b94b5403e7928308b79eb98bcd66"
+_DELTA_PACKAGE = "f89010ff06acdaa88a0fc7a10f5e7659f3a8659958d261bb8f7060cb2c147545"
 _DELTA_PAGES = {
     'delta-2026m01': ('ca6bdd3815c9e0e54fadf37c6f5d65a76d5452390fb22e604b8572cdd0149d30', (1,)),
     'delta-2026m02': ('a9af9998de69b1e953390392213c19c2028218ba0a15c46fbcb2180c2ff95ac7', (1,)),
@@ -52,7 +52,7 @@ _DELTA_PAGES = {
     'delta-official-2025q3-comparative': ('6fa55a5bb4bc50071cebd6ab131e727653fa379067a42a6621475dc4b8d02b5b', (9, 10, 61)),
     'delta-official-2026q1': ('76a54e006d5646acb282cbb4902e94a0faa9a74de08f119577348a14d9502186', (7, 8, 58)),
     'delta-official-2026q2': ('838b88e3b21639a122a4cdd88d87fe1bb3b185592d603184d65e5a955402ed08', (9, 10, 61)),
-    'delta-official-2026q3': ('44cd29062fb7c9ca054f9f2943b0ef351d3c55dca2eaf45ff40f91920b985628', (9, 10, 64)),
+    'delta-official-2026q3': ('44cd29062fb7c9ca054f9f2943b0ef351d3c55dca2eaf45ff40f91920b985628', (9, 10, 64, 65, 8)),
     'delta-official-q4-deck': ('fd6781cec4f6ca72964fdc25c05b0adcb0df489e19cbaba4290984be3e50765d', (4, 10)),
     'delta-q3-issuer-release': ('71bf7fdeb362e4aaec5088138a51bc0906d44d76baaebc0333bbe1ae6f559994', ()),
 }
@@ -113,6 +113,12 @@ def _prepare_cited_public_evidence(slug, context):
         if delta and row["id"].startswith("delta-official-20"):
             for n in page_numbers[1:]:
                 lines=pages[n].strip().splitlines()
+                if row["id"]=="delta-official-2026q3" and n==8:
+                    compact=[line for line in lines if re.match(r"^\s*(?:31XX|36XX|3XXX)\s",line)]
+                    if not any("318,197,309" in line and "歸屬於母公司業主" in line for line in compact):
+                        raise invalid()
+                    pages[n]="\n".join(lines[:16]+["[Other balance-sheet rows omitted]"]+compact)
+                    continue
                 continuation=next((i for i,line in enumerate(lines) if re.match(
                     r"^\s*(?:Profit attributable to:|淨利歸屬於[：:])",line)),None)
                 note=next((i for i,line in enumerate(lines) if re.match(
@@ -140,6 +146,7 @@ def _prepare_cited_public_evidence(slug, context):
     if delta:
         return {**context,"sourceEvidence":scoped,"_privateReferenceReviewBound":True,
                 "_isolatedClaimEvidence":{"delta-claim-quality":pretax_pages},
+                "_isolatedL2Evidence":pretax_pages,
                 "_mandatoryCollectionEvidence":{"report":["delta-2026m11","delta-q3-issuer-release"],
                                                "thesis":["delta-q3-issuer-release","delta-2026m11"],
                                                "claims.delta-claim-quality":["delta-official-2024fy","delta-official-2026q1",

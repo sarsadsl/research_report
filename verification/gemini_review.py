@@ -1080,10 +1080,15 @@ def split_review_context_into_batches(
             if "coverageNote" in value or any(isinstance(row, Mapping) and row.get("period") == "2025Q3"
                                               for row in value.get("periods", [])):
                 fixed = list(dict.fromkeys([*fixed, *eq_anchor]))
+        l2_excerpts = (review_context.get("_isolatedL2Evidence", {})
+                       if couple_claims_to_sources and data_key == "earningsQuality"
+                       and name == "package.earningsQuality.l2" else {})
+        if l2_excerpts:
+            fixed = list(dict.fromkeys([*fixed, *l2_excerpts]))
         if any(sid not in evidence_by_id for sid in fixed):
             raise GeminiReviewError("Mandatory collection source missing", code="BATCH_COVERAGE_INCOMPLETE")
         ref_sids = sorted(set(ref_sids) | set(fixed))
-        unit_evidence = evidence_by_id
+        unit_evidence = {**evidence_by_id, **l2_excerpts} if l2_excerpts else evidence_by_id
         if (couple_claims_to_sources and data_key == "claims" and isinstance(value, list)
                 and len(value) == 1 and isinstance(value[0], Mapping)):
             # A claim-specific original-page excerpt cannot replace the full

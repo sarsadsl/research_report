@@ -647,6 +647,12 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
       if (vm.company.slug === "delta-2308" && vm.dashboard.brokerDerived) {
         const derived=vm.dashboard.brokerDerived;
+        const emptyIndex=pages.findIndex(page=>page.section.id==="standard-sensitivity");
+        if (emptyIndex < 0) throw new Error("Missing Delta scenario page");
+        pages[emptyIndex]={
+          section:standardSection("delta-eps-pe-matrix", "EPS × 本益比情境矩陣", [], false),
+          content:deltaEpsPeMatrix(derived.valuation),
+        };
         pages[8]={section:standardSection("delta-derived-calculations","歷史預估成長與估值敏感度",[],false),
           content:module("FORECAST EPS","同批歷史券商預估的年度變化",
             table(["2026F 中位數","2027F 中位數","預估年增"],"<tr><td>"+num(derived.cagr.baseEps,2)+"</td><td>"+num(derived.cagr.endEps,2)+"</td><td>"+num(derived.cagr.percent,2)+"%</td></tr>"),"wide")
@@ -688,6 +694,41 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
   return pages;
 }
 
+
+
+function deltaEpsPeMatrix(valuation) {
+  // Keep this display scenario distinct from reported actuals and broker estimates.
+  const {eps, fiscalYear, sampleCount, referenceMonth, referenceSampleCount, rows=multiplesMissing()}=valuation;
+  function multiplesMissing() { throw new Error("Delta historical valuation multiples are missing"); }
+  if (!Number.isFinite(eps) || eps<=0 || rows.length!==3 ||
+      rows.some(row=>!Number.isFinite(row.multiple) || row.multiple<=0 ||
+        Math.round(eps*100*row.multiple)/100!==row.impliedPrice)) {
+    throw new Error("Delta scenario matrix requires three validated historical multiples");
+  }
+  const pe=[...rows].sort((a,b)=>a.multiple-b.multiple).map(row=>row.multiple);
+  const baseCents=Math.round(eps*100);
+  const cases=[["保守",90,"−10%"],["基準",100,"0%"],["樂觀",110,"+10%"]];
+  const money=x=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(x);
+  const th="padding:9px 4px;text-align:center;white-space:nowrap";
+  const td="padding:10px 4px;text-align:center;white-space:nowrap;color:#12243a";
+  const htmlRows=cases.map(([label,pct,note],i)=>{
+    const epsCents=Math.round(baseCents*pct/100);
+    const bg=i===1?"#e9f4fb":i===0?"#f6f3ed":"#eef6f0";
+    return '<tr data-eps-pe-scenario="'+pct+'"><th scope="row" style="'+td+';background:'+bg+';font-weight:700">'+label
+      +'<br><small style="font-weight:500">'+money(epsCents/100)+' 元 · '+note+'</small></th>'
+      +pe.map((multiple,j)=>'<td style="'+td+';background:'+(i===1&&j===1?"#ffe59b":bg)+';font-weight:'+(i===1&&j===1?800:500)+'">'
+           +money(Math.round(epsCents*multiple)/100)+'</td>').join("")+'</tr>';
+  }).join("");
+  const grid='<table aria-label="EPS × 本益比估值敏感度矩陣" style="width:100%;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums">'
+    +'<thead><tr><th scope="col" style="'+th+';width:31%">EPS 情境</th>'
+    +pe.map(multiple=>'<th scope="col" style="'+th+'">'+multiple+' 倍</th>').join("")+'</tr></thead>'
+    +'<tbody>'+htmlRows+'</tbody></table>';
+  return module("EPS × P/E",fiscalYear+'F 估值敏感度｜每股新台幣元', grid, "wide")
+    +module("BASE CASE","基準怎麼算",'<p class="narrative">基準 EPS '+money(eps)+' 元，是 '+sampleCount
+      +' 家內資券商的歷史預估中位數。橫軸沿用 '+esc(referenceMonth)+' 的 '+referenceSampleCount
+      +' 份歷史倍數參考，不代表當前市場本益比。中間高亮格是基準 EPS × '+pe[1]+' 倍。</p>',"note")
+    +module("ASSUMPTIONS","讀圖前先看假設",'<p class="narrative">保守／樂觀以基準 EPS 乘以 90%／110%，先將 EPS 取至小數兩位，再乘本益比取至小數兩位。±10% 是示範壓力測試，不是券商預估高低值或機率區間。各格只供敏感度比較，不是目標價。</p>',"note");
+}
 
 function brokerEpsMedianChart(aggregate) {
   const domesticRows=aggregate.rows.filter(row=>row.group==="domestic" && Number.isFinite(row.median) && row.sampleCount>0)

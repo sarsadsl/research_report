@@ -104,7 +104,7 @@
         "operatingIncome": 40949.837,
         "nonOperatingNet": 7692.274,
         "pretaxIncome": 48642.111,
-        "incomeTax": null,
+        "incomeTax": 9761.744,
         "netIncomeAttributable": 33392.665,
         "reportedEps": 12.86,
         "currency": "TWD",
@@ -704,7 +704,7 @@
       "summary": "2026 年第三季EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
       "thesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
       "status": "published",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "htmlPath": "/research/reports/delta-2308.html",
       "pdfPath": null,
       "publishedAt": "2026-12-17"
