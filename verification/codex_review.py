@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Isolated read-only Codex review, with separately labelled primary and fallback modes."""
 from __future__ import annotations
-from concurrent.futures import ThreadPoolExecutor
 
 import json
 import os
@@ -309,16 +308,9 @@ def run_codex_review(
                         ))
                 return traces, all_findings, unfinished, actual_model
 
-            # Independent wrapper sessions may run concurrently for Delta.
-            # Projection order and model binding remain checked by the collector.
-            delta_parallel = (primary and runner is None
-                              and review_context.get("package", {}).get("company", {}).get("slug")=="delta-2308")
+            # Serial execution avoids transport contention on shared CLI authentication.
             unfinished = []
-            if delta_parallel:
-                with ThreadPoolExecutor(max_workers=3, thread_name_prefix="delta-audit") as pool:
-                    ordered = list(pool.map(run_one_batch, batch_specs))
-            else:
-                ordered = map(run_one_batch, batch_specs)
+            ordered = map(run_one_batch, batch_specs)
             for replies, checked_findings, failures, observed in ordered:
                 traces.extend(replies)
                 all_findings.extend(checked_findings)
