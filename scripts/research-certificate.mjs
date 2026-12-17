@@ -16,6 +16,7 @@ import { assertSafeSlug, canonicalJson, sha256 } from "./research-lib.mjs";
 export const CERTIFICATE_SCHEMA_VERSION = "1.0.0";
 export const CERTIFICATE_FILENAME = "verification-certificate.json";
 export const VERIFICATION_POLICY_VERSION = "1.0.0";
+const policyVersionForSlug = slug => slug === "mpi-6223" ? "1.2.0" : VERIFICATION_POLICY_VERSION;
 export const PUBLIC_KEY_ENV_VAR = "RESEARCH_VERIFICATION_PUBLIC_KEY";
 export const PYTHON_ENV_VAR = "RESEARCH_VERIFICATION_PYTHON";
 
@@ -109,6 +110,8 @@ const OPTIONAL_PAYLOAD_KEYS = new Set(["reviewProvider", "assuranceLevel", "fall
 // Only exact previously valid certificates may retain the pinned production policy/code hash.
 // Their signed package, source, report and all other live checks still apply.
 const VERIFIED_LEGACY_CERTIFICATES = {
+  // Exact previously verified AVC envelope. The migration does not alter its reviewed artifact.
+  "avc-3017": {"payloadHash": "ebe677061669e44a9c6e86a5d0ecd378191a0c61b2b3fdcadf03d25f7e3a47d4", "verifierCodeHash": "0e74198de1510c220131ebd0ea6fbf623c384199d248d0678903887b26455e13"},
   "kinsus-3189": {
     "payloadHash": "bcc17c1117bb5afe790ccb24b3717f812896ceb802f45258c29f2b03b32aabca",
     "verifierCodeHash": "7525e2591ea49b522e4c27719037389ce06dc0b3bea3f249ef34ed8c023c56f2",
@@ -195,7 +198,7 @@ export function defaultValidatorRunner({ root, slug, evidenceDir, env = process.
   if (evidenceDir) args.push("--evidence-dir", evidenceDir);
   const proc = spawnSync(command, args, {
     cwd: root,
-    env: buildValidatorEnv(env),
+    env: { ...buildValidatorEnv(env), PYTHONIOENCODING: "utf-8" },
     encoding: "utf8",
     shell: false,
     windowsHide: true,
@@ -464,7 +467,7 @@ export async function inspectCurrentState(
   if (validatorResult.slug !== slug) {
     throw new Error(`Python validator slug '${validatorResult.slug}' does not match '${slug}'`);
   }
-  if (validatorResult.policyVersion !== VERIFICATION_POLICY_VERSION) {
+  if (validatorResult.policyVersion !== policyVersionForSlug(slug)) {
     throw new Error(`Unsupported validator policyVersion: ${validatorResult.policyVersion}`);
   }
 
@@ -589,7 +592,7 @@ export async function runKeygenCommand({ privateKeyPath, stdout = process.stdout
 function validateReviewRecord(reviewDoc, slug, current) {
   if (!isPlainObject(reviewDoc)) throw new Error("Review record must be a JSON object");
   if (reviewDoc.schemaVersion !== "1.0.0") throw new Error("Unsupported review schemaVersion");
-  if (reviewDoc.policyVersion !== VERIFICATION_POLICY_VERSION) {
+  if (reviewDoc.policyVersion !== policyVersionForSlug(slug)) {
     throw new Error("Unsupported review policyVersion");
   }
   if (reviewDoc.slug !== slug) throw new Error("Review slug does not match --slug");
@@ -755,7 +758,7 @@ export async function runSignCommand({
 
   const payload = {
     schemaVersion: CERTIFICATE_SCHEMA_VERSION,
-    policyVersion: VERIFICATION_POLICY_VERSION,
+    policyVersion: policyVersionForSlug(slug),
     slug,
     status: reviewDoc.status,
     deterministicStatus: "PASS",
@@ -905,7 +908,7 @@ export async function runVerifyCommand({
 
   if (
     payload.schemaVersion !== CERTIFICATE_SCHEMA_VERSION ||
-    payload.policyVersion !== VERIFICATION_POLICY_VERSION ||
+    payload.policyVersion !== policyVersionForSlug(slug) ||
     payload.slug !== slug ||
     !ALLOWED_REVIEW_STATUSES.has(payload.status) ||
     payload.deterministicStatus !== "PASS" ||

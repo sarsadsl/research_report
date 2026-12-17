@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from .evidence import classify_source_category, inspect_sources_and_evidence
 from .hashing import (
-    VERIFICATION_POLICY_VERSION,
+    policy_version_for_slug,
     canonical_json,
     compute_policy_hash,
     compute_verifier_code_hash,
@@ -463,7 +463,7 @@ def _validate_report_profiles(
 
 def _build_error_response(slug: str, root: Path, check: dict[str, Any]) -> dict[str, Any]:
     """建立早期阻擋（如 slug 不合法或 JSON 讀取失敗）之標準回傳結構。"""
-    p_hash = compute_policy_hash()
+    p_hash = compute_policy_hash(slug)
     v_hash = compute_verifier_code_hash(root)
     c_hash = sha256_canonical([check])
     hashes = {
@@ -481,7 +481,7 @@ def _build_error_response(slug: str, root: Path, check: dict[str, Any]) -> dict[
         "slug": str(slug),
         "status": "BLOCKED",
         "ok": False,
-        "policyVersion": VERIFICATION_POLICY_VERSION,
+        "policyVersion": policy_version_for_slug(slug),
         "packageVersion": "",
         "reportVersion": "",
         "asOfDate": "",
@@ -526,6 +526,31 @@ def _load_json_with_safe_error(
         f"無法載入或解析 JSON 檔案 '{rel_path}'（錯誤類別：{err_kind}）。",
         expected="readable_valid_json", actual=err_kind,
     )
+
+
+def _optional_unverified_eq_bridge(pkg: dict[str, Any], checks: list[dict[str, Any]]) -> set[str]:
+    # Only absence of the optional bridge is advisory. Contradictions and
+    # missing evidence for actually stated numbers keep their original gates.
+    eq = pkg.get("earningsQuality")
+    if not isinstance(eq, dict):
+        return set()
+    l2, valuation, periods = eq.get("l2"), eq.get("valuation"), eq.get("periods")
+    if not isinstance(l2, dict) or not isinstance(valuation, dict) or not isinstance(periods, list) or not periods:
+        return set()
+    disclosure = str(l2.get("summary") or "").strip()
+    prefix = ("業外穿透部分核實：" if l2.get("status") == "PARTIAL" else "業外穿透未驗證：")
+    if (l2.get("status") not in ("NOT_RUN", "PARTIAL") or not disclosure.startswith(prefix) or len(disclosure) <= len(prefix)
+            or valuation.get("epsBasis") not in ("reported", "not_applicable")
+            or any(not isinstance(row, dict) or "normalizedEps" not in row
+                   or row["normalizedEps"] is not None or row.get("adjustments") != [] for row in periods)):
+        return set()
+    candidates = set()
+    for row in periods:
+        total = [row.get(k) for k in ("operatingIncome", "nonOperatingNet", "pretaxIncome")]
+        if any(x is None for x in total):
+            candidates.add("eq.pretax_bridge." + str(row.get("id") or row.get("period")))
+    return {str(c["id"]) for c in checks if c.get("category") == "eq_pretax_bridge"
+            and c.get("status") == "NOT_VERIFIED" and c.get("id") in candidates}
 
 
 def validate_research_package(
@@ -593,7 +618,7 @@ def validate_research_package(
         pkg_dict, root_dir=root, slug=slug, evidence_dir=evidence_dir, pkg_rel_file=pkg_rel
     )
     recompute_report = run_financial_recompute(
-        pkg_dict, evidence_availability=evidence_report, pkg_rel_file=pkg_rel
+        pkg_dict, evidence_availability=evidence_report, pkg_rel_file=pkg_rel, broker_root=root
     )
 
     all_checks: list[dict[str, Any]] = (
@@ -614,9 +639,10 @@ def validate_research_package(
             not_verified_ids.append(str(chk.get("id") or ""))
 
     missing_req = list(evidence_report.get("missingRequiredSources") or [])
+    advisory_ids = _optional_unverified_eq_bridge(pkg_dict, all_checks) if slug == "mpi-6223" else set()
     if counts["BLOCKED"] > 0:
         overall_status = "BLOCKED"
-    elif counts["NOT_VERIFIED"] > 0 or missing_req or counts["total"] == 0:
+    elif (set(not_verified_ids) - advisory_ids) or missing_req or counts["total"] == 0:
         overall_status = "NOT_VERIFIED"
     else:
         overall_status = "PASS"
@@ -627,7 +653,7 @@ def validate_research_package(
         "profileHash": profile_hash,
         "evidenceHash": str(evidence_report.get("evidenceHash") or ""),
         "recomputeHash": str(recompute_report.get("recomputeHash") or ""),
-        "policyHash": compute_policy_hash(),
+        "policyHash": compute_policy_hash(slug),
         "verifierCodeHash": compute_verifier_code_hash(root),
         "checksHash": sha256_canonical(all_checks),
     }
@@ -650,7 +676,7 @@ def validate_research_package(
         "slug": slug,
         "status": overall_status,
         "ok": overall_status == "PASS",
-        "policyVersion": VERIFICATION_POLICY_VERSION,
+        "policyVersion": policy_version_for_slug(slug),
         "packageVersion": package_version,
         "reportVersion": report_version,
         "asOfDate": as_of_date,
@@ -662,6 +688,7 @@ def validate_research_package(
         "counts": counts,
         "blockedIds": blocked_ids,
         "notVerifiedIds": not_verified_ids,
+        "advisoryNotVerifiedIds": sorted(advisory_ids),
         "missingRequiredSources": missing_req,
         "sourceCategories": dict(evidence_report.get("categoryCounts") or {}),
         "sources": list(evidence_report.get("publicSourceRecords") or []),

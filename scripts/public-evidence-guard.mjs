@@ -4,6 +4,61 @@ const publicHosts = new Set([
   "mops.twse.com.tw", "mopsov.twse.com.tw", "openapi.twse.com.tw",
   "www.twse.com.tw", "doc.twse.com.tw", "www.saa-symtek.com", "saa-symtek.com",
 ]);
+// Exact issuer and exchange disclosures. This exception grants no host-wide access.
+const mpiDisclosures = new Map([
+  [
+    "mpi-2024fy",
+    "https://www.mpi.com.tw/wp-content/uploads/2025/03/%E6%97%BA%E7%9F%BD113Q4%E5%90%88%E4%BD%B5%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf"
+  ],
+  [
+    "mpi-2025fy",
+    "https://www.mpi.com.tw/wp-content/uploads/2026/03/%E6%97%BA%E7%9F%BD114.12%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E6%AD%A3%E7%A8%BF.pdf"
+  ],
+  [
+    "mpi-2026q1",
+    "https://www.mpi.com.tw/wp-content/uploads/2026/05/%E6%97%BA%E7%9F%BD115.Q1%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E6%AD%A3%E7%A8%BFV2.pdf"
+  ],
+  [
+    "mpi-2026q2",
+    "https://www.mpi.com.tw/wp-content/uploads/2026/08/%E6%97%BA%E7%9F%BD115.06%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf"
+  ],
+  [
+    "mpi-2026q3",
+    "https://www.mpi.com.tw/wp-content/uploads/2026/11/%E6%97%BA%E7%9F%BD115%E7%AC%AC%E4%B8%89%E5%AD%A3%E8%B2%A1%E5%A0%B1%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf"
+  ],
+  [
+    "official-monthly-tpex",
+    "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
+  ],
+  [
+    "mpi-2025q1-original",
+    "https://www.mpi.com.tw/wp-content/uploads/2025/05/%E6%97%BA%E7%9F%BD114.Q1%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf"
+  ],
+  [
+    "mpi-2025q3-original",
+    "https://www.mpi.com.tw/wp-content/uploads/2025/11/%E6%97%BA%E7%9F%BD114.09%E5%90%88%E4%BD%B5%E8%B2%A1%E7%B0%BDIFRS%E4%B8%8A%E5%82%B3%E6%9C%AC.pdf"
+  ],
+  [
+    "mpi-2026q3-ir",
+    "https://www.mpi.com.tw/wp-content/uploads/2026/11/20261117%E9%BA%A5%E6%A0%BC%E7%90%86_MPI_2026-Q3-Results_CH_2pages.pdf"
+  ],
+  [
+    "mpi-history",
+    "https://www.mpi.com.tw/about/chronology/"
+  ],
+  [
+    "mpi-audit",
+    "https://www.mpi.com.tw/investors-relationship/audit-committee/"
+  ],
+  [
+    "mpi-siph",
+    "https://www.mpi.com.tw/ast/engineering-probe-systems/mpi-automated-systems/ts3000-ds-probe-systems/"
+  ],
+  [
+    "mpi-probes-esg",
+    "https://www.mpi.com.tw/wp-content/uploads/2025/08/2024-%E6%97%BA%E7%9F%BD%E7%A7%91%E6%8A%80%E6%B0%B8%E7%BA%8C%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf"
+  ]
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -21,7 +76,8 @@ export function assertPublicResearch(pkg) {
     let url;
     try { url=new URL(s.url); } catch {}
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
-        !publicHosts.has(url.hostname.toLowerCase()) || s.evidenceClass!=="official" || s.attachment ||
+        !(publicHosts.has(url.hostname.toLowerCase()) ||
+          (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }

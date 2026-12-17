@@ -30,6 +30,15 @@ export function isVerificationToolingOnly(files) {
     ].includes(file));
 }
 
+// Staging render/sign compatibility must not republish the default report.
+export function isResearchCompatibilityOnly(files) {
+  const tools = new Set(["scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
+    "scripts/public-evidence-guard.mjs", "scripts/public-evidence-guard.test.mjs",
+    "scripts/earnings-quality.mjs", "scripts/earnings-quality-display.mjs", "scripts/earnings-quality.test.mjs"]);
+  return files.some(file=>tools.has(file)) &&
+    files.every(file=>tools.has(file)||isVerificationToolingOnly([file]));
+}
+
 export function isWithdrawalOnly(files) {
   const list="lib/research/withdrawn-reports.json";
   const allowed=new Set([list,"lib/research/repository.ts","scripts/materialize-reports.mjs","scripts/report-renderer.test.mjs","scripts/research-publish.test.mjs","scripts/research-publish.mjs","scripts/research-certificate-check.mjs","scripts/ci-scope.mjs",".github/workflows/deploy-cloudflare.yml"]);
@@ -71,7 +80,7 @@ async function main() {
         }
         withdraw=true;
       }
-      publish = !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files);
+      publish = !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files) && !isResearchCompatibilityOnly(files);
     }
   }
   if (!process.env.GITHUB_OUTPUT) throw new Error("GITHUB_OUTPUT is required");

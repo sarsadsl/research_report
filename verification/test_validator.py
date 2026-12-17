@@ -176,6 +176,31 @@ class ValidatorAndRecomputeTestCase(unittest.TestCase):
             msg=f"預期 blockedIds 包含 nonexistent source 錯誤，實際為：{result['blockedIds']}",
         )
 
+    def test_mpi_net_margin_relative_one_percent_inclusive(self):
+        for revenue, income, reported, basis, result in (
+            (500, 100, 20.2, "parentOrdinary", "PASS"),
+            (500, 100, 20.201, "parentOrdinary", "BLOCKED"),
+            (500, -100, -19.8, "parentOrdinary", "PASS"),
+            (500, -100, 20, "parentOrdinary", "BLOCKED"),
+            (500, 0, 0, "parentOrdinary", "PASS"),
+            (500, 0, 0.001, "parentOrdinary", "BLOCKED"),
+            (500, 100, 20, "consolidated", "BLOCKED"),
+            (5904.063, 1879.608, 31.84, "parentOrdinary", "PASS"),
+        ):
+            with self.subTest(revenue=revenue, income=income, reported=reported, basis=basis):
+                row = {"id": "a", "period": "2026Q3", "revenue": revenue, "netIncome": income,
+                       "netMargin": reported, "netIncomeBasis": basis, "currency": "TWD",
+                       "scale": "million", "sourceIds": ["official"],
+                       "epsCalculation": {"basis": "basic", "numerator": {
+                           "kind": "parentProfitForEPS", "currency": "TWD", "scale": "million", "value": income}}}
+                pkg = {"report": {"slug": "mpi-6223"}, "actuals": [row]}
+                check = next(c for c in recompute_actual_margin_checks(pkg, {"official"})
+                             if c["id"] == "actual.net_margin.a")
+                self.assertEqual(check["status"], result)
+                self.assertEqual(check["comparisonUnit"], "relativePercent")
+                if revenue == 5904.063:
+                    self.assertIn("31.8358391501%", check["message"])
+
     def test_wrong_actual_gross_margin_causes_blocked(self) -> None:
         """
         測試 3：將 actual grossMargin 改成錯誤數值時，財務重算與整體狀態必須為 BLOCKED。

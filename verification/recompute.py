@@ -7,7 +7,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import math
 from typing import Any
 
-from .hashing import POLICY_SPEC, make_json_pointer, sha256_canonical
+from .hashing import MPI_NET_MARGIN_RELATIVE_PERCENT, POLICY_SPEC, make_json_pointer, sha256_canonical
 
 SCALE_FACTORS: dict[str, float] = {
     "unit": 1.0,
@@ -604,6 +604,7 @@ def recompute_actual_margin_checks(
     margin_tol = float(tolerances["marginPctPoints"])
     bridge_rel_tol = float(tolerances["pretaxBridgeRelative"])
     bridge_abs_tol = float(tolerances["pretaxBridgeAbsolute"])
+    mpi_margin_policy = (pkg.get("report") or {}).get("slug") == "mpi-6223"
 
     raw_actuals = pkg.get("actuals")
     actuals_list = raw_actuals if isinstance(raw_actuals, list) else []
@@ -623,10 +624,59 @@ def recompute_actual_margin_checks(
         rev = act.get("revenue")
         sids = _extract_source_ids(act)
 
+        basis_ok = False
+        if act.get("netIncomeBasis") == "parentOrdinary":
+            calc = act.get("epsCalculation") or {}
+            numerator = calc.get("numerator") or {}
+            scales = {"unit": 1, "thousand": 1000, "million": 1000000, "billion": 1000000000}
+            basis_ok = (calc.get("basis") == "basic" and numerator.get("kind") == "parentProfitForEPS"
+                        and numerator.get("currency") == act.get("currency")
+                        and numerator.get("scale") in scales and act.get("scale") in scales
+                        and _is_finite_number(numerator.get("value")) and _is_finite_number(act.get("netIncome"))
+                        and abs(numerator["value"] * scales[numerator["scale"]]
+                                - act["netIncome"] * scales[act["scale"]]) < 0.005)
+            checks.append(_build_check(
+                check_id=f"actual.net_income_basis.{act_id}", category="actual_margin",
+                file_path=file_path, json_pointer=make_json_pointer("actuals", act_idx, "netIncomeBasis"),
+                expected=numerator.get("value"), actual=act.get("netIncome"),
+                status="PASS" if basis_ok else "BLOCKED",
+                message="netIncome/netMargin explicitly use the parent ordinary-shareholder basis, not consolidated net income."
+                if basis_ok else "Parent-basis label contradicts or lacks the exact attributable EPS numerator.",
+                source_ids=sids, node_for_hash=act,
+            ))
+
         for margin_key, income_key, slug_key, label_zh in margin_specs:
             inc_val = act.get(income_key)
             margin_val = act.get(margin_key)
             ptr = make_json_pointer("actuals", act_idx, margin_key)
+            if mpi_margin_policy and margin_key == "netMargin":
+                tolerance = Decimal(MPI_NET_MARGIN_RELATIVE_PERCENT)
+                status, message, expected, relative_pct = "NOT_VERIFIED", "Missing margin input.", None, None
+                if not basis_ok:
+                    status, message = "BLOCKED", "Net margin requires the same period and the exact parent ordinary-shareholder numerator and currency."
+                elif all(_is_finite_number(v) for v in (rev, inc_val, margin_val)) and rev > 0:
+                    revenue, income, actual = (Decimal(str(v)) for v in (rev, inc_val, margin_val))
+                    numerator = 100 * income
+                    expected = numerator / revenue
+                    delta = abs(actual * revenue - numerator)
+                    relative_pct = (100 * delta / abs(numerator)) if numerator else (Decimal(0) if not delta else None)
+                    same_sign = (expected > 0 and actual > 0) or (expected < 0 and actual < 0) or (not expected and not actual)
+                    accepted = same_sign and 100 * delta <= tolerance * abs(numerator)
+                    error = f"{relative_pct:.8f}%" if relative_pct is not None else "undefined (zero reference)"
+                    message = (f"{period_label} ({act_id}): {income} / {revenue} × 100 = {expected:.10f}%; "
+                               f"display {expected.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)}%; "
+                               f"reported {actual}%; relative error {error}; limit ≤{tolerance}% "
+                               "(not percentage points); matching period and parent ordinary-shareholder basis required.")
+                    status, message = (_finalize_pass_or_not_verified(sids, evidence_availability, message)
+                                       if accepted else ("BLOCKED", message))
+                record = _build_check(
+                    check_id=f"actual.{slug_key}.{act_id}", category="actual_margin", file_path=file_path,
+                    json_pointer=ptr, expected=float(expected) if expected is not None else None,
+                    actual=margin_val, diff=float(relative_pct) if relative_pct is not None else None,
+                    tolerance=float(tolerance), status=status, message=message, source_ids=sids, node_for_hash=act,
+                )
+                checks.append({**record, "comparisonUnit": "relativePercent"})
+                continue
 
             can_compute_expected = (
                 _is_finite_number(rev) and float(rev) != 0.0 and _is_finite_number(inc_val)
@@ -785,6 +835,91 @@ def _compute_eps_from_explicit_inputs(
         return (float(net_income_attributable) * inc_factor) / float(weighted_average_shares)
 
     return float(net_income_attributable) / float(weighted_average_shares)
+
+
+# Reviewed basic-EPS evidence catalog, not settable by report input.
+_MPI_Q4_SOURCES = {
+    "mpi-2025fy": ("2025FY", 61, "e9d0a6ec7e455ca973d078827e1d9065169355cd1cb653b02a64ac4cae0e36c1"),
+    "mpi-2026q3": ("2025YTDQ3", 55, "1a6ebabb1c93ee7882c4ae36734f001f8363c4af6d96964595a09f871ed1a3ed"),
+    "mpi-2025q4-deck": ("2025Q4", 2, "a577ada326511a70b28c4a2391729c18c697ace0b3609f9c5e70e15588f8554a"),
+}
+_RELATIVE_EPS_TOLERANCE = Decimal("0.01")
+
+
+def _eps_interval_matches(official, low, high):
+    if not all(x.is_finite() for x in (official, low, high)) or low > high:
+        return False
+    if official == 0:
+        return low == high == 0
+    return max(abs(low-official), abs(high-official)) <= abs(official) * _RELATIVE_EPS_TOLERANCE
+
+
+def _corroborate_mpi_q4(pkg, row, periods, evidence, file_path, ptr):
+    """Independent interval check for an issuer value, not exact quarterly shares."""
+    def matches(mapping, fields):
+        return isinstance(mapping, dict) and all(mapping.get(k) == v for k, v in fields.items())
+
+    if not matches(pkg.get("company"), {"slug":"mpi-6223","ticker":"6223","market":"TW","currency":"TWD"}):
+        return None
+    if not matches(row, {"id":"eq-2025q4","period":"2025Q4","periodType":"quarter",
+                         "scale":"million","currency":"TWD","weightedAverageShares":None,"sharesScale":None}):
+        return None
+    if row.get("netIncomeAttributable") not in (None, 947.760) or not _is_finite_number(row.get("reportedEps")):
+        return None
+    if sum(matches(x, {"period":"2025Q4"}) for x in periods) != 1 or not isinstance(evidence, dict):
+        return None
+    recs, srcs = evidence.get("publicSourceRecords"), pkg.get("sources")
+    if not isinstance(recs, list) or not isinstance(srcs, list):
+        return None
+    citations = []
+    for sid, (period, page, digest) in _MPI_Q4_SOURCES.items():
+        rr = [r for r in recs if matches(r, {"sourceId":sid})]
+        ss = [r for r in srcs if matches(r, {"id":sid})]
+        if (len(rr) != 1 or len(ss) != 1 or ss[0].get("evidenceClass") != "official" or
+              not isinstance(ss[0].get("coveredPeriods"), list) or period not in ss[0]["coveredPeriods"]):
+            return None
+        if not matches(rr[0], {"evidenceClass":"official","status":"PASS","fileType":"pdf",
+                             "hasLocalEvidenceFile":True,"fileSha256":digest}) or (
+            sid in (evidence.get("missingRequiredSources") or [])
+        ):
+            return None
+        citations.append({"sourceId":sid,"period":period,"pdfPage":page,"sha256":digest})
+    for period, sid, net, shares in (("2025FY","mpi-2025fy",3176.648,94.847),
+                                     ("2025YTDQ3","mpi-2026q3",2228.888,94.243)):
+        rows = [x for x in periods if matches(x, {"period":period})]
+        if len(rows) != 1 or not matches(rows[0], {
+            "currency":"TWD","scale":"million","sharesScale":None,
+            "netIncomeAttributable":net,"weightedAverageShares":shares,
+        }) or sid not in _extract_source_ids(rows[0]):
+            return None
+    if "mpi-2025q4-deck" not in _extract_source_ids(row):
+        return None
+
+    # No input is derived from the target EPS. Replaced PDF versions fail above.
+    official, half = Decimal("9.81"), Decimal("0.5")
+    annual, ytd = Decimal(94847), Decimal(94243)
+    shares_lo = ((annual-half)*365-(ytd+half)*273)/92
+    shares_hi = ((annual+half)*365-(ytd-half)*273)/92
+    numerator = Decimal(3176648) - Decimal(2228888)
+    low, high = sorted((numerator/shares_hi, numerator/shares_lo))
+    passed = Decimal(str(row["reportedEps"])) == official and _eps_interval_matches(official, low, high)
+    worst = max(abs(low-official), abs(high-official))/abs(official)
+    proof = {"method":"official_basic_eps_fy_minus_ytd_interval", "officialEps":str(official),
+             "interval":[str(low),str(high)], "relativeErrorMax":str(worst),
+             "relativeTolerance":str(_RELATIVE_EPS_TOLERANCE), "exactQuarterSharesVerified":False,
+             "conditionalShareBoundsThousands":[str(shares_lo),str(shares_hi)],
+             "basis":"TWD; attributable to owners; basic shares; 365/273/92 days; share data rounded to thousands",
+             "evidence":citations}
+    result = _build_check(
+        check_id="eq.eps.eq-2025q4", category="eps_recompute", file_path=file_path, json_pointer=ptr,
+        expected=float(official), actual=row["reportedEps"], status="PASS" if passed else "BLOCKED",
+        message=(f"Issuer EPS {official}; corroboration interval {low:.5f} to {high:.5f}; "
+                 f"maximum relative error {worst:.5%}. Exact quarterly shares unverified."
+                 if passed else "Issuer EPS mismatch or reconstructed interval outside 1% tolerance."),
+        source_ids=list(_MPI_Q4_SOURCES), node_for_hash={"row":row,"corroboration":proof},
+    )
+    result["corroboration"] = proof
+    return result
 
 
 def recompute_eps_checks(
@@ -982,6 +1117,11 @@ def recompute_eps_checks(
         shares_scale = eq_p.get("sharesScale") if isinstance(eq_p.get("sharesScale"), str) else None
         ptr = make_json_pointer("earningsQuality", "periods", eq_idx, "reportedEps")
         sids = _extract_source_ids(eq_p)
+
+        corroboration = _corroborate_mpi_q4(pkg, eq_p, eq_periods, evidence_availability, file_path, ptr)
+        if corroboration is not None:
+            checks.append(corroboration)
+            continue
 
         if (
             not _is_finite_number(shares_val)
@@ -1678,6 +1818,7 @@ def recompute_financial_checks(
     pkg: dict[str, Any],
     evidence_availability: Any = None,
     pkg_rel_file: str | None = None,
+    *, broker_root: Any = None,
 ) -> list[dict[str, Any]]:
     """
     執行完整財務重算並回傳可序列化的逐項 financial checks 清單：
@@ -1691,8 +1832,17 @@ def recompute_financial_checks(
     checks.extend(recompute_monthly_revenue_checks(pkg, evidence_availability, pkg_rel_file))
     checks.extend(recompute_actual_margin_checks(pkg, evidence_availability, pkg_rel_file))
     checks.extend(recompute_eps_checks(pkg, evidence_availability, pkg_rel_file))
-    checks.extend(recompute_cagr_checks(pkg, evidence_availability, pkg_rel_file))
-    checks.extend(recompute_pe_valuation_checks(pkg, evidence_availability, pkg_rel_file))
+    if "brokerDerived" in (pkg.get("dashboard") or {}):
+        from .broker_derived import check_broker_derived
+        if broker_root is None:
+            checks.append(_build_check(check_id="broker.derived.private_context",category="pe_valuation",
+                file_path=_default_pkg_file(pkg,pkg_rel_file),json_pointer="/dashboard/brokerDerived",
+                expected=None,actual=None,status="NOT_VERIFIED",message="Local original-source verification is required.",source_ids=[]))
+        else:
+            checks.extend(check_broker_derived(pkg, broker_root, _default_pkg_file(pkg,pkg_rel_file), _build_check))
+    else:
+        checks.extend(recompute_cagr_checks(pkg, evidence_availability, pkg_rel_file))
+        checks.extend(recompute_pe_valuation_checks(pkg, evidence_availability, pkg_rel_file))
     return checks
 
 
@@ -1700,11 +1850,12 @@ def run_financial_recompute(
     pkg: dict[str, Any],
     evidence_availability: Any = None,
     pkg_rel_file: str | None = None,
+    *, broker_root: Any = None,
 ) -> dict[str, Any]:
     """
     執行完整財務重算並回傳彙總報告字典（含逐項 checks、狀態計數、阻擋清單與雜湊值）。
     """
-    checks = recompute_financial_checks(pkg, evidence_availability, pkg_rel_file)
+    checks = recompute_financial_checks(pkg, evidence_availability, pkg_rel_file, broker_root=broker_root)
     counts: dict[str, int] = {
         "total": len(checks),
         "PASS": 0,

@@ -49,6 +49,29 @@ export function evaluateEarningsQuality(eq) {
   return { requiresL2: reasons.length > 0, reasons };
 }
 
+// The owner approved a limited, disclosed pre-tax review for the MPI Q4 test.
+export function canReleasePartialEarningsQuality(pkg, outcome) {
+  const eq = pkg.earningsQuality, l2 = eq?.l2;
+  if (pkg.company?.slug !== "mpi-6223" || pkg.company?.ticker !== "6223" ||
+      l2?.status !== "PARTIAL" || !outcome.requiresL2 ||
+      outcome.reasons.length !== 1 || outcome.reasons[0] !== "NON_OPERATING_SHARE:2025Q4" ||
+      l2.verifiedPeriods?.length !== 1 || l2.verifiedPeriods[0] !== "2025Q4" ||
+      !["itemTax","parentAllocation","realization","cashClassification"].every(k=>l2.unverifiedFields?.includes(k)) ||
+      !l2.summary.startsWith("業外穿透部分核實：") || !l2.summary.includes("不推算正常化 EPS 或據此估值") ||
+      eq.reviewStatus !== "WARN" || eq.valuation?.epsBasis !== "not_applicable" ||
+      eq.valuation?.doubleCountChecked !== true || (eq.valuation?.scenarios?.length ?? 0) !== 0 ||
+      eq.periods.some(r=>r.normalizedEps !== null || r.adjustments.length !== 0)) return false;
+  const row=eq.periods.find(r=>r.period==="2025Q4");
+  const ids=["mpi-2025fy","mpi-2025q3-original","mpi-2025q4-deck"];
+  const claim=(pkg.claims ?? []).find(c=>c.id==="mpi-2025q4-l2-pretax");
+  return row != null && row.periodType==="quarter" && row.currency==="TWD" && row.scale==="million" &&
+    [row.operatingIncome,row.nonOperatingNet,row.pretaxIncome].every(isNumber) &&
+    Math.abs(row.operatingIncome+row.nonOperatingNet-row.pretaxIncome)<0.0005 &&
+    ids.every(id=>row.sourceIds?.includes(id)&&l2.sourceIds?.includes(id)&&claim?.sourceIds?.includes(id)&&
+      pkg.sources?.some(s=>s.id===id&&s.evidenceClass==="official")) &&
+    l2.claimIds?.includes(claim.id) && row.claimIds?.includes(claim.id);
+}
+
 export function validateEarningsQuality(pkg, manifest, errors) {
   const eq = pkg.earningsQuality;
   const mustReview = manifest.output.fullReport && pkg.report.status === "published" && (pkg.asOfDate >= EQ01_EFFECTIVE_DATE || (pkg.report.publishedAt ?? "") >= EQ01_EFFECTIVE_DATE);
@@ -98,7 +121,11 @@ export function validateEarningsQuality(pkg, manifest, errors) {
     }
   }
   const outcome = evaluateEarningsQuality(eq);
-  if (outcome.requiresL2 && eq.l2.status !== "PASS" && pkg.report.status === "published") {
+  const partialAllowed = canReleasePartialEarningsQuality(pkg, outcome);
+  if (eq.l2.status === "PARTIAL" && !partialAllowed) {
+    errors.push(prefix + ": partial L2 lacks the approved scope, official bridge or disclosure");
+  }
+  if (outcome.requiresL2 && eq.l2.status !== "PASS" && !partialAllowed && pkg.report.status === "published") {
     errors.push(prefix + ": L2 is required (" + outcome.reasons.join(", ") + ") but l2.status is " + eq.l2.status);
   }
   if (eq.l2.status === "PASS" && (!eq.l2.summary.trim() || !eq.l2.sourceIds.length)) {

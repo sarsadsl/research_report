@@ -44,7 +44,7 @@ from .gemini_review import (
     validate_review_context,
 )
 from .hashing import (
-    VERIFICATION_POLICY_VERSION,
+    policy_version_for_slug,
     compute_policy_hash,
     compute_verifier_code_hash,
     sha256_bytes,
@@ -701,6 +701,7 @@ def run_review_command(
         "counts": det_result.get("counts") or {},
         "blockedIds": det_result.get("blockedIds") or [],
         "notVerifiedIds": det_result.get("notVerifiedIds") or [],
+        "advisoryNotVerifiedIds": det_result.get("advisoryNotVerifiedIds") or [],
         "missingRequiredSources": det_result.get("missingRequiredSources") or [],
         "checks": det_result.get("checks") or [],
     }
@@ -855,7 +856,7 @@ def run_review_command(
     reviewer_version = str(gemini_result.metadata.get("reviewerVersion") or "") if gemini_result else ""
     record_payload: dict[str, Any] = {
         "schemaVersion": "1.0.0",
-        "policyVersion": VERIFICATION_POLICY_VERSION,
+        "policyVersion": policy_version_for_slug(slug),
         "slug": clean_slug,
         "status": final_status,
         "ok": final_status in (REVIEW_STATUS_PASS, REVIEW_STATUS_PASS_WITH_P2),

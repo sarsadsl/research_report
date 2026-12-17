@@ -9,6 +9,7 @@ import {
   PUBLIC_KEY_ENV_VAR,
   PYTHON_ENV_VAR,
   buildValidatorEnv,
+  defaultValidatorRunner,
   parseCertificateArgs,
   resolvePythonCommand,
   runCertificateCli,
@@ -246,6 +247,21 @@ test("validator subprocess receives only its environment allowlist", () => {
     PATH: "trusted-path",
     RESEARCH_VERIFICATION_PYTHON: "python3",
   });
+});
+
+test("validator subprocess writes UTF-8 JSON, regardless of parent encoding", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "research-validator-utf8-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const mod = path.join(root, "verification");
+  await mkdir(mod);
+  await writeFile(path.join(mod, "__init__.py"), "");
+  await writeFile(path.join(mod, "__main__.py"),
+    'import json, os\nassert not os.getenv("GITHUB_TOKEN")\nprint(json.dumps({"inequality": chr(0x2264)}, ensure_ascii=False))\n');
+  const result = defaultValidatorRunner({
+    root, slug: SLUG, env: { ...process.env, PYTHONIOENCODING: "ascii", GITHUB_TOKEN: "do-not-forward" },
+  });
+  assert.deepEqual(result.result, { inequality: "\u2264" });
+  assert.equal(result.exitCode, 0);
 });
 
 test("keygen creates Ed25519 keypair, prints only public PEM, and refuses overwrite", async (t) => {
