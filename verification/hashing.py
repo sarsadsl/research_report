@@ -51,6 +51,7 @@ VERIFIER_CODE_FILES: tuple[str, ...] = (
     "verification/locators.py",
     "verification/recompute.py",
     "verification/broker_derived.py",
+    "verification/delta_broker_derived.py",
     "verification/gemini_review.py",
     "verification/auto_review.py",
     "verification/codex_review.py",

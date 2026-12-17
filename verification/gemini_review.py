@@ -756,7 +756,7 @@ def _private_reference_receipt(review_context, package, deterministic_checks):
     if (review_context.get("_privateReferenceReviewBound") is not True
             or not isinstance(deterministic_checks, Mapping)
             or deterministic_checks.get("status") != "PASS"
-            or package.get("company", {}).get("slug") != "mpi-6223"):
+            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308"}):
         return None
     dashboard = package.get("dashboard", {})
     if not isinstance(dashboard, Mapping):
@@ -765,6 +765,27 @@ def _private_reference_receipt(review_context, package, deterministic_checks):
     if not isinstance(derived, Mapping):
         return None
     limitations = derived.get("limitations", "")
+    if package.get("company", {}).get("slug")=="delta-2308":
+        required={
+            "broker.delta.eps.matrix":"/dashboard/anonymousBrokerEps",
+            "broker.delta.cagr.2026_2027":"/dashboard/brokerDerived/cagr",
+            **{f"broker.delta.pe.sensitivity.{i+1}":f"/dashboard/brokerDerived/valuation/rows/{i}" for i in range(3)},
+        }
+        checks=[c for c in deterministic_checks.get("checks",[]) if c.get("id") in required]
+        if (not isinstance(limitations,str) or not all(s in limitations for s in ("歷史","不代表目前共識","不是目標價","4 家內資"))
+                or derived.get("valuation",{}).get("purpose")!="sensitivity_not_target"
+                or len(checks)!=len(required) or {c["id"] for c in checks}!=set(required)
+                or any(c.get("status")!="PASS" or c.get("jsonPointer")!=required[c["id"]] for c in checks)):
+            return None
+        return {
+            "evidenceClass":"private-originals-verified-locally",
+            "verification":"exact byte-pinned original PDFs were re-extracted locally for the same package",
+            "epsOriginalCount":4, "epsDates":["2026-04-30","2026-05-04"],
+            "epsBasis":"comparable historical domestic forecast figures; no present market consensus",
+            "multipleOriginalCount":2, "multipleMonth":"2026-05",
+            "multipleBasis":"35 and 40 times are historical FY2027 references; 37.5 is only an illustrative midpoint",
+            "verifiedChecks":required,"limitationPointer":"/dashboard/brokerDerived/limitations",
+        }
     if (not isinstance(limitations, str)
             or not all(phrase in limitations for phrase in ("同兩家券商", "不是當前市場倍數、目標價或合理價"))
             or derived.get("valuation", {}).get("purpose") != "sensitivity_not_target"):

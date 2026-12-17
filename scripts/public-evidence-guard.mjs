@@ -59,6 +59,84 @@ const mpiDisclosures = new Map([
     "https://www.mpi.com.tw/wp-content/uploads/2025/08/2024-%E6%97%BA%E7%9F%BD%E7%A7%91%E6%8A%80%E6%B0%B8%E7%BA%8C%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf"
   ]
 ]);
+const deltaDisclosures = new Map([
+  [
+    "delta-official-2025fy",
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q4%202025_eng_%20Consolidated%20Financial%20Report.pdf"
+  ],
+  [
+    "delta-official-2026q1",
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q1%202026_eng_%20Consolidated%20Financial%20Report.pdf"
+  ],
+  [
+    "delta-official-2026q2",
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q22026_chi_Consolidated%20Financial%20Report.pdf"
+  ],
+  [
+    "delta-official-2026q3",
+    "https://cdn.financialreports.eu/financialreports/media/filings/52000/2026/RNS/52000_rns_2026-10-29_dbd4c897-07a3-4adf-81df-c2adafe7e370.pdf"
+  ],
+  [
+    "delta-official-2024fy",
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q42024_eng_Consolidated%20Financial%20Report.pdf"
+  ],
+  [
+    "delta-official-2025q3-comparative",
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q3%202025_chi_%20Consolidated%20Financial%20Report.pdf"
+  ],
+  [
+    "delta-official-q4-deck",
+    "https://filecenter.deltaww.com/ir/download/calendar/4Q25_Analyst%20Meeting.pdf"
+  ],
+  [
+    "delta-q3-issuer-release",
+    "https://www.deltaww.com/en-US/company/insights-stories/stories/41195"
+  ],
+  [
+    "delta-2026m01",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202601_CH.pdf"
+  ],
+  [
+    "delta-2026m02",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202602_CH.pdf"
+  ],
+  [
+    "delta-2026m03",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202603_CH.pdf"
+  ],
+  [
+    "delta-2026m04",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202604_CH.pdf"
+  ],
+  [
+    "delta-2026m05",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202605_CH.pdf"
+  ],
+  [
+    "delta-2026m06",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202606_CH.pdf"
+  ],
+  [
+    "delta-2026m07",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202607_CH.pdf"
+  ],
+  [
+    "delta-2026m08",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202608_CH.pdf"
+  ],
+  [
+    "delta-2026m09",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202609_CH.pdf"
+  ],
+  [
+    "delta-2026m10",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202610_CH.pdf"
+  ],
+  [
+    "delta-2026m11",
+    "https://filecenter.deltaww.com/ir/download/monthly_revenues/202611_CH.pdf"
+  ]
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -77,7 +155,8 @@ export function assertPublicResearch(pkg) {
     try { url=new URL(s.url); } catch {}
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
         !(publicHosts.has(url.hostname.toLowerCase()) ||
-          (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
+          (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }
