@@ -538,7 +538,7 @@
                   "pattern": "^\\d{4}-\\d{2}$"
                 },
                 "referenceSampleCount": {
-                  "const": 1
+                  "enum": [1, 2]
                 },
                 "purpose": {
                   "const": "sensitivity_not_target"

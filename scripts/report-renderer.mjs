@@ -643,6 +643,16 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
+      if (vm.company.slug === "delta-2308" && vm.dashboard.brokerDerived) {
+        const derived=vm.dashboard.brokerDerived;
+        pages[8]={section:standardSection("delta-derived-calculations","歷史預估成長與估值敏感度",[],false),
+          content:module("FORECAST EPS","同批歷史券商預估的年度變化",
+            table(["2026F 中位數","2027F 中位數","預估年增"],"<tr><td>"+num(derived.cagr.baseEps,2)+"</td><td>"+num(derived.cagr.endEps,2)+"</td><td>"+num(derived.cagr.percent,2)+"%</td></tr>"),"wide")
+          +module("HISTORICAL SENSITIVITY","2027F EPS × 歷史倍數試算",
+            table(["試算本益比","試算（元）"],derived.valuation.rows.map(v=>"<tr><td>"+String(v.multiple)+" 倍</td><td>"+num(v.impliedPrice,2)+"</td></tr>").join("")),"wide")
+          +module("LIMITS","歷史樣本，不是目標價",esc(derived.limitations),"note")};
+        pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
+      }
       if (vm.profile.brokerReportHeadings && vm.company.slug === "mpi-6223") {
         const publicClaims=vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text);
         const checkPages=[];
@@ -680,7 +690,7 @@ function anonymousBrokerEpsTable(aggregate){
   const group={domestic:"內資券商",foreign:"外資券商","investment-bank":"投行"};
   const rows=aggregate.rows.map(row=>`<tr><td>${row.fiscalYear}F</td><td>${esc(group[row.group])}</td><td>${row.sampleCount} 家</td><td>${row.median==null?"樣本不足":num(row.median,2)}</td></tr>`).join("");
   return table(["年度","預估來源類型","有效樣本數","EPS 中位數（元）"],rows,"anonymous-broker-eps")
-    +`<p class="narrative">資料截至 ${esc(aggregate.asOf)}。每家機構同年度只計一筆；同份資料口徑不一致者排除。兩家樣本的中位數是兩數平均，不代表市場共識或公司指引。</p>`;
+    +`<p class="narrative">資料截至 ${esc(aggregate.asOf)}。每家機構同年度只計一筆；同份資料口徑不一致者排除。${aggregate.rows.some(row=>row.sampleCount===2)?"兩家樣本的中位數是兩數平均，":""}不代表市場共識或公司指引。</p>`;
 }
 
 function sourceIds(vm,s){return [...new Set(s.payloadRefs.flatMap(ref=>ref==="earningsQuality"&&vm.earningsQuality

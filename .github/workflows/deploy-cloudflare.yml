@@ -112,14 +112,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          case "${{ steps.scope.outputs.slug }}" in
+          slug="${{ steps.scope.outputs.slug }}"
+          test -n "$slug"
+          args=("$slug" --remote)
+          case "$slug" in
             delta-2308|liteon-2301)
-              npm run research:publish -- "${{ steps.scope.outputs.slug }}" --remote --public-preview
-              ;;
-            *)
-              npm run research:publish -- "${{ steps.scope.outputs.slug }}" --remote
+              lifecycle="$(node --input-type=module -e 'import {readFileSync} from "node:fs"; const slug=process.argv[1]; if(!/^[a-z0-9-]+$/.test(slug)) throw new Error("Invalid report slug"); const {report}=JSON.parse(readFileSync("research/"+slug+"/research-package.json","utf8")); console.log(report.status==="draft" && report.visibility==="unlisted" ? "preview" : report.status);' "$slug")"
+              case "$lifecycle" in
+                preview) args+=(--public-preview) ;;
+                published) ;;
+                *) echo "Unsupported report lifecycle: $lifecycle" >&2; exit 1 ;;
+              esac
               ;;
           esac
+          npm run research:publish -- "${args[@]}"
 
       - name: Preserve release evidence (including failures)
         if: always() && steps.scope.outputs.publish == 'true'

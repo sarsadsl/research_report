@@ -1839,7 +1839,11 @@ def recompute_financial_checks(
                 file_path=_default_pkg_file(pkg,pkg_rel_file),json_pointer="/dashboard/brokerDerived",
                 expected=None,actual=None,status="NOT_VERIFIED",message="Local original-source verification is required.",source_ids=[]))
         else:
-            checks.extend(check_broker_derived(pkg, broker_root, _default_pkg_file(pkg,pkg_rel_file), _build_check))
+            if pkg.get("company",{}).get("slug") == "delta-2308":
+                from .delta_broker_derived import check_delta_broker
+                checks.extend(check_delta_broker(pkg, broker_root, _default_pkg_file(pkg,pkg_rel_file), _build_check))
+            else:
+                checks.extend(check_broker_derived(pkg, broker_root, _default_pkg_file(pkg,pkg_rel_file), _build_check))
     else:
         checks.extend(recompute_cagr_checks(pkg, evidence_availability, pkg_rel_file))
         checks.extend(recompute_pe_valuation_checks(pkg, evidence_availability, pkg_rel_file))
