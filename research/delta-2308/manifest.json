@@ -3,7 +3,7 @@
   "ticker": "2308",
   "market": "TW",
   "slug": "delta-2308",
-  "reportVersion": "0.3.1",
+  "reportVersion": "0.3.2",
   "output": {
     "dashboard": true,
     "fullReport": true,

@@ -21,7 +21,7 @@
     "thesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "status": "published",
     "visibility": "listed",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "publishedAt": "2026-12-17"
   },
   "thesis": {
@@ -1132,7 +1132,7 @@
         "operatingIncome": 40949.837,
         "nonOperatingNet": 7692.274,
         "pretaxIncome": 48642.111,
-        "incomeTax": null,
+        "incomeTax": 9761.744,
         "netIncomeAttributable": 33392.665,
         "reportedEps": 12.86,
         "currency": "TWD",

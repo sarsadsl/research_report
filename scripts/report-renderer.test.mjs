@@ -398,3 +398,24 @@ test("Delta charts the published historical EPS medians without introducing priv
   assert.match(html,/未揭露樣本高低值/);
   assert.equal((html.match(/<section class="page slide/g)||[]).length,15);
 });
+
+test("Delta no-forecast page renders a nine-cell EPS / P/E sensitivity instead of blank tables", async () => {
+  const dir="research/delta-2308/";
+  const pkg=JSON.parse(await readFile(dir+"research-package.json","utf8"));
+  const profiles=JSON.parse(await readFile(dir+"report-profiles.json","utf8"));
+  const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profiles.profiles["full-research"]));
+  const cell=html.match(/<table aria-label="EPS × 本益比估值敏感度矩陣"[\s\S]*?<\/table>/);
+  assert.ok(cell);
+  assert.equal((cell[0].match(/<td /g)||[]).length,9);
+  const expected={90:["61.91","2,166.85","2,321.63","2,476.40"],
+    100:["68.79","2,407.65","2,579.63","2,751.60"],
+    110:["75.67","2,648.45","2,837.63","3,026.80"]};
+  for(const [pct,entries] of Object.entries(expected)){
+    const row=cell[0].match(new RegExp('data-eps-pe-scenario="'+pct+'"[^>]*>([\\s\\S]*?)</tr>'));
+    assert.ok(row);
+    for(const value of entries) assert.ok(row[1].includes(value),value);
+  }
+  assert.doesNotMatch(html,/跨年度結果區間|完整情境矩陣|情境怎麼用/);
+  assert.match(html,/示範壓力測試，不是券商預估高低值或機率區間/);
+  assert.equal((html.match(/<section class="page slide/g)||[]).length,15);
+});
