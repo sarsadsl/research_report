@@ -78,6 +78,7 @@ def _prepare_cited_public_evidence(slug, context):
         scoped.append({**row,"excerpt":excerpt,"citedPdfPages":list(page_numbers),
                        "citedExcerptSha256":sha256_text(excerpt),"coverage":"cited_pdf_pages"})
     return {**context,"sourceEvidence":scoped,
+            "_privateReferenceReviewBound":True,
             "_mandatoryCollectionEvidence":{"dashboard":["official-monthly-tpex","mpi-2026q3","mpi-2026q3-ir"],
                                             "report":["official-monthly-tpex","mpi-2026q3"],
                                             "thesis":["official-monthly-tpex","mpi-2026q3"],

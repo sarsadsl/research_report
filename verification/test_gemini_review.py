@@ -857,3 +857,39 @@ class GeminiReviewTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrivateReferenceEvidenceTests(unittest.TestCase):
+    def test_private_receipt_requires_bound_context_and_exact_passed_checks(self):
+        from .gemini_review import _private_reference_receipt, _build_prompt_from_batch_payload
+        checks = {"status": "PASS", "checks": [
+            {"id": key, "jsonPointer": ptr, "status": "PASS", "privateExcerpt": "DO NOT COPY"}
+            for key, ptr in [
+                ("broker.eps.matrix", "/dashboard/anonymousBrokerEps"),
+                ("broker.cagr.2026_2028", "/dashboard/brokerDerived/cagr"),
+                *((f"broker.pe.sensitivity.{i+1}", f"/dashboard/brokerDerived/valuation/rows/{i}")
+                  for i in range(3))
+            ]
+        ]}
+        pkg = {"company": {"slug": "mpi-6223"}, "dashboard": {
+            "brokerDerived": {"limitations": "同兩家券商；不是當前市場倍數、目標價或合理價",
+                              "valuation": {"purpose": "sensitivity_not_target"}}}}
+        context = {"_privateReferenceReviewBound": True}
+        proof = _private_reference_receipt(context, pkg, checks)
+        self.assertEqual(proof["epsOriginalCount"], 2)
+        self.assertEqual(proof["multipleOriginalCount"], 1)
+        self.assertNotIn("DO NOT COPY", json.dumps(proof))
+        prompt = _build_prompt_from_batch_payload({"header": {"privateReferenceEvidence": proof}})
+        self.assertIn("Report any arithmetic, disclosure", prompt)
+        self.assertIsNone(_private_reference_receipt({}, pkg, checks))
+        for change in ({"status": "NOT_VERIFIED"}, {"status": "BLOCKED"},
+                       {"jsonPointer": "/forecasts/0"}):
+            bad = copy.deepcopy(checks)
+            bad["checks"][0].update(change)
+            self.assertIsNone(_private_reference_receipt(context, pkg, bad))
+        bad = copy.deepcopy(checks)
+        bad["checks"].append(bad["checks"][0])
+        self.assertIsNone(_private_reference_receipt(context, pkg, bad))
+        bad_pkg = copy.deepcopy(pkg)
+        bad_pkg["dashboard"]["brokerDerived"]["limitations"] = ""
+        self.assertIsNone(_private_reference_receipt(context, bad_pkg, checks))
