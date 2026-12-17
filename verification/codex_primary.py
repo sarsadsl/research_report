@@ -34,7 +34,7 @@ _MPI_PAGES = {
 }
 
 
-_DELTA_PACKAGE = "e12a8d0d35103159ebdeb6a1e1f2f3565b014f470991fcbac3e535c75adb8a8f"
+_DELTA_PACKAGE = "b92ee65d8cf25e16bf1046df04a921b28f60b94b5403e7928308b79eb98bcd66"
 _DELTA_PAGES = {
     'delta-2026m01': ('ca6bdd3815c9e0e54fadf37c6f5d65a76d5452390fb22e604b8572cdd0149d30', (1,)),
     'delta-2026m02': ('a9af9998de69b1e953390392213c19c2028218ba0a15c46fbcb2180c2ff95ac7', (1,)),
@@ -71,6 +71,7 @@ def _prepare_cited_public_evidence(slug, context):
     if len(entries) != len(selection) or {x["id"] for x in entries} != set(selection):
         raise invalid()
     scoped = []
+    pretax_pages = {}
     for row in entries:
         digest, page_numbers = selection[row["id"]]
         raw = row.get("excerpt")
@@ -100,6 +101,26 @@ def _prepare_cited_public_evidence(slug, context):
         if identified != list(range(1,len(identified)+1)) or any(not pages.get(n,"").strip() for n in page_numbers):
             raise invalid()
         excerpt = "Cited original PDF pages only. Missing evidence is unverified; do not infer.\n"
+        if delta and row["id"] in {"delta-official-2024fy","delta-official-2026q1",
+                                   "delta-official-2026q2","delta-official-2026q3"}:
+            n=page_numbers[0]
+            statement=f"[Page {n}]\n"+pages[n].strip()
+            pretax_pages[row["id"]]={**row,"excerpt":statement,"citedPdfPages":[n],
+                "citedExcerptSha256":sha256_text(statement),"coverage":"cited_pretax_statement_page"}
+        # For the pinned Delta revision only, keep statement units, headers,
+        # attributable profit and EPS intact; skip the unrelated OCI tables and
+        # the text BEFORE the EPS note. No values are rewritten or synthesized.
+        if delta and row["id"].startswith("delta-official-20"):
+            for n in page_numbers[1:]:
+                lines=pages[n].strip().splitlines()
+                continuation=next((i for i,line in enumerate(lines) if re.match(
+                    r"^\s*(?:Profit attributable to:|淨利歸屬於[：:])",line)),None)
+                note=next((i for i,line in enumerate(lines) if re.match(
+                    r"^\s*\((?:28|29|二十八|二十九)\s*\)\s*(?:Earnings per share|每股盈餘)",line)),None)
+                if continuation is not None and continuation>14:
+                    pages[n]="\n".join(lines[:14]+["[Unrelated other comprehensive income lines omitted]"]+lines[continuation:])
+                elif note is not None and note>0:
+                    pages[n]="[Text before cited EPS note omitted]\n"+"\n".join(lines[note:])
         excerpt += "\n\n".join(f"[Page {n}]\n{pages[n].strip()}" for n in page_numbers)
         if row["id"] == "mpi-2026q2":
             excerpt += ("\nPhysical p52 column key in source order (NTD thousands): "
@@ -118,8 +139,11 @@ def _prepare_cited_public_evidence(slug, context):
                        "citedExcerptSha256":sha256_text(excerpt),"coverage":"cited_pdf_pages"})
     if delta:
         return {**context,"sourceEvidence":scoped,"_privateReferenceReviewBound":True,
+                "_isolatedClaimEvidence":{"delta-claim-quality":pretax_pages},
                 "_mandatoryCollectionEvidence":{"report":["delta-2026m11","delta-q3-issuer-release"],
                                                "thesis":["delta-q3-issuer-release","delta-2026m11"],
+                                               "claims.delta-claim-quality":["delta-official-2024fy","delta-official-2026q1",
+                                                         "delta-official-2026q2","delta-official-2026q3"],
                                                "dashboard":["delta-2026m11","delta-q3-issuer-release"]}}
     return {**context,"sourceEvidence":scoped,
             "_privateReferenceReviewBound":True,
@@ -145,7 +169,9 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
         return 1, {"status":"BLOCKED","reason":"Public-source verification failed","modelInvoked":False}
     def review(context, **unused):
         context = _prepare_cited_public_evidence(slug, context)
-        return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240)
+        return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
+                                primary_transport_attempts=4 if slug=="delta-2308" and
+                                sha256_canonical(context["package"])==_DELTA_PACKAGE else 2)
     return run_review_command(slug, root_dir=path, evidence_dir=evidence_dir,
                               output_path=output_path or f".research-verification/{slug}/codex-primary-review.json",
                               gemini_reviewer=review,allow_private_source_review=False)

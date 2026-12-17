@@ -11,7 +11,7 @@
     "description": "台達電子從事電源供應、電子零組件、資料中心電力與散熱、自動化及交通相關業務。"
   },
   "dashboard": {
-    "currentView": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+    "currentView": "2026 年第三季EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
     "currentThesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "verificationChain": [
       "已公布營收",
@@ -100,7 +100,7 @@
         "id": "delta-eq-2023FY",
         "period": "2023FY",
         "periodType": "annual",
-        "revenue": null,
+        "revenue": 401226.501,
         "operatingIncome": 40949.837,
         "nonOperatingNet": 7692.274,
         "pretaxIncome": 48642.111,
@@ -125,7 +125,7 @@
         "id": "delta-eq-2024FY",
         "period": "2024FY",
         "periodType": "annual",
-        "revenue": 421148,
+        "revenue": 421147.557,
         "operatingIncome": 47651.768,
         "nonOperatingNet": 3663.86,
         "pretaxIncome": 51315.628,
@@ -371,6 +371,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     },
     {
@@ -409,6 +410,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     },
     {
@@ -447,6 +449,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     },
     {
@@ -485,6 +488,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     },
     {
@@ -523,6 +527,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     },
     {
@@ -561,6 +566,7 @@
         "roundingDecimals": 2,
         "roundingMode": "half-up"
       },
+      "netIncomeBasis": "parentOrdinary",
       "companyId": "delta-2308"
     }
   ],
@@ -688,13 +694,6 @@
       "probability": "high",
       "status": "watch",
       "notes": "持續追蹤資本支出及營運資金是否壓縮現金流。"
-    },
-    {
-      "title": "歷史券商估計失效",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "春季預估無法代表第三季財報後的市場共識。"
     }
   ],
   "reports": [
@@ -702,10 +701,10 @@
       "id": "delta-report-20261113-draft",
       "title": "台達電（2308）｜AI 電源、財報品質與歷史預估",
       "slug": "delta-2308",
-      "summary": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+      "summary": "2026 年第三季EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
       "thesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
       "status": "published",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "htmlPath": "/research/reports/delta-2308.html",
       "pdfPath": null,
       "publishedAt": "2026-12-17"

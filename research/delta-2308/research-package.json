@@ -17,11 +17,11 @@
     "id": "delta-report-20261113-draft",
     "title": "台達電（2308）｜AI 電源、財報品質與歷史預估",
     "slug": "delta-2308",
-    "summary": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+    "summary": "2026 年第三季EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
     "thesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "status": "published",
     "visibility": "listed",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "publishedAt": "2026-12-17"
   },
   "thesis": {
@@ -38,7 +38,7 @@
     ]
   },
   "dashboard": {
-    "currentView": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+    "currentView": "2026 年第三季EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
     "currentThesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "verificationChain": [
       "已公布營收",
@@ -161,7 +161,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     },
     {
       "id": "delta-a-2025Q4",
@@ -209,7 +210,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     },
     {
       "id": "delta-a-2026Q1",
@@ -255,7 +257,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     },
     {
       "id": "delta-a-2026Q2",
@@ -301,7 +304,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     },
     {
       "id": "delta-a-2026Q3",
@@ -348,7 +352,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     },
     {
       "id": "delta-a-2026YTD",
@@ -394,7 +399,8 @@
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
-      }
+      },
+      "netIncomeBasis": "parentOrdinary"
     }
   ],
   "monthlyRevenue": [
@@ -661,19 +667,6 @@
       "probability": "high",
       "status": "watch",
       "notes": "持續追蹤資本支出及營運資金是否壓縮現金流。",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-official-2026q3",
-        "delta-2026m11"
-      ]
-    },
-    {
-      "id": "delta-risks-4",
-      "title": "歷史券商估計失效",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "春季預估無法代表第三季財報後的市場共識。",
       "evidenceClass": "research_inference",
       "sourceIds": [
         "delta-official-2026q3",
@@ -1088,7 +1081,7 @@
     },
     {
       "id": "delta-claim-quality",
-      "text": "業外部分核實。不把稅前損益橋接當成業外細項、稅後歸屬或現金流已完全核對，也不由此推估正常化 EPS。",
+      "text": "盈餘品質採稅前口徑；稅前損益橋接不等於已查核業外細項、稅後歸屬或現金流。此分析不推估正常化 EPS。",
       "evidenceClass": "research_inference",
       "sourceIds": [
         "delta-official-2024fy",
@@ -1097,7 +1090,7 @@
         "delta-official-2026q3"
       ],
       "inputClaimIds": [],
-      "method": "研究觀察，不是公司預告",
+      "method": "閱讀口徑說明；各期間來源與核實範圍另列於盈餘品質區。",
       "confidence": "medium"
     },
     {
@@ -1135,7 +1128,7 @@
         "id": "delta-eq-2023FY",
         "period": "2023FY",
         "periodType": "annual",
-        "revenue": null,
+        "revenue": 401226.501,
         "operatingIncome": 40949.837,
         "nonOperatingNet": 7692.274,
         "pretaxIncome": 48642.111,
@@ -1160,7 +1153,7 @@
         "id": "delta-eq-2024FY",
         "period": "2024FY",
         "periodType": "annual",
-        "revenue": 421148,
+        "revenue": 421147.557,
         "operatingIncome": 47651.768,
         "nonOperatingNet": 3663.86,
         "pretaxIncome": 51315.628,

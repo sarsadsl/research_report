@@ -379,3 +379,22 @@ test("AVC omits undisclosed equipment and uses neutral broker headings", async (
   assert.match(withEquipment,/產能、能力與成長兌現/);
   assert.match(withEquipment,/Test equipment/);
 });
+
+test("Delta charts the published historical EPS medians without introducing private ranges or actuals", async () => {
+  const dir="research/delta-2308/";
+  const pkg=JSON.parse(await readFile(dir+"research-package.json","utf8"));
+  const profiles=JSON.parse(await readFile(dir+"report-profiles.json","utf8"));
+  const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profiles.profiles["full-research"]));
+  const matches=[...html.matchAll(/<svg [^>]*aria-labelledby="broker-eps-title broker-eps-desc"[^>]*>([\s\S]*?)<\/svg>/g)];
+  assert.equal(matches.length,1);
+  const chart=matches[0][1];
+  for(const [year,value] of [[2026,"42.87"],[2027,"68.79"]]){
+    const row=chart.match(new RegExp('data-eps-forecast-year="'+year+'"[^>]*>([\\s\\S]*?)</g>'));
+    assert.ok(row);
+    assert.ok(row[1].includes('>'+value+'</text>'));
+    assert.ok(row[1].includes('>n = 4</text>'));
+  }
+  assert.doesNotMatch(chart, /9\.04|26\.64/);
+  assert.match(html,/未揭露樣本高低值/);
+  assert.equal((html.match(/<section class="page slide/g)||[]).length,15);
+});

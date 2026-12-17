@@ -641,7 +641,9 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       content:module("DISCLOSURE","資料核對重點",bullets(vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text)),"wide")};
     if(vm.dashboard.anonymousBrokerEps){
       pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
-        content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
+        content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",
+          (vm.company.slug === "delta-2308" ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps) : "")
+          +anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
       if (vm.company.slug === "delta-2308" && vm.dashboard.brokerDerived) {
         const derived=vm.dashboard.brokerDerived;
@@ -684,6 +686,34 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
   }
   return pages;
+}
+
+
+function brokerEpsMedianChart(aggregate) {
+  const domesticRows=aggregate.rows.filter(row=>row.group==="domestic" && Number.isFinite(row.median) && row.sampleCount>0)
+    .sort((a,b)=>a.fiscalYear-b.fiscalYear);
+  if (domesticRows.length!==2 || domesticRows[0].fiscalYear===domesticRows[1].fiscalYear) return "";
+  const min=Math.min(0,...domesticRows.map(row=>row.median));
+  const max=Math.max(0,...domesticRows.map(row=>row.median));
+  const step=Math.max(5,Math.ceil((max-min)/20)*5);
+  const lower=Math.floor(min/step)*step, upper=Math.max(lower+step,Math.ceil(max/step)*step);
+  const axisLeft=84, axisRight=510;
+  const x=value=>Math.round((axisLeft+(axisRight-axisLeft)*(value-lower)/(upper-lower))*100)/100;
+  const ticks=Array.from({length:Math.round((upper-lower)/step)+1},(_,i)=>lower+i*step);
+  const grid=ticks.map(t=>'<line x1="'+x(t)+'" x2="'+x(t)+'" y1="32" y2="139" stroke="'+(t===0?"#869bb0":"#d9e5ef")+'"/><text x="'+x(t)+'" y="156" text-anchor="middle" fill="#4a657f">'+t+'</text>').join("");
+  const rows=domesticRows.map((row,i)=>{
+    const y=54+58*i, end=x(row.median), start=x(0);
+    return '<g data-eps-forecast-year="'+row.fiscalYear+'"><text x="14" y="'+(y+4)+'" fill="#12243a" font-weight="700">'+row.fiscalYear+'F</text>'
+      +'<text x="14" y="'+(y+19)+'" fill="#4a657f" font-size="10">n = '+row.sampleCount+'</text>'
+      +'<rect x="'+Math.min(end,start)+'" y="'+(y-11)+'" width="'+Math.abs(end-start)+'" height="22" rx="4" fill="'+(i===0?"#2763b5":"#136f73")+'"/>'
+      +'<text x="'+(end+8)+'" y="'+(y+4)+'" fill="#12243a" font-weight="700">'+num(row.median,2)+'</text></g>';
+  }).join("");
+  return '<figure style="margin:0 0 12px;padding:10px 12px;border:1px solid #d7e0e9;background:#f6f9fd">'
+    +'<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="broker-eps-title broker-eps-desc" viewBox="0 0 575 170" style="display:block;width:100%;height:auto;font:12px Arial,sans-serif">'
+    +'<title id="broker-eps-title">歷史內資券商 EPS 預估中位數（新台幣元）</title>'
+    +'<desc id="broker-eps-desc">'+domesticRows.map(row=>row.fiscalYear+' 年預估 '+num(row.median,2)+' 元，樣本 '+row.sampleCount+' 家').join('；')+'。非公司公布實績。</desc>'
+    +'<text x="14" y="21" fill="#12243a" font-weight="700">歷史內資券商預估中位數｜EPS（元）</text>'+grid+rows+'</svg>'
+    +'<figcaption class="narrative" style="margin:2px 0 0">柱長代表各年度預估中位數，n 為該年度有效樣本數。圖中不含公司實績；未揭露樣本高低值。</figcaption></figure>';
 }
 
 function anonymousBrokerEpsTable(aggregate){
