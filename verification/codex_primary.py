@@ -34,23 +34,62 @@ _MPI_PAGES = {
 }
 
 
+_DELTA_PACKAGE = "faf8f77e8660c31d19b632cee6155e71baa5f0e24735f1a91d81af2998a3eb00"
+_DELTA_PAGES = {
+    'delta-2026m01': ('ca6bdd3815c9e0e54fadf37c6f5d65a76d5452390fb22e604b8572cdd0149d30', (1,)),
+    'delta-2026m02': ('a9af9998de69b1e953390392213c19c2028218ba0a15c46fbcb2180c2ff95ac7', (1,)),
+    'delta-2026m03': ('42032a32f67a20588af41f536c383d8a1edc0f2bdcd2ef0b89152f25ff1b4530', (1,)),
+    'delta-2026m04': ('0ae4f1281445bee90db8a5f03742e053011d8ad547feb2be0ddd29550595b165', (1,)),
+    'delta-2026m05': ('d7fdd98f47f41b50965c16b093acdf0ffb4d96365afca401240e7220cfdcc358', (1,)),
+    'delta-2026m06': ('09ab3ca95a0a5f9903e419abf6dfb067a8ff685734974dcf76c85375725d0018', (1,)),
+    'delta-2026m07': ('de3532daebb27c485f978b4c321c7481b3584edf0608ce7002ddb87a8035bdfb', (1,)),
+    'delta-2026m08': ('60c9dafd9369e44ab3e7c93cacf8c38f29e88fa106f66babdd998f4da9b00334', (1,)),
+    'delta-2026m09': ('da167865024d2529ef533e1aed99c2237dbe8e0c0d956ced103c23a525bd1113', (1,)),
+    'delta-2026m10': ('3ff7fbaaac520ac0c1770bcd8336efb511aaf2b1dbe2647a7bc08b2588ce8a32', (1,)),
+    'delta-2026m11': ('3a0ad69f323dc6e8a771e0d50dc1ac4824e7198d7295fb77667ddffebf480bdc', (1,)),
+    'delta-official-2024fy': ('fd4de597dc9d255fd27daa85e27d7123dba0211e5e3dc30c3128636717dbf555', (10, 80)),
+    'delta-official-2025fy': ('c2e8b47cccbc5188376e635791b1f42a68f996290fcce104d669cf799b5ee006', (10, 11, 85)),
+    'delta-official-2025q3-comparative': ('6fa55a5bb4bc50071cebd6ab131e727653fa379067a42a6621475dc4b8d02b5b', (9, 10, 61)),
+    'delta-official-2026q1': ('76a54e006d5646acb282cbb4902e94a0faa9a74de08f119577348a14d9502186', (7, 8, 58)),
+    'delta-official-2026q2': ('838b88e3b21639a122a4cdd88d87fe1bb3b185592d603184d65e5a955402ed08', (9, 10, 61)),
+    'delta-official-2026q3': ('44cd29062fb7c9ca054f9f2943b0ef351d3c55dca2eaf45ff40f91920b985628', (9, 10, 64)),
+    'delta-official-q4-deck': ('fd6781cec4f6ca72964fdc25c05b0adcb0df489e19cbaba4290984be3e50765d', (4, 10)),
+    'delta-q3-issuer-release': ('71bf7fdeb362e4aaec5088138a51bc0906d44d76baaebc0333bbe1ae6f559994', ()),
+}
+
 def _prepare_cited_public_evidence(slug, context):
-    if slug != "mpi-6223" or sha256_canonical(context["package"]) != _MPI_PACKAGE:
+    key=sha256_canonical(context["package"])
+    delta=slug=="delta-2308" and key==_DELTA_PACKAGE
+    mpi=slug=="mpi-6223" and key==_MPI_PACKAGE
+    if not delta and not mpi:
         return context  # unchanged 'full evidence' behavior for all other versions
+    selection=_DELTA_PAGES if delta else _MPI_PAGES
     entries = context["sourceEvidence"]
     def invalid():
         return GeminiReviewError("Pinned public page evidence is missing, changed, or cannot be located",
                                  code="PUBLIC_PAGE_EVIDENCE_INVALID")
-    if len(entries) != len(_MPI_PAGES) or {x["id"] for x in entries} != set(_MPI_PAGES):
+    if len(entries) != len(selection) or {x["id"] for x in entries} != set(selection):
         raise invalid()
     scoped = []
     for row in entries:
-        digest, page_numbers = _MPI_PAGES[row["id"]]
+        digest, page_numbers = selection[row["id"]]
         raw = row.get("excerpt")
         if (row.get("restricted") is not False or row.get("available") is not True or
                 row.get("evidenceClass") != "official" or row.get("fileSha256") != digest or
                 not isinstance(raw, str) or not raw.strip() or sha256_text(raw) != row.get("textSha256")):
             raise invalid()
+        if delta and row["id"]=="delta-q3-issuer-release":
+            lines=[line.strip() for line in raw.splitlines() if line.strip()]
+            starts=[i for i,line in enumerate(lines) if
+                    "The consolidated sales revenues were NT$197,059 million" in line and len(line)<500]
+            if len(starts)!=1:
+                raise invalid()
+            i=starts[0]
+            excerpt="\n".join(lines[max(0,i-1):i+7])
+            if len(excerpt)>1600 or not all(token in excerpt for token in ("23,495","9.04","attributable to owners of parent company")):
+                raise invalid()
+            scoped.append({**row,"excerpt":excerpt,"citedExcerptSha256":sha256_text(excerpt),"coverage":"cited_public_issuer_release"})
+            continue
         if not page_numbers:
             scoped.append(row)
             continue
@@ -77,6 +116,11 @@ def _prepare_cited_public_evidence(slug, context):
                         "The tax note is aggregate, not a line-item attribution.\n")
         scoped.append({**row,"excerpt":excerpt,"citedPdfPages":list(page_numbers),
                        "citedExcerptSha256":sha256_text(excerpt),"coverage":"cited_pdf_pages"})
+    if delta:
+        return {**context,"sourceEvidence":scoped,"_privateReferenceReviewBound":True,
+                "_mandatoryCollectionEvidence":{"report":["delta-2026m11","delta-q3-issuer-release"],
+                                               "thesis":["delta-q3-issuer-release","delta-2026m11"],
+                                               "dashboard":["delta-2026m11","delta-q3-issuer-release"]}}
     return {**context,"sourceEvidence":scoped,
             "_privateReferenceReviewBound":True,
             "_mandatoryCollectionEvidence":{"dashboard":["official-monthly-tpex","mpi-2026q3","mpi-2026q3-ir"],
