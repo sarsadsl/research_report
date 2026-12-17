@@ -8,7 +8,7 @@
       "sections": [
         "package-sections"
       ],
-      "expectedPages": 21,
+      "expectedPages": 22,
       "layoutRepair": "compact-cover-disclosure",
       "brokerReportHeadings": true
     }
