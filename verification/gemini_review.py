@@ -1068,6 +1068,13 @@ def split_review_context_into_batches(
         ref_sids = _referenced_source_ids([value, *linked_sections], set(all_source_ids))
         mandatory = review_context.get("_mandatoryCollectionEvidence", {}) if couple_claims_to_sources else {}
         fixed = list(mandatory.get(data_key, ()))
+        # Evidence that must stay with one authored claim follows that row,
+        # not the entire claims collection when it is split into batches.
+        if couple_claims_to_sources and data_key == "claims" and isinstance(value, list):
+            for row in value:
+                if isinstance(row, Mapping) and isinstance(row.get("id"), str):
+                    fixed.extend(mandatory.get("claims." + row["id"], ()))
+            fixed = list(dict.fromkeys(fixed))
         eq_anchor = mandatory.get("earningsQuality.2025Q3", ())
         if data_key == "earningsQuality" and isinstance(value, Mapping) and eq_anchor:
             if "coverageNote" in value or any(isinstance(row, Mapping) and row.get("period") == "2025Q3"
@@ -1076,7 +1083,15 @@ def split_review_context_into_batches(
         if any(sid not in evidence_by_id for sid in fixed):
             raise GeminiReviewError("Mandatory collection source missing", code="BATCH_COVERAGE_INCOMPLETE")
         ref_sids = sorted(set(ref_sids) | set(fixed))
-        evs = [evidence_by_id[sid] for sid in ref_sids if sid in evidence_by_id]
+        unit_evidence = evidence_by_id
+        if (couple_claims_to_sources and data_key == "claims" and isinstance(value, list)
+                and len(value) == 1 and isinstance(value[0], Mapping)):
+            # A claim-specific original-page excerpt cannot replace the full
+            # evidence of a different claim or of a financial data row.
+            excerpts = review_context.get("_isolatedClaimEvidence", {}).get(value[0].get("id"), {})
+            if excerpts:
+                unit_evidence = {**evidence_by_id, **excerpts}
+        evs = [unit_evidence[sid] for sid in ref_sids if sid in unit_evidence]
         scope_info = {
             "kind": unit_kind,
             "sectionIds": list((extra_scope or {}).get("sectionIds", [])),
@@ -1173,7 +1188,7 @@ def split_review_context_into_batches(
                     **proof_context,
                     "packageSlice": {data_key: value} if data_key else {},
                     "reportSections": [value] if unit_kind == "report-section" else list(linked_sections),
-                    "sourceEvidence": [evidence_by_id[sid] for sid in group],
+                    "sourceEvidence": [unit_evidence[sid] for sid in group],
                 }
                 sub_test = {
                     "batch": {"batchId": "batch-999", "batchIndex": 999, "totalBatches": 999, "scope": sub_scope},

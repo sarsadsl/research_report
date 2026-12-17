@@ -152,6 +152,7 @@ def run_codex_review(
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     fallback_reason: str = "",
     primary: bool = False,
+    primary_transport_attempts: int = 2,
 ) -> GeminiReviewResult:
     """Review complete context in a fresh Codex process, without repo write access.
 
@@ -168,6 +169,9 @@ def run_codex_review(
             raise _codex_error("CODEX_PROVENANCE_INVALID", "Primary review cannot have a fallback reason")
         if timeout_seconds <= 0 or timeout_seconds > 1800:
             raise _codex_error("CODEX_TIMEOUT_INVALID", "Timeout must be 1..1800 seconds")
+        if type(primary_transport_attempts) is not int or not 2 <= primary_transport_attempts <= 4:
+            raise _codex_error("CODEX_RETRY_POLICY_INVALID", "Primary attempts must be between 2 and 4")
+        attempts_allowed = primary_transport_attempts if primary else 1
         batch_specs = split_review_context_into_batches(review_context, couple_claims_to_sources=primary,
                                                        max_prompt_chars=MAX_PROMPT_CHARS - 256)
         with tempfile.TemporaryDirectory(prefix="codex-fallback-review-") as dirname:
@@ -215,7 +219,7 @@ def run_codex_review(
                         if model_id != CODEX_MODEL:
                             command[4:4] = ["--model", model_id]
                         batch_started = utc_now_iso()
-                        for attempt in range(2 if primary else 1):
+                        for attempt in range(attempts_allowed):
                             try:
                                 proc = _exec(command, cwd=batch_dir, env=env,
                                              timeout_seconds=timeout_seconds, input_text=prompt, runner=runner)
@@ -235,12 +239,12 @@ def run_codex_review(
                             except GeminiReviewError as exc:
                                 if exc.code != "CODEX_CLI_FAILED":
                                     attempt_errors.append(f"attempt-{attempt+1}:{exc.code}")
-                                if (not primary or attempt or answer_path.exists() or
+                                if (not primary or attempt + 1 >= attempts_allowed or answer_path.exists() or
                                     exc.code not in {"CODEX_CLI_FAILED", "CODEX_TIMEOUT", "CODEX_OS_ERROR"} or
                                     attempt_errors[-1].endswith((":quota", ":authentication"))):
                                     raise
                                 if runner is None:
-                                    time.sleep(2)
+                                    time.sleep((2, 7, 18)[attempt])
                         batch_ended = utc_now_iso()
                         header = re.search(r"^model: (gpt-[a-z0-9.-]+)\s*$", proc.stderr, re.MULTILINE)
                         if not header or (model_id != CODEX_MODEL and header[1] != model_id):
