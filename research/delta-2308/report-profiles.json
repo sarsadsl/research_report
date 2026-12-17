@@ -7,7 +7,11 @@
       "layout": "research-standard-v2",
       "sections": [
         "package-sections"
-      ]
+      ],
+      "expectedPages": 15,
+      "brokerReportHeadings": true,
+      "omitEmptyCapacityPage": true,
+      "layoutRepair": "compact-sources"
     }
   }
 }

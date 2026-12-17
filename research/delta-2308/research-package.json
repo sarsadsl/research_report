@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "packageVersion": "0.2.0-draft",
-  "asOfDate": "2026-11-13",
+  "packageVersion": "0.3.0",
+  "asOfDate": "2026-12-17",
   "company": {
     "id": "delta-2308",
     "ticker": "2308",
@@ -11,78 +11,110 @@
     "sector": "電子零組件／電力管理",
     "industry": "電源供應／資料中心電力基礎建設／液冷",
     "currency": "TWD",
-    "description": "高瓦數 PSU → ±400V／800V HVDC Power Rack → 液冷協同設計 → 系統級驗證與交貨 → 毛利／營益率 → OCF／FCF。2026Q3 營收創高但毛利率降至 34.08%，反證短期仍有供應瓶頸。"
+    "description": "台達電子從事電源供應、電子零組件、資料中心電力與散熱、自動化及交通相關業務。"
   },
   "report": {
     "id": "delta-report-20261113-draft",
-    "title": "台達電（2308）｜AI電力基建與盈餘品質標準Full Report（待審）",
+    "title": "台達電（2308）｜AI 電源、財報品質與歷史預估",
     "slug": "delta-2308",
-    "summary": "2026Q3營收1,970.59億元、EPS9.04、毛利率34.08%；2026/10月營收746.66億元。元大9月對Q3 EPS10.78估計高於實績，2027年80.78元模型待Q4交貨與毛利率驗證。",
-    "thesis": "高瓦數 PSU → ±400V／800V HVDC Power Rack → 液冷協同設計 → 系統級驗證與交貨 → 毛利／營益率 → OCF／FCF。2026Q3 營收創高但毛利率降至 34.08%，反證短期仍有供應瓶頸。",
-    "status": "draft",
-    "visibility": "unlisted",
-    "version": "0.2.0"
+    "summary": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+    "thesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
+    "status": "published",
+    "visibility": "listed",
+    "version": "0.3.0",
+    "publishedAt": "2026-12-17"
   },
   "thesis": {
-    "summary": "黃燈：AI電源與液冷具中期長期競爭優勢，惟 2026Q3 EPS 較元大9月估計低約16.1%、毛利率低2.22個百分點；2027元大80.78元、GS75.23元與國泰62.28元估計不能視為單一共識。L1業外與OCF、應收存貨未全部核對，正式版暫不發布。",
+    "summary": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "coreChain": [
-      "高瓦數 PSU",
-      "±400V／800V HVDC Power Rack",
-      "液冷協同設計",
-      "系統級驗證與交貨",
-      "毛利／營益率",
-      "OCF／FCF。2026Q3 營收創高但毛利率降至 34.08%，反證短期仍有供應瓶頸。"
+      "合併營收",
+      "毛利率",
+      "營業利益",
+      "現金轉換"
     ],
     "claimIds": [
       "delta-claim-thesis",
-      "delta-claim-broker",
       "delta-claim-quality"
     ]
   },
   "dashboard": {
-    "currentView": "2026Q3營收1,970.59億元、EPS9.04、毛利率34.08%；2026/10月營收746.66億元。元大9月對Q3 EPS10.78估計高於實績，2027年80.78元模型待Q4交貨與毛利率驗證。",
-    "currentThesis": "高瓦數 PSU → ±400V／800V HVDC Power Rack → 液冷協同設計 → 系統級驗證與交貨 → 毛利／營益率 → OCF／FCF。2026Q3 營收創高但毛利率降至 34.08%，反證短期仍有供應瓶頸。",
+    "currentView": "2026 年第三季基本 EPS 9.04 元；11 月合併營收 719.59 億元，年增 42.4%。",
+    "currentThesis": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
     "verificationChain": [
-      "第三季毛利修復",
-      "高瓦數PSU出貨",
-      "2027 HVDC商轉",
-      "現金流與盈餘品質"
+      "已公布營收",
+      "毛利與營益率",
+      "現金流驗證",
+      "歷史預估校準"
     ],
-    "conclusion": "黃燈：AI電源與液冷具中期長期競爭優勢，惟 2026Q3 EPS 較元大9月估計低約16.1%、毛利率低2.22個百分點；2027元大80.78元、GS75.23元與國泰62.28元估計不能視為單一共識。L1業外與OCF、應收存貨未全部核對，正式版暫不發布。",
-    "forecastScenario": "consensus",
-    "headlineForecastYears": [
-      2027,
-      2028
-    ],
+    "conclusion": "11 月營收年增、月減；公司最新已公布基本 EPS 與歷史券商預估分開呈現。後續以財報現金流與營益能否跟上營收驗證成長品質。",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
     "focusMetric": {
       "field": "grossMargin",
       "label": "毛利率"
     },
     "monthlyRevenue": {
       "focusYear": 2026,
-      "cumulativeThroughMonth": 10,
+      "cumulativeThroughMonth": 11,
       "unitDivisor": 100,
       "unitLabel": "億元"
     },
-    "cagrCards": [
-      {
-        "field": "revenue",
-        "label": "2025A至2027F營收成長（研究情境）",
-        "baseYear": 2025,
-        "targetYear": 2027,
-        "baseValue": 554885.168,
-        "years": 2
+    "cagrCards": [],
+    "estimateNote": "2026 年 4 月底至 5 月初的歷史樣本：共參考 6 份獨立券商報告，其中 4 家內資的同口徑預估納入矩陣；2 份外資供產業或不同口徑對照，不混入。35 和 40 倍是當時兩份同年倍數，37.5 為試算中點。不代表目前共識，不是目標價，亦不是當前合理價。",
+    "anonymousBrokerEps": {
+      "asOf": "2026-05-04",
+      "rows": [
+        {
+          "fiscalYear": 2026,
+          "group": "domestic",
+          "sampleCount": 4,
+          "median": 42.87
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "domestic",
+          "sampleCount": 4,
+          "median": 68.79
+        }
+      ]
+    },
+    "brokerDerived": {
+      "currency": "TWD",
+      "group": "domestic",
+      "cutoff": "2026-05-04",
+      "limitations": "2026 年 4 月底至 5 月初的歷史樣本：共參考 6 份獨立券商報告，其中 4 家內資的同口徑預估納入矩陣；2 份外資供產業或不同口徑對照，不混入。35 和 40 倍是當時兩份同年倍數，37.5 為試算中點。不代表目前共識，不是目標價，亦不是當前合理價。",
+      "cagr": {
+        "startYear": 2026,
+        "endYear": 2027,
+        "years": 1,
+        "sampleCount": 4,
+        "baseEps": 42.87,
+        "endEps": 68.79,
+        "percent": 60.46
       },
-      {
-        "field": "eps",
-        "label": "2025A至2027F EPS成長（研究情境）",
-        "baseYear": 2025,
-        "targetYear": 2027,
-        "baseValue": 23.14,
-        "years": 2
+      "valuation": {
+        "fiscalYear": 2027,
+        "eps": 68.79,
+        "sampleCount": 4,
+        "referenceMonth": "2026-05",
+        "referenceSampleCount": 2,
+        "purpose": "sensitivity_not_target",
+        "rows": [
+          {
+            "multiple": 35.0,
+            "impliedPrice": 2407.65
+          },
+          {
+            "multiple": 37.5,
+            "impliedPrice": 2579.63
+          },
+          {
+            "multiple": 40.0,
+            "impliedPrice": 2751.6
+          }
+        ]
       }
-    ],
-    "estimateNote": "2027E 具名券商：元大09/30 EPS80.78元、營收12,893.11億元、目標價2430；GS07/30 EPS75.23；國泰10/16 EPS62.28；富邦06/12 EPS66.45。GS的2028E EPS172.30、元大09/30 2028E EPS121.6，均非市場共識。以下 bear/consensus/bull 為研究情境而非券商統計共識。2026Q3 元大09/30 預估 EPS10.78 vs 公布9.04；股價、目標價採各報告當時日期，不得當成即時價格。"
+    }
   },
   "actuals": [
     {
@@ -100,13 +132,36 @@
       "eps": 23.14,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2025fy"
       ],
       "claimIds": [
         "delta-claim-actual"
-      ]
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "sourceId": "delta-official-2025fy",
+          "location": "PDF p. 85; note 6(29); 2025FY; TWD thousands, basic EPS",
+          "kind": "parentProfitForEPS",
+          "currency": "TWD",
+          "value": 60108399,
+          "scale": "thousand",
+          "label": "Net profit attributable to ordinary holders of the parent"
+        },
+        "denominator": {
+          "sourceId": "delta-official-2025fy",
+          "location": "PDF p. 85; note 6(29); 2025FY; TWD thousands, basic EPS",
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Weighted average ordinary shares outstanding (thousands)"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     },
     {
       "id": "delta-a-2025Q4",
@@ -118,18 +173,43 @@
       "grossMargin": 34.59,
       "operatingIncome": 26418,
       "operatingMargin": 16.35,
-      "netIncome": 17324,
+      "netIncome": 17323.689,
       "netMargin": 10.72,
       "eps": 6.67,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2025fy",
+        "delta-official-2025q3-comparative",
+        "delta-official-q4-deck"
       ],
       "claimIds": [
         "delta-claim-actual"
-      ]
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 17323689,
+          "scale": "thousand",
+          "currency": "TWD",
+          "label": "Derived Q4 parent profit: FY less 9M",
+          "sourceId": "delta-official-2025fy",
+          "location": "FY PDF p.85 note 6(29), minus 9M PDF p.61 note 6(28); Q4 deck p.10 cross-checks reported EPS only."
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Unchanged outstanding common shares, cross-checked to FY and 9M basic weighted shares and Q4 deck",
+          "sourceId": "delta-official-2025fy",
+          "location": "FY PDF p.85 note 6(29) and 9M PDF p.61 note 6(28) both show 2,597,543 thousand weighted shares; Q4 deck p.10 verifies EPS, not the exact denominator."
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     },
     {
       "id": "delta-a-2026Q1",
@@ -146,13 +226,36 @@
       "eps": 7.91,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2026q1"
       ],
       "claimIds": [
         "delta-claim-actual"
-      ]
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "sourceId": "delta-official-2026q1",
+          "location": "PDF p. 58; note 6(28); 2026Q1; TWD thousands, basic EPS",
+          "kind": "parentProfitForEPS",
+          "currency": "TWD",
+          "value": 20555591,
+          "scale": "thousand",
+          "label": "Net profit attributable to ordinary holders of the parent"
+        },
+        "denominator": {
+          "sourceId": "delta-official-2026q1",
+          "location": "PDF p. 58; note 6(28); 2026Q1; TWD thousands, basic EPS",
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Weighted average ordinary shares outstanding (thousands)"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     },
     {
       "id": "delta-a-2026Q2",
@@ -169,13 +272,36 @@
       "eps": 9.68,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2026q2"
       ],
       "claimIds": [
         "delta-claim-actual"
-      ]
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "sourceId": "delta-official-2026q2",
+          "location": "PDF p. 61; note 6(28); 2026Q2; TWD thousands, basic EPS",
+          "kind": "parentProfitForEPS",
+          "currency": "TWD",
+          "value": 25135640,
+          "scale": "thousand",
+          "label": "Net profit attributable to ordinary holders of the parent"
+        },
+        "denominator": {
+          "sourceId": "delta-official-2026q2",
+          "location": "PDF p. 61; note 6(28); 2026Q2; TWD thousands, basic EPS",
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Weighted average ordinary shares outstanding (thousands)"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     },
     {
       "id": "delta-a-2026Q3",
@@ -192,13 +318,37 @@
       "eps": 9.04,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2026q3"
       ],
       "claimIds": [
-        "delta-claim-actual"
-      ]
+        "delta-claim-actual",
+        "delta-claim-q3-margin-and-eps"
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "sourceId": "delta-official-2026q3",
+          "location": "PDF p. 64; note 6(28); 2026Q3; TWD thousands, basic EPS",
+          "kind": "parentProfitForEPS",
+          "currency": "TWD",
+          "value": 23494595,
+          "scale": "thousand",
+          "label": "Net profit attributable to ordinary holders of the parent"
+        },
+        "denominator": {
+          "sourceId": "delta-official-2026q3",
+          "location": "PDF p. 64; note 6(28); 2026Q3; TWD thousands, basic EPS",
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Weighted average ordinary shares outstanding (thousands)"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     },
     {
       "id": "delta-a-2026YTD",
@@ -215,13 +365,36 @@
       "eps": 26.64,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial"
+        "delta-official-2026q3"
       ],
       "claimIds": [
         "delta-claim-actual"
-      ]
+      ],
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "sourceId": "delta-official-2026q3",
+          "location": "PDF p. 65; note 6(28); 2026YTD; TWD thousands, basic EPS",
+          "kind": "parentProfitForEPS",
+          "currency": "TWD",
+          "value": 69185826,
+          "scale": "thousand",
+          "label": "Net profit attributable to ordinary holders of the parent"
+        },
+        "denominator": {
+          "sourceId": "delta-official-2026q3",
+          "location": "PDF p. 65; note 6(28); 2026YTD; TWD thousands, basic EPS",
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2597543,
+          "scale": "thousand",
+          "label": "Weighted average ordinary shares outstanding (thousands)"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      }
     }
   ],
   "monthlyRevenue": [
@@ -229,677 +402,292 @@
       "id": "delta-m-01",
       "year": 2026,
       "month": 1,
-      "revenue": 49675,
+      "revenue": 49675.0,
       "mom": -7.5,
       "yoy": 32.9,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m01"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-02",
       "year": 2026,
       "month": 2,
-      "revenue": 49897,
-      "mom": 0.5,
-      "yoy": 31,
+      "revenue": 49897.0,
+      "mom": 0.4,
+      "yoy": 31.0,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m02"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-03",
       "year": 2026,
       "month": 3,
-      "revenue": 59780,
+      "revenue": 59780.0,
       "mom": 19.8,
       "yoy": 37.6,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m03"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-04",
       "year": 2026,
       "month": 4,
-      "revenue": 58692,
+      "revenue": 58692.0,
       "mom": -1.8,
       "yoy": 43.9,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m04"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-05",
       "year": 2026,
       "month": 5,
-      "revenue": 58962,
+      "revenue": 58962.0,
       "mom": 0.5,
-      "yoy": 43.6,
+      "yoy": 43.7,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m05"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-06",
       "year": 2026,
       "month": 6,
-      "revenue": 65603,
+      "revenue": 65603.0,
       "mom": 11.3,
       "yoy": 55.4,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m06"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-07",
       "year": 2026,
       "month": 7,
-      "revenue": 67073,
+      "revenue": 67073.0,
       "mom": 2.2,
-      "yoy": 47.8,
+      "yoy": 47.7,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m07"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-08",
       "year": 2026,
       "month": 8,
-      "revenue": 64586,
+      "revenue": 64586.0,
       "mom": -3.7,
-      "yoy": 35,
+      "yoy": 34.9,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m08"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-09",
       "year": 2026,
       "month": 9,
-      "revenue": 65400,
+      "revenue": 65400.0,
       "mom": 1.3,
       "yoy": 14.6,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m09"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
       ]
     },
     {
       "id": "delta-m-10",
       "year": 2026,
       "month": 10,
-      "revenue": 74666,
+      "revenue": 74666.0,
       "mom": 14.2,
       "yoy": 30.1,
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-monthly"
+        "delta-2026m10"
       ],
       "claimIds": [
-        "delta-claim-actual"
+        "delta-claim-monthly"
+      ]
+    },
+    {
+      "id": "delta-m-11",
+      "year": 2026,
+      "month": 11,
+      "revenue": 71959.0,
+      "mom": -3.6,
+      "yoy": 42.4,
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "delta-2026m11"
+      ],
+      "claimIds": [
+        "delta-claim-monthly"
       ]
     }
   ],
-  "segments": [
-    {
-      "id": "delta-seg-0",
-      "period": "2026Q2",
-      "segment": "電源及零組件",
-      "revenue": null,
-      "share": 53,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-seg-1",
-      "period": "2026Q2",
-      "segment": "交通",
-      "revenue": null,
-      "share": 5,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-seg-2",
-      "period": "2026Q2",
-      "segment": "自動化",
-      "revenue": null,
-      "share": 8,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-seg-3",
-      "period": "2026Q2",
-      "segment": "基礎設施",
-      "revenue": null,
-      "share": 34,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    }
-  ],
-  "forecasts": [
-    {
-      "id": "delta-f-2027-bear",
-      "fiscalYear": 2027,
-      "scenario": "bear",
-      "revenue": 1057740,
-      "grossMargin": 35,
-      "netIncome": 160816,
-      "eps": 61.9,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "delta-f-2027-consensus",
-      "fiscalYear": 2027,
-      "scenario": "consensus",
-      "revenue": 1190000,
-      "grossMargin": 38,
-      "netIncome": 181860,
-      "eps": 70,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "delta-f-2027-bull",
-      "fiscalYear": 2027,
-      "scenario": "bull",
-      "revenue": 1289311,
-      "grossMargin": 40.1,
-      "netIncome": 209866,
-      "eps": 80.78,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "delta-f-2028-bear",
-      "fiscalYear": 2028,
-      "scenario": "bear",
-      "revenue": 1240000,
-      "grossMargin": 35,
-      "netIncome": 205242,
-      "eps": 79,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "delta-f-2028-consensus",
-      "fiscalYear": 2028,
-      "scenario": "consensus",
-      "revenue": 1550000,
-      "grossMargin": 38,
-      "netIncome": 270192,
-      "eps": 104,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "delta-f-2028-bull",
-      "fiscalYear": 2028,
-      "scenario": "bull",
-      "revenue": 1800000,
-      "grossMargin": 40,
-      "netIncome": 316956,
-      "eps": 122,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ],
-      "claimIds": [
-        "delta-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2598百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    }
-  ],
-  "capacity": [
-    {
-      "id": "delta-cap-0",
-      "eventDate": "2026-11-13",
-      "label": "高瓦數 PSU / Power Shelf",
-      "equipment": "AI伺服器電源 / 12–18kW級",
-      "technology": "high-power PSU",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "production",
-      "notes": "2026Q4材料與良率、可認列出貨需核對",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ]
-    },
-    {
-      "id": "delta-cap-1",
-      "eventDate": "2026-11-13",
-      "label": "±400V HVDC",
-      "equipment": "Power Rack / 高壓直流配電",
-      "technology": "±400 V DC",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "qualification",
-      "notes": "元大預期2026Q4少量、2027商轉；非公司保證",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-sep"
-      ]
-    },
-    {
-      "id": "delta-cap-2",
-      "eventDate": "2026-11-13",
-      "label": "800V Power Rack",
-      "equipment": "DC/DC 與電力系統整合",
-      "technology": "800 V DC",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "qualification",
-      "notes": "按CSP分別跟進樣機、認證、採購單、認列",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-integrated"
-      ]
-    },
-    {
-      "id": "delta-cap-3",
-      "eventDate": "2026-11-13",
-      "label": "液冷 CDUs",
-      "equipment": "資料中心散熱與側櫃方案",
-      "technology": "liquid cooling",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "production",
-      "notes": "元大預期2026Q2液冷單季出貨約250億元，後續追蹤ASP",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-yuanta-jul"
-      ]
-    },
-    {
-      "id": "delta-cap-4",
-      "eventDate": "2026-11-13",
-      "label": "SST / SOFC",
-      "equipment": "固態變壓器與能源架構",
-      "technology": "SST",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "research",
-      "notes": "長期技術選擇權，不計入已認列營收",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "delta-src-integrated"
-      ]
-    }
-  ],
+  "segments": [],
+  "forecasts": [],
+  "capacity": [],
   "catalysts": [
     {
-      "id": "delta-cat-0",
-      "title": "4Q26高瓦數PSU交貨修復",
+      "id": "delta-catalysts-1",
+      "title": "需求是否持續",
       "impact": "high",
       "status": "watch",
-      "notes": "缺料／認證問題緩解、毛利回升",
+      "notes": "看月營收與下一季財報，不由月營收直接推定 EPS。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-yuanta-sep",
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     },
     {
-      "id": "delta-cat-1",
-      "title": "2027HVDC客戶量產與市占提升",
+      "id": "delta-catalysts-2",
+      "title": "獲利是否跟上出貨",
       "impact": "high",
       "status": "watch",
-      "notes": "從樣機認證轉換到正式量產、實際收入",
+      "notes": "查毛利與營業利益能否跟上營收。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-integrated",
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     },
     {
-      "id": "delta-cat-2",
-      "title": "液冷與電源系統整包",
+      "id": "delta-catalysts-3",
+      "title": "現金轉換改善",
       "impact": "high",
       "status": "watch",
-      "notes": "跨電力與散熱內容價值及毛利",
+      "notes": "看應收、存貨、營業現金流與資本支出。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-yuanta-jul",
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-cat-3",
-      "title": "2027新產能良率與固定成本攤提",
-      "impact": "medium",
-      "status": "watch",
-      "notes": "若稼動率提升則營運槓桿改善",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     }
   ],
   "risks": [
     {
-      "id": "delta-risk-0",
-      "title": "2026Q3券商財測明顯落空",
+      "id": "delta-risks-1",
+      "title": "營收與獲利不同步",
       "impact": "high",
       "probability": "high",
       "status": "watch",
-      "notes": "09/30 元大 EPS10.78 實際9.04，估算差16.1%",
+      "notes": "組合或成本變化可能壓低毛利，不能把放量直接視為獲利增加。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-yuanta-sep",
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     },
     {
-      "id": "delta-risk-1",
-      "title": "PMIC／MOSFET短缺與新產品認證",
+      "id": "delta-risks-2",
+      "title": "個別產品出貨缺披露",
       "impact": "high",
       "probability": "high",
       "status": "watch",
-      "notes": "可能延後Power Rack放量與毛利修復",
+      "notes": "不把技術進度或送樣當成量產收入。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-yuanta-sep",
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     },
     {
-      "id": "delta-risk-2",
-      "title": "存貨跌價與成本轉嫁",
-      "impact": "high",
-      "probability": "medium",
-      "status": "watch",
-      "notes": "價格上漲不等於毛利率已恢復",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-yuanta-jul",
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-risk-3",
-      "title": "資本支出與應收存貨占用現金",
-      "impact": "high",
-      "probability": "medium",
-      "status": "watch",
-      "notes": "後續以OCF與自由現金流驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-risk-4",
-      "title": "2027年高EPS與高本益比雙重假設",
+      "id": "delta-risks-3",
+      "title": "資本支出與周轉",
       "impact": "high",
       "probability": "high",
       "status": "watch",
-      "notes": "元大80.78較2026Q3年化值大幅提高",
+      "notes": "持續追蹤資本支出及營運資金是否壓縮現金流。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-model"
+        "delta-official-2026q3",
+        "delta-2026m11"
+      ]
+    },
+    {
+      "id": "delta-risks-4",
+      "title": "歷史券商估計失效",
+      "impact": "high",
+      "probability": "high",
+      "status": "watch",
+      "notes": "春季預估無法代表第三季財報後的市場共識。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "delta-official-2026q3",
+        "delta-2026m11"
       ]
     }
   ],
-  "signalRules": [
-    {
-      "id": "delta-rule-0",
-      "metric": "第三季毛利修復",
-      "greenCondition": "2026Q4毛利率≥38%",
-      "yellowCondition": "34–38%",
-      "redCondition": "連續季度低於34%",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-rule-1",
-      "metric": "高瓦數PSU出貨",
-      "greenCondition": "明確正式量產並揭露收入",
-      "yellowCondition": "交貨正常但客戶建置遞延",
-      "redCondition": "兩季延遲交貨",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-rule-2",
-      "metric": "2027 HVDC商轉",
-      "greenCondition": "正式批量採購",
-      "yellowCondition": "樣機／客戶驗證",
-      "redCondition": "測試轉量產中止",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ]
-    },
-    {
-      "id": "delta-rule-3",
-      "metric": "現金流與盈餘品質",
-      "greenCondition": "OCF與淨利同步轉佳",
-      "yellowCondition": "OCF/非經常收益未完成核對",
-      "redCondition": "OCF長期落後淨利且存貨上升",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model"
-      ]
-    }
-  ],
-  "signalSnapshots": [
-    {
-      "id": "delta-signal-0",
-      "asOfDate": "2026-11-13",
-      "metric": "第三季毛利修復",
-      "status": "yellow",
-      "valueText": "2026Q3毛利34.08%，2026Q4未公布",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model",
-        "delta-src-financial"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-signal-1",
-      "asOfDate": "2026-11-13",
-      "metric": "高瓦數PSU出貨",
-      "status": "yellow",
-      "valueText": "2026Q3新平台驗證與長短料干擾",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model",
-        "delta-src-financial"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-signal-2",
-      "asOfDate": "2026-11-13",
-      "metric": "2027 HVDC商轉",
-      "status": "yellow",
-      "valueText": "元大預期2H27放量，仍屬券商估計",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model",
-        "delta-src-financial"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    },
-    {
-      "id": "delta-signal-3",
-      "asOfDate": "2026-11-13",
-      "metric": "現金流與盈餘品質",
-      "status": "yellow",
-      "valueText": "EQ-01 L1尚未完成，NOT_RUN",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model",
-        "delta-src-financial"
-      ],
-      "claimIds": [
-        "delta-claim-thesis"
-      ]
-    }
-  ],
+  "signalRules": [],
+  "signalSnapshots": [],
   "sections": [
     {
       "id": "delta-sec-1",
       "type": "summary",
-      "title": "投資主張：已實現進度與反證",
+      "title": "投資主張與已公布實績",
       "sortOrder": 1,
       "payloadRefs": [
         "thesis",
@@ -910,7 +698,7 @@
     {
       "id": "delta-sec-2",
       "type": "kpi-grid",
-      "title": "財務摘要與2027–2028估計",
+      "title": "財務摘要",
       "sortOrder": 2,
       "payloadRefs": [
         "actuals",
@@ -921,7 +709,7 @@
     {
       "id": "delta-sec-3",
       "type": "financial-table",
-      "title": "財報與盈餘品質 EQ-01",
+      "title": "盈餘品質與業外",
       "sortOrder": 3,
       "payloadRefs": [
         "actuals",
@@ -932,7 +720,7 @@
     {
       "id": "delta-sec-4",
       "type": "bar-chart",
-      "title": "2026年歷月營收與需求驗證",
+      "title": "歷月合併營收",
       "sortOrder": 4,
       "payloadRefs": [
         "monthlyRevenue"
@@ -942,7 +730,7 @@
     {
       "id": "delta-sec-5",
       "type": "line-chart",
-      "title": "營收與獲利率變化",
+      "title": "營收與獲利率",
       "sortOrder": 5,
       "payloadRefs": [
         "actuals"
@@ -952,7 +740,7 @@
     {
       "id": "delta-sec-6",
       "type": "scenario-table",
-      "title": "2027–2028研究情境與券商差異",
+      "title": "歷史券商預估與實績分流",
       "sortOrder": 6,
       "payloadRefs": [
         "forecasts"
@@ -962,7 +750,7 @@
     {
       "id": "delta-sec-7",
       "type": "capacity",
-      "title": "AI電力架構與商業化節點",
+      "title": "產業觀察",
       "sortOrder": 7,
       "payloadRefs": [
         "capacity"
@@ -972,7 +760,7 @@
     {
       "id": "delta-sec-8",
       "type": "signals",
-      "title": "投資燈號與升降級條件",
+      "title": "後續查證清單",
       "sortOrder": 8,
       "payloadRefs": [
         "signalSnapshots"
@@ -982,7 +770,7 @@
     {
       "id": "delta-sec-9",
       "type": "catalysts-risks",
-      "title": "催化劑／下行風險",
+      "title": "催化劑與下行風險",
       "sortOrder": 9,
       "payloadRefs": [
         "catalysts",
@@ -993,7 +781,7 @@
     {
       "id": "delta-sec-10",
       "type": "sources",
-      "title": "來源台帳與券商估計限制",
+      "title": "公開來源與樣本口徑",
       "sortOrder": 10,
       "payloadRefs": [
         "sources"
@@ -1003,7 +791,7 @@
     {
       "id": "delta-sec-11",
       "type": "conclusion",
-      "title": "總結：正式發布前的關鍵待驗證點",
+      "title": "研究結論",
       "sortOrder": 11,
       "payloadRefs": [
         "thesis"
@@ -1013,239 +801,386 @@
   ],
   "sources": [
     {
-      "id": "delta-src-financial",
-      "evidenceClass": "third_party_fact",
-      "provider": "富聯網／公開資訊觀測站轉錄",
-      "title": "台達電 IFRS 累計綜合損益表",
-      "url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=2308&TWMId=Basic_IIAM2",
-      "publishedDate": "2026-10-28",
-      "accessedDate": "2026-11-13",
+      "id": "delta-official-2025fy",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "Delta Electronics consolidated financial statements 2025FY",
+      "url": "https://filecenter.deltaww.com/ir/download/financial_report/Q4%202025_eng_%20Consolidated%20Financial%20Report.pdf",
+      "accessedDate": "2026-12-13",
       "coveredPeriods": [
-        "2025FY",
-        "2026Q1",
-        "2026Q2",
+        "2025FY"
+      ],
+      "confidence": "high",
+      "notes": "Issuer financial statements; original bytes SHA-256: c2e8b47cccbc5188376e635791b1f42a68f996290fcce104d669cf799b5ee006. EPS note PDF p. 85. Source may be a filing mirror."
+    },
+    {
+      "id": "delta-official-2026q1",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "Delta Electronics consolidated financial statements 2026Q1",
+      "url": "https://filecenter.deltaww.com/ir/download/financial_report/Q1%202026_eng_%20Consolidated%20Financial%20Report.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
+        "2026Q1"
+      ],
+      "confidence": "high",
+      "notes": "Issuer financial statements; original bytes SHA-256: 76a54e006d5646acb282cbb4902e94a0faa9a74de08f119577348a14d9502186. EPS note PDF p. 58. Source may be a filing mirror."
+    },
+    {
+      "id": "delta-official-2026q2",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "Delta Electronics consolidated financial statements 2026Q2",
+      "url": "https://filecenter.deltaww.com/ir/download/financial_report/Q22026_chi_Consolidated%20Financial%20Report.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
+        "2026Q2"
+      ],
+      "confidence": "high",
+      "notes": "Issuer financial statements; original bytes SHA-256: 838b88e3b21639a122a4cdd88d87fe1bb3b185592d603184d65e5a955402ed08. EPS note PDF p. 61. Source may be a filing mirror."
+    },
+    {
+      "id": "delta-official-2026q3",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "Delta Electronics consolidated financial statements 2026Q3",
+      "url": "https://cdn.financialreports.eu/financialreports/media/filings/52000/2026/RNS/52000_rns_2026-10-29_dbd4c897-07a3-4adf-81df-c2adafe7e370.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
         "2026Q3",
         "2026YTD"
       ],
-      "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
+      "confidence": "high",
+      "notes": "Issuer financial statements; original bytes SHA-256: 44cd29062fb7c9ca054f9f2943b0ef351d3c55dca2eaf45ff40f91920b985628. EPS note PDF p. 64. Source may be a filing mirror."
     },
     {
-      "id": "delta-src-quarter",
-      "evidenceClass": "third_party_fact",
-      "provider": "中央社",
-      "title": "2026Q3 每股盈餘9.04、營收與毛利率",
-      "url": "https://www.cna.com.tw/news/afe/202610280291.aspx",
+      "id": "delta-official-2024fy",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "Delta Electronics consolidated financial statements 2024FY",
+      "url": "https://filecenter.deltaww.com/ir/download/financial_report/Q42024_eng_Consolidated%20Financial%20Report.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
+        "2023FY",
+        "2024FY"
+      ],
+      "confidence": "high",
+      "notes": "Issuer financial statements; original bytes SHA-256: fd4de597dc9d255fd27daa85e27d7123dba0211e5e3dc30c3128636717dbf555. EPS note PDF p. 80."
+    },
+    {
+      "id": "delta-official-2025q3-comparative",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "2025 Q3 reviewed financial statements, PDF p. 53 and 61",
+      "url": "https://filecenter.deltaww.com/ir/download/financial_report/Q3%202025_chi_%20Consolidated%20Financial%20Report.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
+        "2025Q3",
+        "2025YTD"
+      ],
+      "confidence": "high",
+      "notes": "本檔原始涵蓋 2025 年第三季及前三季；第四季是全年減前三季的重算值，另以公司第四季法說核對，不是此份文件直接揭露。"
+    },
+    {
+      "id": "delta-official-q4-deck",
+      "evidenceClass": "official",
+      "provider": "Delta Electronics",
+      "title": "2025 Q4 analyst meeting, PDF p. 10: disclosed 6.67 and approx. 2,598 million shares",
+      "url": "https://filecenter.deltaww.com/ir/download/calendar/4Q25_Analyst%20Meeting.pdf",
+      "accessedDate": "2026-12-13",
+      "coveredPeriods": [
+        "2025Q4"
+      ],
+      "confidence": "high",
+      "notes": "Original PDF SHA-256 fd6781cec4f6ca72964fdc25c05b0adcb0df489e19cbaba4290984be3e50765d; joint evidence with full-year audited filing for derived Q4 values."
+    },
+    {
+      "id": "delta-q3-issuer-release",
+      "title": "台達電子 2026 第三季財報公告",
+      "url": "https://www.deltaww.com/en-US/company/insights-stories/stories/41195",
+      "provider": "台達電子",
       "publishedDate": "2026-10-28",
-      "accessedDate": "2026-11-13",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026Q3",
-        "2026YTD"
+        "2026Q3"
       ],
-      "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-monthly",
-      "evidenceClass": "third_party_fact",
-      "provider": "SASUGOD／公開資訊觀測站轉錄",
-      "title": "2026年1–10月歷月營收",
-      "url": "https://report.sasugod.com/tw/2308",
-      "publishedDate": "2026-11-13",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m01",
+      "title": "台達電子 2026 年 1 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202601_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-02-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026M01",
-        "2026M10"
+        "2026-01"
       ],
-      "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-yuanta-mar",
-      "evidenceClass": "market_consensus",
-      "provider": "元大投顧",
-      "title": "台達電 2026/03/02 HVDC估2H26小量，2027F EPS61.90",
-      "publishedDate": "2026-03-02",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m02",
+      "title": "台達電子 2026 年 2 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202602_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-03-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026F",
-        "2027F"
+        "2026-02"
       ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-yuanta-jul",
-      "evidenceClass": "market_consensus",
-      "provider": "元大投顧",
-      "title": "台達電 2026/07/31 2027F EPS79.56",
-      "publishedDate": "2026-07-31",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m03",
+      "title": "台達電子 2026 年 3 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202603_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-04-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026F",
-        "2027F"
+        "2026-03"
       ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-yuanta-sep",
-      "evidenceClass": "market_consensus",
-      "provider": "元大投顧",
-      "title": "台達電 2026/09/30 2027F EPS80.78；2028F EPS121.6",
-      "publishedDate": "2026-09-30",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m04",
+      "title": "台達電子 2026 年 4 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202604_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-05-08",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026F",
-        "2027F",
-        "2028F"
+        "2026-04"
       ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-integrated",
-      "evidenceClass": "third_party_fact",
-      "provider": "狼友小站整理資料",
-      "title": "台達電 V3 全量來源圖文研究 2026/11/05",
-      "publishedDate": "2026-11-05",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m05",
+      "title": "台達電子 2026 年 5 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202605_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-06-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026F",
-        "2027F",
-        "2028F"
+        "2026-05"
       ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     },
     {
-      "id": "delta-src-model",
-      "evidenceClass": "research_inference",
-      "provider": "研究報告追蹤",
-      "title": "電源內容價值、量產門檻、bear/base/bull情境（編製者假設）",
-      "publishedDate": "2026-11-13",
-      "accessedDate": "2026-11-13",
+      "id": "delta-2026m06",
+      "title": "台達電子 2026 年 6 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202606_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-07-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
       "coveredPeriods": [
-        "2026Q3",
-        "2027F",
-        "2028F"
+        "2026-06"
       ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "confidence": "high",
+      "notes": "公司公開揭露。"
+    },
+    {
+      "id": "delta-2026m07",
+      "title": "台達電子 2026 年 7 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202607_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-08-10",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
+      "coveredPeriods": [
+        "2026-07"
+      ],
+      "confidence": "high",
+      "notes": "公司公開揭露。"
+    },
+    {
+      "id": "delta-2026m08",
+      "title": "台達電子 2026 年 8 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202608_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-09-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
+      "coveredPeriods": [
+        "2026-08"
+      ],
+      "confidence": "high",
+      "notes": "公司公開揭露。"
+    },
+    {
+      "id": "delta-2026m09",
+      "title": "台達電子 2026 年 9 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202609_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-10-12",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
+      "coveredPeriods": [
+        "2026-09"
+      ],
+      "confidence": "high",
+      "notes": "公司公開揭露。"
+    },
+    {
+      "id": "delta-2026m10",
+      "title": "台達電子 2026 年 10 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202610_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-11-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
+      "coveredPeriods": [
+        "2026-10"
+      ],
+      "confidence": "high",
+      "notes": "公司公開揭露。"
+    },
+    {
+      "id": "delta-2026m11",
+      "title": "台達電子 2026 年 11 月合併營收公告",
+      "url": "https://filecenter.deltaww.com/ir/download/monthly_revenues/202611_CH.pdf",
+      "provider": "台達電子",
+      "publishedDate": "2026-12-09",
+      "accessedDate": "2026-12-17",
+      "evidenceClass": "official",
+      "coveredPeriods": [
+        "2026-11"
+      ],
+      "confidence": "high",
+      "notes": "公司公開揭露。"
     }
   ],
   "claims": [
     {
-      "id": "delta-claim-thesis",
-      "text": "高瓦數 PSU → ±400V／800V HVDC Power Rack → 液冷協同設計 → 系統級驗證與交貨 → 毛利／營益率 → OCF／FCF。2026Q3 營收創高但毛利率降至 34.08%，反證短期仍有供應瓶頸。",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "delta-src-model",
-        "delta-src-financial"
-      ],
-      "inputClaimIds": [],
-      "method": "產品路線與已實現財報、具名券商估計交叉對照；未確認需求不計營收",
-      "confidence": "medium"
-    },
-    {
       "id": "delta-claim-actual",
-      "text": "2026Q3營收1,970.59億元、EPS9.04、毛利率34.08%；2026/10月營收746.66億元。元大9月對Q3 EPS10.78估計高於實績，2027年80.78元模型待Q4交貨與毛利率驗證。",
-      "evidenceClass": "third_party_fact",
+      "text": "台達 2026 年第三季合併營收約 1,970.59 億元，歸母淨利約 234.95 億元，公布基本 EPS 9.04 元。",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-financial",
-        "delta-src-quarter",
-        "delta-src-monthly"
+        "delta-q3-issuer-release"
       ],
       "inputClaimIds": [],
-      "method": "依公司財報及已轉錄交易所統計，期間、幣別逐項區分",
+      "method": "同期間與單位的公司揭露交叉核對",
       "confidence": "high"
     },
     {
-      "id": "delta-claim-broker",
-      "text": "2027E 具名券商：元大09/30 EPS80.78元、營收12,893.11億元、目標價2430；GS07/30 EPS75.23；國泰10/16 EPS62.28；富邦06/12 EPS66.45。GS的2028E EPS172.30、元大09/30 2028E EPS121.6，均非市場共識。以下 bear/consensus/bull 為研究情境而非券商統計共識。2026Q3 元大09/30 預估 EPS10.78 vs 公布9.04；股價、目標價採各報告當時日期，不得當成即時價格。",
-      "evidenceClass": "research_inference",
+      "id": "delta-claim-monthly",
+      "text": "2026 年 11 月合併營收 719.59 億元，月減 3.6%、年增 42.4%；前 11 月累計 6,862.93 億元、年增 36.9%。",
+      "evidenceClass": "official",
       "sourceIds": [
-        "delta-src-model",
-        "delta-src-yuanta-mar",
-        "delta-src-yuanta-jul",
-        "delta-src-yuanta-sep",
-        "delta-src-integrated"
+        "delta-2026m11"
       ],
       "inputClaimIds": [],
-      "method": "原始券商日期版本對照；個別估計及新舊模型不視為市場共識；研判差異不假冒公司指引",
-      "confidence": "medium"
+      "method": "同期間與單位的公司揭露交叉核對",
+      "confidence": "high"
     },
     {
       "id": "delta-claim-quality",
-      "text": "2026Q2金融資產評價、信用減損及2025Q4資產減損待附註級逐項核對。已掌握損益表總數但三年全部調整及OCF未完成，不計算正常化EPS；不宣稱EQ-01 PASS。",
+      "text": "業外部分核實。不把稅前損益橋接當成業外細項、稅後歸屬或現金流已完全核對，也不由此推估正常化 EPS。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "delta-src-financial",
-        "delta-src-model"
+        "delta-official-2024fy",
+        "delta-official-2026q1",
+        "delta-official-2026q2",
+        "delta-official-2026q3"
       ],
-      "inputClaimIds": [
-        "delta-claim-actual"
-      ],
-      "method": "損益表基本橋接；不完整科目保持null；L2未完成不計正常化EPS",
+      "inputClaimIds": [],
+      "method": "研究觀察，不是公司預告",
       "confidence": "medium"
+    },
+    {
+      "id": "delta-claim-thesis",
+      "text": "營收規模擴大不代表毛利率同步上升。後續應同時看毛利、營業利益和營業現金流，確認放量是否轉成獲利與現金。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "delta-official-2026q3",
+        "delta-2026m11"
+      ],
+      "inputClaimIds": [],
+      "method": "研究觀察，不是公司預告",
+      "confidence": "medium"
+    },
+    {
+      "id": "delta-claim-q3-margin-and-eps",
+      "text": "2026 年第三季合併毛利 671.5463 億元除以合併營收 1,970.5880 億元，重算毛利率 34.08%。基本 EPS 以同季歸母淨利除以加權平均普通股股數；財報附註及重算見實績表。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "delta-official-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "第三季合併綜合損益表與基本 EPS 附註",
+      "confidence": "high"
     }
   ],
   "earningsQuality": {
     "standard": "EQ-01-v1",
-    "reviewStatus": "NOT_RUN",
-    "reviewer": "待研究審閱人正式簽核",
-    "reviewedAt": "2026-11-13",
-    "coverageNote": "已有公開損益科目基本橋接；歷史2023/2024明細、業外按附註分類、OCF/FCF及每股調整未完整；不得以資料不足冒稱PASS。",
+    "reviewStatus": "WARN",
+    "reviewer": "正式驗證流程",
+    "reviewedAt": "2026-12-17",
+    "coverageNote": "財報可核計的合併損益與基本 EPS 已列。業外明細、歸屬與現金流的未核部分不視為已通過，也不換算正常化 EPS。",
     "periods": [
       {
         "id": "delta-eq-2023FY",
         "period": "2023FY",
         "periodType": "annual",
         "revenue": null,
-        "operatingIncome": null,
-        "nonOperatingNet": null,
-        "pretaxIncome": null,
+        "operatingIncome": 40949.837,
+        "nonOperatingNet": 7692.274,
+        "pretaxIncome": 48642.111,
         "incomeTax": null,
-        "netIncomeAttributable": null,
+        "netIncomeAttributable": 33392.665,
         "reportedEps": 12.86,
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2024fy"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2024FY",
         "period": "2024FY",
         "periodType": "annual",
         "revenue": 421148,
-        "operatingIncome": 47652,
-        "nonOperatingNet": null,
-        "pretaxIncome": null,
+        "operatingIncome": 47651.768,
+        "nonOperatingNet": 3663.86,
+        "pretaxIncome": 51315.628,
         "incomeTax": null,
-        "netIncomeAttributable": 35229,
+        "netIncomeAttributable": 35228.577,
         "reportedEps": 13.56,
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2025fy",
+          "delta-official-2024fy"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2025FY",
@@ -1261,16 +1196,16 @@
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2025fy"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2025Q4",
@@ -1281,21 +1216,23 @@
         "nonOperatingNet": -770,
         "pretaxIncome": 25649,
         "incomeTax": 6011,
-        "netIncomeAttributable": 17324,
+        "netIncomeAttributable": 17323.689,
         "reportedEps": 6.67,
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2025fy",
+          "delta-official-2025q3-comparative",
+          "delta-official-q4-deck"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2026Q1",
@@ -1311,16 +1248,16 @@
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2026q1"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2026Q2",
@@ -1336,16 +1273,16 @@
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2026q2"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2026Q3",
@@ -1361,16 +1298,16 @@
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2026q3"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       },
       {
         "id": "delta-eq-2026YTD",
@@ -1386,35 +1323,49 @@
         "currency": "TWD",
         "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2597.543,
         "shareholdersEquity": 318197.309,
         "adjustments": [],
         "sourceIds": [
-          "delta-src-financial"
+          "delta-official-2026q3"
         ],
         "claimIds": [
           "delta-claim-quality"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "公開財報金額以新台幣百萬元；業外穿透與稅後歸屬未完整，不推算正常化 EPS。"
       }
     ],
     "qualitativeFlags": [],
     "l2": {
-      "status": "NOT_RUN",
-      "summary": "尚未完成近三年特殊損益／現金流審核，未確認L2必要性不得宣告無異常。",
+      "status": "PARTIAL",
+      "summary": "業外穿透部分核實：已核對指定年度和近三季營業利益加業外等於稅前淨利。各科目稅負、歸母分攤、已實現及現金流分類尚未逐筆核實；不推算正常化 EPS 或據此估值。",
+      "verifiedPeriods": [
+        "2023FY",
+        "2024FY",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3"
+      ],
+      "unverifiedFields": [
+        "itemTax",
+        "parentAllocation",
+        "realization",
+        "cashClassification"
+      ],
       "sourceIds": [
-        "delta-src-financial",
-        "delta-src-model"
+        "delta-official-2024fy",
+        "delta-official-2026q1",
+        "delta-official-2026q2",
+        "delta-official-2026q3"
       ],
       "claimIds": [
         "delta-claim-quality"
       ]
     },
     "valuation": {
-      "epsBasis": "reported",
-      "doubleCountChecked": false,
-      "prospectiveModelOnly": true,
-      "notes": "預測EPS僅作研究情境，不把尚未穿透的歷史reported EPS視為normalised EPS。沒有完成重複扣除檢查及OCF驗證。"
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "不提供歷史 EPS 正常化或當前合理價；另外展示有資料日期的券商預估敏感度。"
     },
     "notes": "2026Q2金融資產評價、信用減損及2025Q4資產減損待附註級逐項核對。已掌握損益表總數但三年全部調整及OCF未完成，不計算正常化EPS；不宣稱EQ-01 PASS。"
   }
