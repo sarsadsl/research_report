@@ -2,12 +2,12 @@
   "schemaVersion": "1.0.0",
   "algorithm": "Ed25519",
   "keyId": "ed25519-09b536465ce2908f",
-  "payloadHash": "a6dd4abb73ca0deb53c91712eb12d34df9d99c04ce3b970f02ba5046194d10eb",
+  "payloadHash": "1238781a286ba7eb47628248e8731b54c3a2f7d422a8374c5ba434a9bacee2ad",
   "payload": {
     "schemaVersion": "1.0.0",
     "policyVersion": "1.2.0",
     "slug": "mpi-6223",
-    "status": "PASS",
+    "status": "PASS_WITH_P2",
     "deterministicStatus": "PASS",
     "modelInvoked": true,
     "model": "gpt-5.6-luna",
@@ -16,7 +16,7 @@
     "fallbackReason": "",
     "agyVersion": "",
     "reviewerVersion": "codex-cli 0.152.1",
-    "reviewedAtUtc": "2026-12-17T06:22:39Z",
+    "reviewedAtUtc": "2026-12-17T06:44:53Z",
     "packageVersion": "0.2.1-derived-preview",
     "reportVersion": "0.2.1-derived-preview",
     "asOfDate": "2026-12-16",
@@ -26,19 +26,19 @@
     "sourceHash": "92a3ef786001b5d808b790e28fffb05ec1167dd6428b9d8b3f7101023fd5d752",
     "reportHash": "d39bdccaa11f2103a04abd8e186fe88a27a22467c6aee634b02d78bc8eb4e3cd",
     "policyHash": "85b17f3667b322d367d2867961c88e7dd948735b003cfc47aee00d2853440ba2",
-    "verifierCodeHash": "4cd143fd6338e8b666b9bc593889410404504c11642f9c951a8e6a3dbcd408d4",
+    "verifierCodeHash": "05d2c6bf85542d51ac0b91e053f671c0cdb1e48afc3ab02b6fa69fa7455f8c9f",
     "evidenceHash": "4db2db1144121c5844f6145f2b2f8fa3ad4fbfe25e16d072181ae8b804541fac",
     "recomputeHash": "8932814174c16e09fce7a13b182494a94ba78b975d76c1a02aac9aa3d5af8e2d",
     "checksHash": "4590962808f92b7c8dc09cfeb1cdad00232d9820085bdcb48774440ef6225a19",
-    "reviewRecordHash": "61ff35488079ef0df851ce8cc841d8987f906ece6ee4efb419cb4fca4e775da0",
+    "reviewRecordHash": "460ca041921c491b579af2939f8789b2c5577bfa92daa193b86244a964086bc7",
     "promptSha256": "8c5432da65e1b3ceb5a465f616db3f0e9a37fb8251cbdedf4b7e2abb2f87c7cb",
-    "responseSha256": "3b6776e25295395a7f88113151b40401abc787e42326c4dcf550f2cdcf495e0b",
+    "responseSha256": "52d724b673c600a639e1db16910312b2587453242fa532e91538557986bd5722",
     "findingCounts": {
       "P0": 0,
       "P1": 0,
-      "P2": 0,
+      "P2": 1,
       "P3": 0
     }
   },
-  "signature": "D3EFiLOCmLM1lP221F737rZ72QJCpwx/emhAXPHgaLXpu4qFxKhLekkish5xkj/g9OIofFA9rD5sOoojYvGzAg=="
+  "signature": "MHmwBMnxaheNCoD63/2i8qKMlflahc1A1OfKUiZkVwk0O2PvCEtDFF/woULZq0OUsz1ZPHktx3fXw/vNuZLTDQ=="
 }
