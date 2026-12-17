@@ -1,0 +1,34 @@
+name: Research Linux Layout
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  linux-qc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Detect all changed reports
+        id: targets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/research-layout-targets.mjs
+      - name: Install pinned dependencies and the production font family
+        if: steps.targets.outputs.has_reports == 'true'
+        run: |
+          npm ci
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Compare all report viewports in Linux
+        if: steps.targets.outputs.has_reports == 'true'
+        env:
+          REPORTS_JSON: ${{ steps.targets.outputs.slugs }}
+        run: node scripts/research-layout-targets.mjs --check

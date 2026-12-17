@@ -26,6 +26,8 @@ export function isVerificationToolingOnly(files) {
       "README.md", "AGENTS.md", ".gitignore", ".gitattributes", "package.json", "requirements-verification.txt",
       "research_system/schemas/research-package-v1.schema.json",
       "scripts/ci-scope.mjs", ".github/workflows/codex-backup-tests.yml",
+      "scripts/research-layout-targets.mjs", "scripts/research-layout-targets.test.mjs",
+      ".github/workflows/research-linux-layout.yml",
       ".github/workflows/deploy-cloudflare.yml", ".github/workflows/research-quality-pr.yml"
     ].includes(file));
 }
