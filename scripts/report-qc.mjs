@@ -58,7 +58,7 @@ export function assertQcResult(result, { expectedPages, profile }) {
   return true;
 }
 
-export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile }) {
+export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile, slug }) {
   const userDataDir=await mkdtemp(join(tmpdir(),"research-qc-"));
   let browser;
   try{
@@ -97,6 +97,18 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
       await page.setViewport({width:viewport.width,height:viewport.height,deviceScaleFactor:1});
       await page.evaluate(async()=>{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))});
     }
+    if(slug==="emc-2383"){
+      for (const [number,selector,cells] of [[9,"table.emc-eps-range",3],[10,"table.broker-eps-sensitivity",4]]){
+        await page.evaluate(n=>document.querySelectorAll(".dot")[n-1]?.click(),number);
+        const populated=await page.evaluate(({number,selector,cells})=>{
+          const active=document.querySelector(`.page.active[data-page="${number}"]`);
+          const rows=[...(active?.querySelectorAll(`${selector} tbody tr`)??[])];
+          return rows.length===3&&rows.every(row=>row.cells.length===cells&&
+            [...row.cells].every(cell=>cell.textContent.trim().length>0&&cell.getBoundingClientRect().height>0));
+        },{number,selector,cells});
+        if(!populated)throw new Error(`Chapter ${number} is missing its visible scenario rows`);
+      }
+    }
     const qc=await page.evaluate(()=>window.__researchLayout.collectQc());
     qc.runtimeErrors=runtimeErrors;
     try {
@@ -119,7 +131,7 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
   const browser=chromePath??findChrome();
   const results=[];
   for(const viewport of profiles) {
-    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research"})); }
+    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research",slug})); }
     catch (error) {
       error.qc = {slug,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:[...results,...(error.qc?[error.qc]:[])]};
       throw error;
