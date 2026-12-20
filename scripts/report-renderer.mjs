@@ -643,7 +643,8 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",
           (vm.company.slug === "delta-2308" ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps) : "")
-          +anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps),"wide")
+          +anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps)
+          +(vm.dashboard.brokerEpsSensitivity ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps)+renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,vm.dashboard.brokerEpsSensitivity) : ""),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
       if (vm.company.slug === "delta-2308" && vm.dashboard.brokerDerived) {
         const derived=vm.dashboard.brokerDerived;
@@ -685,6 +686,19 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       }
     }else pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
       content:module("EVIDENCE SCOPE","本公開版不提供預估",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p><p class="narrative">${esc(vm.dashboard.currentView)}</p>`,"wide")};
+  }
+  if (vm.company.slug === "emc-2383" && vm.earningsQuality?.periods?.length &&
+      vm.earningsQuality.periods.every(r=>r.currency==="TWD" && r.scale==="million" &&
+        Number.isFinite(r.pretaxIncome) && Number.isFinite(r.incomeTax))) {
+    const rows = vm.earningsQuality.periods;
+    pages.splice(pages.length-1,0,{
+      section:standardSection("consolidated-income-tax","合併所得稅與稅後勾稽",["earningsQuality"],false),
+      content:module("STATUTORY TAX BRIDGE","同期合併損益表（新台幣百萬元）",
+        table(["期間","稅前淨利","合併所得稅費用","合併淨利"],makeRows(rows,[
+          r=>esc(r.period),r=>num(r.pretaxIncome,3),r=>num(r.incomeTax,3),r=>num(r.pretaxIncome-r.incomeTax,3)
+        ]),"consolidated-tax-bridge")+
+        '<p class="narrative">每列均以同欄的稅前、所得稅費用與本期淨利三項勾稽。這是合併總額，非歸母淨利或逐項業外稅額，不據此推算正常化 EPS。</p>',"wide"),
+    });
   }
   if(vm.profile.omitEmptyCapacityPage && !vm.capacity.length){
     const capacityIndex=pages.findIndex(({section})=>section.id==="standard-capacity");
@@ -757,6 +771,16 @@ function brokerEpsMedianChart(aggregate) {
     +'<figcaption class="narrative" style="margin:2px 0 0">柱長代表各年度預估中位數，n 為該年度有效樣本數。圖中不含公司實績；未揭露樣本高低值。</figcaption></figure>';
 }
 
+function renderBrokerEpsSensitivity(aggregate, sensitivity){
+  if(!sensitivity)return "";
+  const {year,eps,multiples,note}=sensitivity;
+  if(!aggregate.rows.some(r=>r.fiscalYear===year&&r.median===eps[1]&&r.sampleCount>=3)
+    || ![eps,multiples].every(a=>a.length===3&&a.every((v,i)=>Number.isFinite(v)&&v>0&&(!i||a[i-1]<v))))
+    throw new Error("BROKER_EPS_SENSITIVITY_INVALID");
+  const body=eps.map((v,i)=>'<tr><td>'+['低','中','高'][i]+' '+num(v,2)+'</td>'+multiples.map(m=>'<td>'+num(v*m,2)+'</td>').join('')+'</tr>').join('');
+  return '<h3>'+year+'F EPS × 本益比情境矩陣（新台幣）</h3>'+table(['EPS 情境',...multiples.map(m=>num(m,0)+' 倍')],body,'broker-eps-sensitivity')+'<p class="narrative">'+esc(note)+'</p>';
+}
+
 function anonymousBrokerEpsTable(aggregate){
   const group={domestic:"內資券商",foreign:"外資券商","investment-bank":"投行"};
   const rows=aggregate.rows.map(row=>`<tr><td>${row.fiscalYear}F</td><td>${esc(group[row.group])}</td><td>${row.sampleCount} 家</td><td>${row.median==null?"樣本不足":num(row.median,2)}</td></tr>`).join("");
@@ -774,8 +798,10 @@ const css=`:root{--ink:#12243a;--blue:#276ef1;--teal:#00a6a6;--green:#16856b;--a
 
 const responsiveCss=`.page-inner.no-rail-page{background:var(--paper)}.layout.no-rail main{height:100%}.conclusion-page,.source-page{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}.decision-summary{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.75fr);gap:20px;padding:20px;background:#fff;border-top:6px solid var(--blue)}.decision-summary h2{margin:0 0 8px;font-size:24px}.decision-summary p{margin:0;font-size:10px;line-height:1.7;color:#50657a}.status-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-self:stretch}.status-strip article{display:flex;flex-direction:column;justify-content:center;padding:10px;background:#f4f7fb;border-top:4px solid var(--muted)}.status-strip article.green{border-color:var(--green)}.status-strip article.yellow{border-color:var(--amber)}.status-strip article.red{border-color:var(--red)}.status-strip strong{font:800 24px/1 Arial}.status-strip span{margin-top:7px;font-size:8px;color:var(--muted)}.closing-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}.closing-panel,.source-directory,.evidence-method{min-width:0;padding:14px;background:#fff;border:1px solid var(--line)}.closing-panel{display:flex;flex-direction:column}.closing-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid #dfe6ee}.closing-head h3{margin:0;font-size:12px;letter-spacing:.03em}.closing-head span{font-size:8px;color:var(--muted);white-space:nowrap}.claim-list,.update-list{display:grid;gap:0;padding:0;margin:6px 0 0;list-style:none}.claim-list{grid-template-rows:repeat(4,minmax(0,1fr));height:100%}.claim-list li,.update-list li{display:grid;grid-template-columns:28px 1fr;gap:9px;padding:9px 0;border-bottom:1px solid #e1e8ef}.claim-list li:last-child,.update-list li:last-child{border-bottom:0}.claim-list li>b,.update-list li>b{font:800 11px Arial;color:var(--blue)}.claim-list strong{display:block;font-size:8px;color:var(--teal)}.claim-list p{font-size:9px;line-height:1.5;margin:3px 0}.claim-list small{font-size:7.5px;color:var(--muted)}.update-list{grid-template-rows:repeat(7,minmax(0,1fr));height:100%}.update-list li{align-items:center}.update-list span{font-size:9px;line-height:1.4}.decision-boundary{padding:13px 15px;background:#eef5fb;border-top:2px solid var(--ink);display:grid;grid-template-columns:112px 1fr;gap:4px 14px}.decision-boundary b{grid-row:1/3;font-size:10px}.decision-boundary p,.decision-boundary small{margin:0;font-size:8.5px;line-height:1.5}.decision-boundary small{color:var(--muted)}.research-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.research-meta article{padding:12px;background:#eef4fb;border-top:3px solid var(--blue)}.research-meta span,.research-meta strong{display:block}.research-meta span{font-size:8px;color:var(--muted)}.research-meta strong{margin-top:5px;font:800 15px Arial}.source-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(210px,.75fr);gap:12px;min-height:0}.source-directory,.evidence-method{display:flex;flex-direction:column}.source-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);column-gap:14px;flex:1}.source-record{display:grid;grid-template-columns:27px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #dfe6ee;min-width:0}.source-record>b{font:800 12px Arial;color:var(--blue)}.source-record strong{display:block;font-size:8.5px;line-height:1.35}.source-record p{font-size:7.7px;line-height:1.4;color:#50657a;margin:4px 0}.source-record small{display:block;font-size:7px;line-height:1.35;color:var(--muted)}.method-row{padding:11px 0;border-bottom:1px solid #dfe6ee}.method-row:last-child{border-bottom:0}.method-row>div{display:flex;justify-content:space-between;gap:8px}.method-row b{font-size:9px;color:var(--blue)}.method-row span{font-size:7.5px;color:var(--muted)}.method-row p{font-size:8px;line-height:1.45;margin:5px 0 0}.source-page .source-boundary{margin:0;padding:13px 15px;background:#fff8e9;border:0;border-top:2px solid var(--amber)}.source-page .source-boundary b{font-size:10px}.source-page .source-boundary p{font-size:8.5px;line-height:1.5;margin:4px 0}.source-page .source-boundary small{display:block;font-size:7.5px;line-height:1.45;color:#7b6841}`;
 // Code-owned layout profiles only. Never accept arbitrary CSS from report data.
-const allowedLayoutRepairs = new Set(["compact-cover", "compact-sources", "compact-cover-sources"]);
+const allowedLayoutRepairs = new Set(["compact-cover", "compact-sources", "compact-cover-sources", "compact-cover-checklist"]);
 const layoutRepairCss = `@media (min-width:701px), print {
+  body[data-layout-repair="compact-cover-checklist"] .page[data-page="7"] .analysis-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:4px 16px;margin-block:4px}
+  body[data-layout-repair="compact-cover-checklist"] .page[data-page="7"] .analysis-list li{margin:0;padding-block:0;break-inside:avoid}
   body[data-layout-repair*="cover"] .page[data-page="1"] .company-identity{padding-bottom:5px}
   body[data-layout-repair*="cover"] .page[data-page="1"] .thesis-chain{margin-block:8px;padding-block:6px}
   body[data-layout-repair*="cover"] .page[data-page="1"] .module{margin-block:6px}

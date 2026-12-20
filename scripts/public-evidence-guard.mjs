@@ -137,6 +137,33 @@ const deltaDisclosures = new Map([
     "https://filecenter.deltaww.com/ir/download/monthly_revenues/202611_CH.pdf"
   ]
 ]);
+// Exact public issuer filings; never allow by host alone.
+const emcDisclosures = new Map([
+  [
+    "emc-2026q1",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/273512_115Q1_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv2-%E9%9B%BB%E5%AD%90%E6%9B%B8_IMSv1.pdf"
+  ],
+  [
+    "emc-2025q4",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/114/2025Q4.pdf"
+  ],
+  [
+    "emc-2024q4",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/113/2024Q4.pdf"
+  ],
+  [
+    "emc-2023q4",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/112/2023.pdf"
+  ],
+  [
+    "emc-2026q2",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/273512_115Q2_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv1-%E9%9B%BB%E5%AD%90%E6%9B%B8_IMSv1.pdf"
+  ],
+  [
+    "emc-2026q3",
+    "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/115Q3_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv2-%E9%9B%BB%E5%AD%90%E6%9B%B8.pdf"
+  ]
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -156,7 +183,8 @@ export function assertPublicResearch(pkg) {
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
         !(publicHosts.has(url.hostname.toLowerCase()) ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
-          (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
+          (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }

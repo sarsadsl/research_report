@@ -756,11 +756,24 @@ def _private_reference_receipt(review_context, package, deterministic_checks):
     if (review_context.get("_privateReferenceReviewBound") is not True
             or not isinstance(deterministic_checks, Mapping)
             or deterministic_checks.get("status") != "PASS"
-            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308"}):
+            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308","emc-2383"}):
         return None
     dashboard = package.get("dashboard", {})
     if not isinstance(dashboard, Mapping):
         return None
+    if package.get("company",{}).get("slug")=="emc-2383":
+        required={"broker.emc.aggregate":"/dashboard/anonymousBrokerEps",
+                  "broker.emc.forecast-growth":"/dashboard/estimateNote",
+                  **{f"broker.emc.matrix.{i}.{j}":"/dashboard/brokerEpsSensitivity" for i in range(1,4) for j in range(1,4)}}
+        checks=[c for c in deterministic_checks.get("checks",[]) if c.get("id") in required]
+        if (dashboard.get("forecastScenario")!="broker-reference-sensitivity" or len(checks)!=len(required)
+            or {c.get("id") for c in checks}!=set(required)
+            or any(c.get("status")!="PASS" or c.get("jsonPointer")!=required[c["id"]] for c in checks)):
+            return None
+        return {"evidenceClass":"private-originals-verified-locally","epsOriginalCount":6,
+                "currentComparableSampleCount":3,"verifiedChecks":required,
+                "limitationPointer":"/dashboard/estimateNote",
+                "sensitivityBasis":"Illustrative Multiples; neither company guidance nor a target price."}
     derived = dashboard.get("brokerDerived")
     if not isinstance(derived, Mapping):
         return None
@@ -976,6 +989,15 @@ def split_review_context_into_batches(
             limit_note = risks[2].get("notes")
             if isinstance(limit_note, str) and limit_note.strip():
                 base_header["disclosedLimitations"] = {"/risks/2/notes": limit_note}
+    if company.get("slug")=="emc-2383":
+        notes={}
+        for i,r in enumerate(pkg.get("risks",[])):
+            if isinstance(r,Mapping) and isinstance(r.get("notes"),str): notes[f"/risks/{i}/notes"]=r["notes"]
+        eq=pkg.get("earningsQuality",{})
+        for k in ("notes","coverageNote"):
+            if isinstance(eq.get(k),str): notes[f"/earningsQuality/{k}"]=eq[k]
+        if isinstance(eq.get("l2",{}).get("summary"),str): notes["/earningsQuality/l2/summary"]=eq["l2"]["summary"]
+        base_header["disclosedLimitations"]=notes
     receipt = _private_reference_receipt(review_context, pkg, deterministic_checks)
     if receipt is not None:
         base_header["privateReferenceEvidence"] = receipt

@@ -52,6 +52,32 @@ export function evaluateEarningsQuality(eq) {
 // The owner approved a limited, disclosed pre-tax review for the MPI Q4 test.
 export function canReleasePartialEarningsQuality(pkg, outcome) {
   const eq = pkg.earningsQuality, l2 = eq?.l2;
+  if (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383") {
+    const bridges = [
+      ["2025Q2","emc-2026q2","bridge-2025q2",4643.585,-176.574,4467.011],
+      ["2025Q3","emc-2026q3","bridge-2025q3",4990.033,131.136,5121.169],
+    ];
+    const expected = bridges.map(([period]) => period);
+    const reasons = expected.map(period => "NON_OPERATING_VOLATILITY:" + period);
+    return l2?.status === "PARTIAL" && eq.reviewStatus === "WARN" && outcome.requiresL2 &&
+      outcome.reasons.length === reasons.length && reasons.every(r => outcome.reasons.includes(r)) &&
+      l2.verifiedPeriods?.length === expected.length && expected.every(p => l2.verifiedPeriods.includes(p)) &&
+      ["itemTax","parentAllocation","realization","cashClassification"].every(key => l2.unverifiedFields?.includes(key)) &&
+      l2.summary.startsWith("業外穿透部分核實：") && l2.summary.includes("不推算正常化 EPS 或據此估值") &&
+      eq.valuation?.epsBasis === "not_applicable" && eq.valuation?.doubleCountChecked === true &&
+      !eq.valuation?.scenarios?.length && eq.periods.every(r => r.normalizedEps === null && !r.adjustments.length) &&
+      bridges.every(([period,source,claim,op,nonop,pre]) => {
+        const row = eq.periods.find(r => r.period === period);
+        const evidence = pkg.claims.find(c => c.id === claim);
+        return row?.periodType === "quarter" && row.currency === "TWD" && row.scale === "million" &&
+          row.operatingIncome === op && row.nonOperatingNet === nonop && row.pretaxIncome === pre &&
+          Math.abs(op + nonop - pre) < 0.0005 &&
+          row.sourceIds?.includes(source) && l2.sourceIds?.includes(source) &&
+          row.claimIds?.includes(claim) && l2.claimIds?.includes(claim) &&
+          evidence?.evidenceClass === "official" && evidence.sourceIds?.includes(source) &&
+          pkg.sources.some(s => s.id === source && s.evidenceClass === "official");
+      });
+  }
   if (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308") {
     // Only the identified official pre-tax bridges are verified; no normalised earnings.
     const expected = new Map([

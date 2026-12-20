@@ -1832,7 +1832,10 @@ def recompute_financial_checks(
     checks.extend(recompute_monthly_revenue_checks(pkg, evidence_availability, pkg_rel_file))
     checks.extend(recompute_actual_margin_checks(pkg, evidence_availability, pkg_rel_file))
     checks.extend(recompute_eps_checks(pkg, evidence_availability, pkg_rel_file))
-    if "brokerDerived" in (pkg.get("dashboard") or {}):
+    if pkg.get("company",{}).get("slug")=="emc-2383" and pkg.get("dashboard",{}).get("forecastScenario")=="broker-reference-sensitivity" and broker_root is not None:
+        from .emc_broker_scope import check
+        checks.extend(check(pkg,broker_root,_default_pkg_file(pkg,pkg_rel_file),_build_check))
+    elif "brokerDerived" in (pkg.get("dashboard") or {}):
         from .broker_derived import check_broker_derived
         if broker_root is None:
             checks.append(_build_check(check_id="broker.derived.private_context",category="pe_valuation",

@@ -16,7 +16,7 @@ from .hashing import sha256_bytes, sha256_canonical
 MANIFEST_VERSION = "1.0.0"
 MANIFEST_NAME = "source-locations.json"
 ALLOWED_ACCESS = {"public", "restricted", "internal"}
-ALLOWED_EVIDENCE_SUFFIXES = {".txt", ".pdf", ".md", ".html", ".htm"}
+ALLOWED_EVIDENCE_SUFFIXES = {".txt", ".pdf", ".md", ".html", ".htm", ".json"}
 SOURCE_ID_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+$")
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$")

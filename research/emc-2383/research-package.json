@@ -1,0 +1,1648 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageVersion": "0.1.0",
+  "asOfDate": "2026-12-18",
+  "company": {
+    "id": "emc-2383",
+    "ticker": "2383",
+    "name": "台光電",
+    "market": "TWSE",
+    "slug": "emc-2383",
+    "currency": "TWD",
+    "description": "官方財務證據與尚未完成的研究缺口彙整。"
+  },
+  "report": {
+    "id": "emc-2383-draft",
+    "slug": "emc-2383",
+    "title": "台光電 2383｜實績與預估",
+    "summary": "2026 年 11 月營收 26,512,098 千元，官方年初至今累計 192,211,817 千元。2026Q3 法定基本 EPS 40.47 元。淨利與淨利率採合併口徑；EPS 以歸母淨利為分子。",
+    "thesis": "官方實績與券商預估分列。",
+    "status": "published",
+    "visibility": "listed",
+    "version": "0.1.0",
+    "publishedAt": "2026-12-20"
+  },
+  "thesis": {
+    "summary": "2026 年 11 月營收 26,512,098 千元，官方年初至今累計 192,211,817 千元。2026Q3 法定基本 EPS 40.47 元。淨利與淨利率採合併口徑；EPS 以歸母淨利為分子。",
+    "coreChain": [
+      "官方 EPS 與加權股數",
+      "業外稅前證據",
+      "完整穿透與獨立驗證尚待完成"
+    ],
+    "claimIds": [
+      "eps-2026q3",
+      "bridge-2026q3",
+      "evidence-gaps"
+    ]
+  },
+  "dashboard": {
+    "currentView": "2026Q3 法定基本 EPS 40.47 元。淨利採合併口徑。",
+    "verificationChain": [
+      "官方文件與 Hash",
+      "同期間 EPS 重算",
+      "未解缺口保留",
+      "本版待獨立複核"
+    ],
+    "conclusion": "券商預估僅供情境參考。",
+    "forecastScenario": "broker-reference-sensitivity",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "eps",
+      "label": "法定基本 EPS"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 11,
+      "unitDivisor": 1000,
+      "unitLabel": "新台幣百萬元"
+    },
+    "cagrCards": [],
+    "estimateNote": "共參考 6 份券商報告。三份可比樣本取中位數（至 12/16），不代表市場共識；一份日期取自 PDF 建檔。2028 年僅一份更新，不納入中位數。另三份較早報告只作背景：AI 伺服器與網通需求、玻纖布供給和同業報價、M9／ABF 滲透假設，均非公司財測。 同組中位數的一年預估增幅：137.19%，非歷史成長。",
+    "anonymousBrokerEps": {
+      "asOf": "2026-12-16",
+      "rows": [
+        {
+          "fiscalYear": 2026,
+          "group": "domestic",
+          "sampleCount": 3,
+          "median": 134.21
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "domestic",
+          "sampleCount": 3,
+          "median": 318.33
+        }
+      ]
+    },
+    "brokerEpsSensitivity": {
+      "year": 2027,
+      "eps": [
+        268.89,
+        318.33,
+        350.56
+      ],
+      "multiples": [
+        12,
+        15,
+        18
+      ],
+      "note": "EPS 採三份可比券商樣本的最低值、中位數及最高值。12、15、18 倍為自行設定的敏感度假設，不是歷史區間、券商共識、目標價或投資建議。"
+    }
+  },
+  "actuals": [
+    {
+      "id": "actual-2022fy",
+      "period": "2022FY",
+      "fiscalYear": 2022,
+      "quarter": null,
+      "revenue": 38672.549,
+      "grossProfit": 9710.062,
+      "grossMargin": 25.1084,
+      "operatingIncome": 6225.247,
+      "operatingMargin": 16.0973,
+      "netIncome": 5076.24,
+      "netMargin": 13.1262,
+      "eps": 15.24,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 5072874,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2023q4",
+          "location": "PDF p.42; 2022FY; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 332918,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2023q4",
+          "location": "PDF p.42; 2022FY; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2023q4"
+      ],
+      "claimIds": [
+        "eps-2022fy",
+        "bridge-2022fy"
+      ]
+    },
+    {
+      "id": "actual-2023fy",
+      "period": "2023FY",
+      "fiscalYear": 2023,
+      "quarter": null,
+      "revenue": 41296.217,
+      "grossProfit": 11332.715,
+      "grossMargin": 27.4425,
+      "operatingIncome": 7345.991,
+      "operatingMargin": 17.7885,
+      "netIncome": 5488.309,
+      "netMargin": 13.2901,
+      "eps": 16.35,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 5488309,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2024q4",
+          "location": "PDF p.48; 2023FY; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 335707,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2024q4",
+          "location": "PDF p.48; 2023FY; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2024q4",
+        "emc-2023q4"
+      ],
+      "claimIds": [
+        "eps-2023fy",
+        "bridge-2023fy"
+      ]
+    },
+    {
+      "id": "actual-2024fy",
+      "period": "2024FY",
+      "fiscalYear": 2024,
+      "quarter": null,
+      "revenue": 64376.727,
+      "grossProfit": 17969.626,
+      "grossMargin": 27.9132,
+      "operatingIncome": 12151.609,
+      "operatingMargin": 18.8758,
+      "netIncome": 9568.985,
+      "netMargin": 14.864,
+      "eps": 27.81,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 9578449,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2025q4",
+          "location": "PDF p.46; 2024FY; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 344458,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2025q4",
+          "location": "PDF p.46; 2024FY; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4",
+        "emc-2024q4"
+      ],
+      "claimIds": [
+        "eps-2024fy",
+        "bridge-2024fy"
+      ]
+    },
+    {
+      "id": "actual-2025fy",
+      "period": "2025FY",
+      "fiscalYear": 2025,
+      "quarter": null,
+      "revenue": 94260.578,
+      "grossProfit": 28119.91,
+      "grossMargin": 29.8321,
+      "operatingIncome": 19108.269,
+      "operatingMargin": 20.2718,
+      "netIncome": 14644.888,
+      "netMargin": 15.5366,
+      "eps": 41.67,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 14648907,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2025q4",
+          "location": "PDF p.46; 2025FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 351568,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2025q4",
+          "location": "PDF p.46; 2025FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4"
+      ],
+      "claimIds": [
+        "eps-2025fy",
+        "bridge-2025fy"
+      ]
+    },
+    {
+      "id": "actual-2025q1",
+      "period": "2025Q1",
+      "fiscalYear": 2025,
+      "quarter": 1,
+      "revenue": 21680.064,
+      "grossProfit": 6590.326,
+      "grossMargin": 30.3981,
+      "operatingIncome": 4539.735,
+      "operatingMargin": 20.9397,
+      "netIncome": 3467.154,
+      "netMargin": 15.9924,
+      "eps": 10.01,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3468900,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q1",
+          "location": "PDF p.25; 2025Q1; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 346660,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q1",
+          "location": "PDF p.25; 2025Q1; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "claimIds": [
+        "eps-2025q1",
+        "bridge-2025q1"
+      ]
+    },
+    {
+      "id": "actual-2025q2",
+      "period": "2025Q2",
+      "fiscalYear": 2025,
+      "quarter": 2,
+      "revenue": 22507.694,
+      "grossProfit": 6829.215,
+      "grossMargin": 30.3417,
+      "operatingIncome": 4643.585,
+      "operatingMargin": 20.6311,
+      "netIncome": 3477.606,
+      "netMargin": 15.4507,
+      "eps": 10.02,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3477879,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q2",
+          "location": "PDF p.25; 2025Q2; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 347145,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q2",
+          "location": "PDF p.25; 2025Q2; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "claimIds": [
+        "eps-2025q2",
+        "bridge-2025q2"
+      ]
+    },
+    {
+      "id": "actual-2025q3",
+      "period": "2025Q3",
+      "fiscalYear": 2025,
+      "quarter": 3,
+      "revenue": 25145.642,
+      "grossProfit": 7575.849,
+      "grossMargin": 30.1279,
+      "operatingIncome": 4990.033,
+      "operatingMargin": 19.8445,
+      "netIncome": 3964.069,
+      "netMargin": 15.7644,
+      "eps": 11.19,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3965068,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 354410,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "claimIds": [
+        "eps-2025q3",
+        "bridge-2025q3"
+      ]
+    },
+    {
+      "id": "actual-2026q1",
+      "period": "2026Q1",
+      "fiscalYear": 2026,
+      "quarter": 1,
+      "revenue": 33067.261,
+      "grossProfit": 9729.153,
+      "grossMargin": 29.4223,
+      "operatingIncome": 7128.47,
+      "operatingMargin": 21.5575,
+      "netIncome": 5338.777,
+      "netMargin": 16.1452,
+      "eps": 14.9,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 5339793,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q1",
+          "location": "PDF p.25; 2026Q1; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 358321,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q1",
+          "location": "PDF p.25; 2026Q1; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "claimIds": [
+        "eps-2026q1",
+        "bridge-2026q1"
+      ]
+    },
+    {
+      "id": "actual-2026q2",
+      "period": "2026Q2",
+      "fiscalYear": 2026,
+      "quarter": 2,
+      "revenue": 47275.194,
+      "grossProfit": 16002.991,
+      "grossMargin": 33.8507,
+      "operatingIncome": 12733.683,
+      "operatingMargin": 26.9352,
+      "netIncome": 9871.646,
+      "netMargin": 20.8812,
+      "eps": 27.55,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 9873398,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q2",
+          "location": "PDF p.25; 2026Q2; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 358321,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q2",
+          "location": "PDF p.25; 2026Q2; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "claimIds": [
+        "eps-2026q2",
+        "bridge-2026q2"
+      ]
+    },
+    {
+      "id": "actual-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 60884.539,
+      "grossProfit": 22950.787,
+      "grossMargin": 37.6956,
+      "operatingIncome": 18686.564,
+      "operatingMargin": 30.6918,
+      "netIncome": 14499.116,
+      "netMargin": 23.8141,
+      "eps": 40.47,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 14499820,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "emc-2026q3",
+          "location": "PDF p.25; 2026Q3; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 358321,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "emc-2026q3",
+          "location": "PDF p.25; 2026Q3; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "claimIds": [
+        "eps-2026q3",
+        "bridge-2026q3"
+      ]
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "id": "revenue-2026-11",
+      "year": 2026,
+      "month": 11,
+      "revenue": 26512098,
+      "mom": 8.33,
+      "yoy": 226.14,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "official-monthly-2026-11"
+      ]
+    }
+  ],
+  "segments": [],
+  "forecasts": [],
+  "capacity": [],
+  "catalysts": [],
+  "risks": [
+    {
+      "id": "gap-1",
+      "title": "修正版尚待獨立複核",
+      "impact": "仍須查核",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "evidence-gaps"
+      ]
+    },
+    {
+      "id": "gap-2",
+      "title": "逐項稅額尚未核對",
+      "impact": "加分項缺證據，不作正常化 EPS 或估值依據",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "限制：未逐項核實業外稅額，不據以估算正常化 EPS、調整或估值。合併所得稅費用不等於各項目稅額。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "evidence-gaps"
+      ]
+    },
+    {
+      "id": "gap-4",
+      "title": "已實現／未實現拆分尚未核對",
+      "impact": "加分項缺證據，不作正常化 EPS 或估值依據",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "本報告未逐項核實已實現與未實現拆分；官方財報附註 2023 年 p.42–43、2024 年 p.48；不據此推算正常化 EPS 或估值。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "evidence-gaps"
+      ]
+    },
+    {
+      "id": "gap-5",
+      "title": "券商與整份報告仍待發布驗證",
+      "impact": "仍須查核",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "evidence-gaps"
+      ]
+    }
+  ],
+  "signalRules": [],
+  "signalSnapshots": [
+    {
+      "id": "draft-evidence-status",
+      "asOfDate": "2026-12-18",
+      "metric": "evidence_completeness",
+      "status": "red",
+      "valueText": "逐項稅額、已實現與未實現拆分未核實",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "claimIds": [
+        "evidence-gaps"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-1",
+      "type": "summary",
+      "title": "研究摘要",
+      "sortOrder": 1,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "section-2",
+      "type": "financial-table",
+      "title": "法定實績與 EPS",
+      "sortOrder": 2,
+      "payloadRefs": [
+        "actuals"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "section-3",
+      "type": "bridge",
+      "title": "盈餘品質與已定位稅前證據",
+      "sortOrder": 3,
+      "payloadRefs": [
+        "earningsQuality",
+        "claims"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "section-4",
+      "type": "catalysts-risks",
+      "title": "缺口與限制",
+      "sortOrder": 4,
+      "payloadRefs": [
+        "risks"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "section-5",
+      "type": "sources",
+      "title": "官方來源",
+      "sortOrder": 5,
+      "payloadRefs": [
+        "sources"
+      ],
+      "showSources": true
+    },
+    {
+      "id": "section-6",
+      "type": "conclusion",
+      "title": "後續查核",
+      "sortOrder": 6,
+      "payloadRefs": [
+        "thesis"
+      ],
+      "showSources": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "emc-2026q1",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2026Q1 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/273512_115Q1_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv2-%E9%9B%BB%E5%AD%90%E6%9B%B8_IMSv1.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2025Q1",
+        "2026Q1"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：b301ce8515342d6c57bb1ba0b14603df69827188c2e149c47f477f8fec3559b3。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-04-29"
+    },
+    {
+      "id": "emc-2025q4",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2025Q4 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/114/2025Q4.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2024FY",
+        "2025FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：631ba5e313a24a7787989ccda089f8638364b2d2e1e85afb0385644a5ef795f8。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-03-11"
+    },
+    {
+      "id": "emc-2024q4",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2024Q4 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/113/2024Q4.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2023FY",
+        "2024FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：27fbfc3e587a473ddd6dd8a11bc2bbd871f73eeeff3eba825b90dcc49af25cea。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2025-02-25"
+    },
+    {
+      "id": "emc-2023q4",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2023Q4 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/112/2023.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2022FY",
+        "2023FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：caa09236e7b3ce5b09e4fcf4153389db064a8e6e821ce32c0b5eb5e1c1975512。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2024-02-29"
+    },
+    {
+      "id": "emc-2026q2",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2026Q2 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/273512_115Q2_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv1-%E9%9B%BB%E5%AD%90%E6%9B%B8_IMSv1.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2025Q2",
+        "2025YTDQ2",
+        "2026Q2",
+        "2026YTDQ2"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：245b41f9f54c9542ffac64141d546fde0f28d0537d9f36307028b081318e0f20。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-07-29"
+    },
+    {
+      "id": "emc-2026q3",
+      "evidenceClass": "official",
+      "provider": "台光電子材料股份有限公司",
+      "title": "台光電 2026Q3 合併財報",
+      "url": "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/115Q3_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv2-%E9%9B%BB%E5%AD%90%E6%9B%B8.pdf",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2025Q3",
+        "2025YTDQ3",
+        "2026Q3",
+        "2026YTDQ3"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：e96af666cc214d4ab2d54d101b65bf006cc56aaef8b720d1e4ed16c3457d4cd4。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-10-28"
+    },
+    {
+      "id": "official-monthly-twse",
+      "evidenceClass": "official",
+      "provider": "臺灣證券交易所",
+      "title": "每月營業收入彙總表",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "accessedDate": "2026-12-18",
+      "coveredPeriods": [
+        "2026-11"
+      ],
+      "confidence": "medium",
+      "notes": "官方月營收 JSON SHA-256：2b189d647b7f4b910a83b171246efbfb5f93e6c4007092a5eeddeaf43a70a219；出表日 2026-12-17，不當作公司申報日。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "official-monthly-2026-11",
+      "text": "2026-11 合併營收 26,512,098 千元；官方公告本年累計 192,211,817 千元。累計年增 124.71%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "official-monthly-twse"
+      ],
+      "inputClaimIds": [],
+      "confidence": "medium",
+      "method": "用公司代號、報表年月及出表日核對官方月營收資料；累計採來源欄位，非加總已收錄月份。"
+    },
+    {
+      "id": "eps-2022fy",
+      "text": "2022FY 法定基本 EPS 15.24 元；歸母普通股淨利 5,072,874 千元、加權平均普通股 332,918 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2023q4"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.42; 2022FY; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2023fy",
+      "text": "2023FY 法定基本 EPS 16.35 元；歸母普通股淨利 5,488,309 千元、加權平均普通股 335,707 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2024q4",
+        "emc-2023q4"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.48; 2023FY; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2024fy",
+      "text": "2024FY 法定基本 EPS 27.81 元；歸母普通股淨利 9,578,449 千元、加權平均普通股 344,458 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4",
+        "emc-2024q4"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.46; 2024FY; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025fy",
+      "text": "2025FY 法定基本 EPS 41.67 元；歸母普通股淨利 14,648,907 千元、加權平均普通股 351,568 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.46; 2025FY; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q1",
+      "text": "2025Q1 法定基本 EPS 10.01 元；歸母普通股淨利 3,468,900 千元、加權平均普通股 346,660 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2025Q1; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q2",
+      "text": "2025Q2 法定基本 EPS 10.02 元；歸母普通股淨利 3,477,879 千元、加權平均普通股 347,145 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2025Q2; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q3",
+      "text": "2025Q3 法定基本 EPS 11.19 元；歸母普通股淨利 3,965,068 千元、加權平均普通股 354,410 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2025Q3; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025ytdq2",
+      "text": "2025YTDQ2 法定基本 EPS 20.03 元；歸母普通股淨利 6,946,779 千元、加權平均普通股 346,902 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2025YTDQ2; basic-EPS note column 4。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025ytdq3",
+      "text": "2025YTDQ3 法定基本 EPS 31.23 元；歸母普通股淨利 10,911,847 千元、加權平均普通股 349,405 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2025YTDQ3; basic-EPS note column 4。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q1",
+      "text": "2026Q1 法定基本 EPS 14.90 元；歸母普通股淨利 5,339,793 千元、加權平均普通股 358,321 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2026Q1; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q2",
+      "text": "2026Q2 法定基本 EPS 27.55 元；歸母普通股淨利 9,873,398 千元、加權平均普通股 358,321 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2026Q2; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q3",
+      "text": "2026Q3 法定基本 EPS 40.47 元；歸母普通股淨利 14,499,820 千元、加權平均普通股 358,321 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2026Q3; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026ytdq2",
+      "text": "2026YTDQ2 法定基本 EPS 42.46 元；歸母普通股淨利 15,213,191 千元、加權平均普通股 358,321 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2026YTDQ2; basic-EPS note column 3。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026ytdq3",
+      "text": "2026YTDQ3 法定基本 EPS 82.92 元；歸母普通股淨利 29,713,011 千元、加權平均普通股 358,321 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.25; 2026YTDQ3; basic-EPS note column 3。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q1",
+      "text": "2026Q1 官方簡報稅前資料：revenue 33,067,261 千元；grossProfit 9,729,153 千元；operatingProfit 7,128,470 千元；nonOperatingNet 65,688 千元；pretaxIncome 7,194,158 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）1,855,381 千元；合併稅前淨利 7,194,158 千元減該費用，勾稽本期合併淨利（8200）5,338,777 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q1",
+      "text": "2025Q1 官方簡報稅前資料：revenue 21,680,064 千元；grossProfit 6,590,326 千元；operatingProfit 4,539,735 千元；nonOperatingNet 127,752 千元；pretaxIncome 4,667,487 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）1,200,333 千元；合併稅前淨利 4,667,487 千元減該費用，勾稽本期合併淨利（8200）3,467,154 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025fy",
+      "text": "2025FY 官方簡報稅前資料：revenue 94,260,578 千元；grossProfit 28,119,910 千元；operatingProfit 19,108,269 千元；nonOperatingNet -232,133 千元；pretaxIncome 18,876,136 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.8；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 8 頁。 同期合併所得稅費用（7950）4,231,248 千元；合併稅前淨利 18,876,136 千元減該費用，勾稽本期合併淨利（8200）14,644,888 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2024fy",
+      "text": "2024FY 官方簡報稅前資料：revenue 64,376,727 千元；grossProfit 17,969,626 千元；operatingProfit 12,151,609 千元；nonOperatingNet -18,678 千元；pretaxIncome 12,132,931 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2025q4",
+        "emc-2024q4"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.8；原表千元。 官方簡報 PDF p.8；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 8 頁。 同期合併所得稅費用（7950）2,563,946 千元；合併稅前淨利 12,132,931 千元減該費用，勾稽本期合併淨利（8200）9,568,985 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2023fy",
+      "text": "2023FY 官方簡報稅前資料：revenue 41,296,217 千元；grossProfit 11,332,715 千元；operatingProfit 7,345,991 千元；nonOperatingNet 73,557 千元；pretaxIncome 7,419,548 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2024q4",
+        "emc-2023q4"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.8；原表千元。 官方簡報 PDF p.8；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 8 頁。 同期合併所得稅費用（7950）1,931,239 千元；合併稅前淨利 7,419,548 千元減該費用，勾稽本期合併淨利（8200）5,488,309 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2022fy",
+      "text": "2022FY 官方簡報稅前資料：revenue 38,672,549 千元；grossProfit 9,710,062 千元；operatingProfit 6,225,247 千元；nonOperatingNet 70,808 千元；pretaxIncome 6,296,055 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2023q4"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.8；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 8 頁。 同期合併所得稅費用（7950）1,219,815 千元；合併稅前淨利 6,296,055 千元減該費用，勾稽本期合併淨利（8200）5,076,240 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q2",
+      "text": "2026Q2 官方簡報稅前資料：revenue 47,275,194 千元；grossProfit 16,002,991 千元；operatingProfit 12,733,683 千元；nonOperatingNet 51,568 千元；pretaxIncome 12,785,251 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）2,913,605 千元；合併稅前淨利 12,785,251 千元減該費用，勾稽本期合併淨利（8200）9,871,646 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q2",
+      "text": "2025Q2 官方簡報稅前資料：revenue 22,507,694 千元；grossProfit 6,829,215 千元；operatingProfit 4,643,585 千元；nonOperatingNet -176,574 千元；pretaxIncome 4,467,011 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）989,405 千元；合併稅前淨利 4,467,011 千元減該費用，勾稽本期合併淨利（8200）3,477,606 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026ytdq2",
+      "text": "2026YTDQ2 官方簡報稅前資料：revenue 80,342,455 千元；grossProfit 25,732,144 千元；operatingProfit 19,862,153 千元；nonOperatingNet 117,256 千元；pretaxIncome 19,979,409 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）4,768,986 千元；合併稅前淨利 19,979,409 千元減該費用，勾稽本期合併淨利（8200）15,210,423 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025ytdq2",
+      "text": "2025YTDQ2 官方簡報稅前資料：revenue 44,187,758 千元；grossProfit 13,419,541 千元；operatingProfit 9,183,320 千元；nonOperatingNet -48,822 千元；pretaxIncome 9,134,498 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）2,189,738 千元；合併稅前淨利 9,134,498 千元減該費用，勾稽本期合併淨利（8200）6,944,760 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q3",
+      "text": "2026Q3 官方簡報稅前資料：revenue 60,884,539 千元；grossProfit 22,950,787 千元；operatingProfit 18,686,564 千元；nonOperatingNet 16,881 千元；pretaxIncome 18,703,445 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）4,204,329 千元；合併稅前淨利 18,703,445 千元減該費用，勾稽本期合併淨利（8200）14,499,116 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q3",
+      "text": "2025Q3 官方簡報稅前資料：revenue 25,145,642 千元；grossProfit 7,575,849 千元；operatingProfit 4,990,033 千元；nonOperatingNet 131,136 千元；pretaxIncome 5,121,169 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）1,157,100 千元；合併稅前淨利 5,121,169 千元減該費用，勾稽本期合併淨利（8200）3,964,069 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026ytdq3",
+      "text": "2026YTDQ3 官方簡報稅前資料：revenue 141,226,994 千元；grossProfit 48,682,931 千元；operatingProfit 38,548,717 千元；nonOperatingNet 134,137 千元；pretaxIncome 38,682,854 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）8,973,315 千元；合併稅前淨利 38,682,854 千元減該費用，勾稽本期合併淨利（8200）29,709,539 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025ytdq3",
+      "text": "2025YTDQ3 官方簡報稅前資料：revenue 69,333,400 千元；grossProfit 20,995,390 千元；operatingProfit 14,173,353 千元；nonOperatingNet 82,314 千元；pretaxIncome 14,255,667 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "emc-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "官方簡報 PDF p.5；原表千元。 同期欄稅前／合併所得稅費用／合併淨利：官方財報實體第 5 頁。 同期合併所得稅費用（7950）3,346,838 千元；合併稅前淨利 14,255,667 千元減該費用，勾稽本期合併淨利（8200）10,908,829 千元。不是逐項業外所得稅。",
+      "confidence": "medium"
+    },
+    {
+      "id": "evidence-gaps",
+      "text": "修正版待獨立複核。已對照損益表的歸母與非控制權益分攤；業外逐項稅額及已實現／未實現拆分尚未核實，不推算正常化 EPS 或估值。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "emc-2026q1",
+        "emc-2025q4",
+        "emc-2024q4",
+        "emc-2023q4",
+        "emc-2026q2",
+        "emc-2026q3",
+        "official-monthly-twse"
+      ],
+      "inputClaimIds": [
+        "official-monthly-2026-11",
+        "eps-2022fy",
+        "eps-2023fy",
+        "eps-2024fy",
+        "eps-2025fy",
+        "eps-2025q1",
+        "eps-2025q2",
+        "eps-2025q3",
+        "eps-2025ytdq2",
+        "eps-2025ytdq3",
+        "eps-2026q1",
+        "eps-2026q2",
+        "eps-2026q3",
+        "eps-2026ytdq2",
+        "eps-2026ytdq3",
+        "bridge-2026q1",
+        "bridge-2025q1",
+        "bridge-2025fy",
+        "bridge-2024fy",
+        "bridge-2023fy",
+        "bridge-2022fy",
+        "bridge-2026q2",
+        "bridge-2025q2",
+        "bridge-2026ytdq2",
+        "bridge-2025ytdq2",
+        "bridge-2026q3",
+        "bridge-2025q3",
+        "bridge-2026ytdq3",
+        "bridge-2025ytdq3"
+      ],
+      "method": "對照機器擷取範圍與未完成步驟；不是獨立審查結論。",
+      "confidence": "low"
+    }
+  ],
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewer": "deterministic EQ-01 draft completeness check; independent review NOT_RUN",
+    "reviewedAt": "2026-12-18",
+    "coverageNote": "已核對可取得的法定數字與稅前橋接；逐項業外稅額、已實現與未實現拆分未核實，不估正常化 EPS。 14 期合併所得稅費用均以同期合併綜合損益表核對，與各業外項目稅額及歸母淨利分開。",
+    "periods": [
+      {
+        "id": "eq-2022fy",
+        "period": "2022FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 38672.549,
+        "operatingIncome": 6225.247,
+        "nonOperatingNet": 70.808,
+        "pretaxIncome": 6296.055,
+        "incomeTax": 1219.815,
+        "netIncomeAttributable": 5072.874,
+        "reportedEps": 15.24,
+        "normalizedEps": null,
+        "weightedAverageShares": 332.918,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2023q4"
+        ],
+        "claimIds": [
+          "eps-2022fy",
+          "bridge-2022fy"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2023fy",
+        "period": "2023FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 41296.217,
+        "operatingIncome": 7345.991,
+        "nonOperatingNet": 73.557,
+        "pretaxIncome": 7419.548,
+        "incomeTax": 1931.239,
+        "netIncomeAttributable": 5488.309,
+        "reportedEps": 16.35,
+        "normalizedEps": null,
+        "weightedAverageShares": 335.707,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2024q4",
+          "emc-2023q4"
+        ],
+        "claimIds": [
+          "eps-2023fy",
+          "bridge-2023fy"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2024fy",
+        "period": "2024FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 64376.727,
+        "operatingIncome": 12151.609,
+        "nonOperatingNet": -18.678,
+        "pretaxIncome": 12132.931,
+        "incomeTax": 2563.946,
+        "netIncomeAttributable": 9578.449,
+        "reportedEps": 27.81,
+        "normalizedEps": null,
+        "weightedAverageShares": 344.458,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2025q4",
+          "emc-2024q4"
+        ],
+        "claimIds": [
+          "eps-2024fy",
+          "bridge-2024fy"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025fy",
+        "period": "2025FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 94260.578,
+        "operatingIncome": 19108.269,
+        "nonOperatingNet": -232.133,
+        "pretaxIncome": 18876.136,
+        "incomeTax": 4231.248,
+        "netIncomeAttributable": 14648.907,
+        "reportedEps": 41.67,
+        "normalizedEps": null,
+        "weightedAverageShares": 351.568,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2025q4"
+        ],
+        "claimIds": [
+          "eps-2025fy",
+          "bridge-2025fy"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025q1",
+        "period": "2025Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 21680.064,
+        "operatingIncome": 4539.735,
+        "nonOperatingNet": 127.752,
+        "pretaxIncome": 4667.487,
+        "incomeTax": 1200.333,
+        "netIncomeAttributable": 3468.9,
+        "reportedEps": 10.01,
+        "normalizedEps": null,
+        "weightedAverageShares": 346.66,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q1"
+        ],
+        "claimIds": [
+          "eps-2025q1",
+          "bridge-2025q1"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025q2",
+        "period": "2025Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 22507.694,
+        "operatingIncome": 4643.585,
+        "nonOperatingNet": -176.574,
+        "pretaxIncome": 4467.011,
+        "incomeTax": 989.405,
+        "netIncomeAttributable": 3477.879,
+        "reportedEps": 10.02,
+        "normalizedEps": null,
+        "weightedAverageShares": 347.145,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q2"
+        ],
+        "claimIds": [
+          "eps-2025q2",
+          "bridge-2025q2"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025q3",
+        "period": "2025Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 25145.642,
+        "operatingIncome": 4990.033,
+        "nonOperatingNet": 131.136,
+        "pretaxIncome": 5121.169,
+        "incomeTax": 1157.1,
+        "netIncomeAttributable": 3965.068,
+        "reportedEps": 11.19,
+        "normalizedEps": null,
+        "weightedAverageShares": 354.41,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q3"
+        ],
+        "claimIds": [
+          "eps-2025q3",
+          "bridge-2025q3"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025ytdq2",
+        "period": "2025YTDQ2",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 44187.758,
+        "operatingIncome": 9183.32,
+        "nonOperatingNet": -48.822,
+        "pretaxIncome": 9134.498,
+        "incomeTax": 2189.738,
+        "netIncomeAttributable": 6946.779,
+        "reportedEps": 20.03,
+        "normalizedEps": null,
+        "weightedAverageShares": 346.902,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q2"
+        ],
+        "claimIds": [
+          "eps-2025ytdq2",
+          "bridge-2025ytdq2"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025ytdq3",
+        "period": "2025YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 69333.4,
+        "operatingIncome": 14173.353,
+        "nonOperatingNet": 82.314,
+        "pretaxIncome": 14255.667,
+        "incomeTax": 3346.838,
+        "netIncomeAttributable": 10911.847,
+        "reportedEps": 31.23,
+        "normalizedEps": null,
+        "weightedAverageShares": 349.405,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q3"
+        ],
+        "claimIds": [
+          "eps-2025ytdq3",
+          "bridge-2025ytdq3"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026q1",
+        "period": "2026Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 33067.261,
+        "operatingIncome": 7128.47,
+        "nonOperatingNet": 65.688,
+        "pretaxIncome": 7194.158,
+        "incomeTax": 1855.381,
+        "netIncomeAttributable": 5339.793,
+        "reportedEps": 14.9,
+        "normalizedEps": null,
+        "weightedAverageShares": 358.321,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q1"
+        ],
+        "claimIds": [
+          "eps-2026q1",
+          "bridge-2026q1"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026q2",
+        "period": "2026Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 47275.194,
+        "operatingIncome": 12733.683,
+        "nonOperatingNet": 51.568,
+        "pretaxIncome": 12785.251,
+        "incomeTax": 2913.605,
+        "netIncomeAttributable": 9873.398,
+        "reportedEps": 27.55,
+        "normalizedEps": null,
+        "weightedAverageShares": 358.321,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q2"
+        ],
+        "claimIds": [
+          "eps-2026q2",
+          "bridge-2026q2"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 60884.539,
+        "operatingIncome": 18686.564,
+        "nonOperatingNet": 16.881,
+        "pretaxIncome": 18703.445,
+        "incomeTax": 4204.329,
+        "netIncomeAttributable": 14499.82,
+        "reportedEps": 40.47,
+        "normalizedEps": null,
+        "weightedAverageShares": 358.321,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q3"
+        ],
+        "claimIds": [
+          "eps-2026q3",
+          "bridge-2026q3"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026ytdq2",
+        "period": "2026YTDQ2",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 80342.455,
+        "operatingIncome": 19862.153,
+        "nonOperatingNet": 117.256,
+        "pretaxIncome": 19979.409,
+        "incomeTax": 4768.986,
+        "netIncomeAttributable": 15213.191,
+        "reportedEps": 42.46,
+        "normalizedEps": null,
+        "weightedAverageShares": 358.321,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q2"
+        ],
+        "claimIds": [
+          "eps-2026ytdq2",
+          "bridge-2026ytdq2"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026ytdq3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 141226.994,
+        "operatingIncome": 38548.717,
+        "nonOperatingNet": 134.137,
+        "pretaxIncome": 38682.854,
+        "incomeTax": 8973.315,
+        "netIncomeAttributable": 29713.011,
+        "reportedEps": 82.92,
+        "normalizedEps": null,
+        "weightedAverageShares": 358.321,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "emc-2026q3"
+        ],
+        "claimIds": [
+          "eps-2026ytdq3",
+          "bridge-2026ytdq3"
+        ],
+        "normalizationNote": "整體淨利分攤已勾稽；業外各項的稅額、歸母貢獻和已實現／未實現拆分未核實，不推算正常化 EPS。"
+      }
+    ],
+    "qualitativeFlags": [],
+    "l2": {
+      "status": "PARTIAL",
+      "summary": "業外穿透部分核實：2025Q2、2025Q3 稅前橋接已對照 2026Q2、2026Q3 官方財報的同期欄（各第 5 頁）。損益表整體淨利歸屬已另行勾稽；各業外項目稅額、歸母分配、已實現／未實現拆分及現金分類尚未核實，不推算正常化 EPS 或據此估值。",
+      "sourceIds": [
+        "emc-2026q2",
+        "emc-2026q3"
+      ],
+      "claimIds": [
+        "bridge-2025q2",
+        "bridge-2025q3",
+        "evidence-gaps"
+      ],
+      "verifiedPeriods": [
+        "2025Q2",
+        "2025Q3"
+      ],
+      "unverifiedFields": [
+        "itemTax",
+        "parentAllocation",
+        "realization",
+        "cashClassification"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "未提出估值、目標價或正常化 EPS；無調整可重複扣減。"
+    },
+    "notes": "reviewedAt 為本次確定性機器檢查日期，不是獨立審查日期。未證明實現分類的稅前項目保留於 claims 與 normalizationNote，不假填 adjustments 的分類、稅額或 EPS 影響。"
+  }
+}
