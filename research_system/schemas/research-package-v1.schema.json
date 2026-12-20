@@ -259,6 +259,17 @@
             }
           }
         },
+        "brokerEpsSensitivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["year", "eps", "multiples", "note"],
+          "properties": {
+            "year": {"type":"integer","minimum":2000,"maximum":2100},
+            "eps": {"type":"array","minItems":3,"maxItems":3,"uniqueItems":true,"items":{"type":"number","exclusiveMinimum":0}},
+            "multiples": {"type":"array","minItems":3,"maxItems":3,"uniqueItems":true,"items":{"type":"number","exclusiveMinimum":0,"maximum":200}},
+            "note": {"type":"string","minLength":12,"maxLength":300}
+          }
+        },
         "anonymousBrokerEps": {
           "type": "object",
           "additionalProperties": false,

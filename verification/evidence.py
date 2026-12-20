@@ -286,6 +286,12 @@ def inspect_sources_and_evidence(
                     extracted_text = extract_pdf_text(matched_file)
                 elif matched_file.suffix.lower() in (".html", ".htm"):
                     extracted_text = extract_html_text(matched_file)
+                elif matched_file.suffix.lower() == ".json":
+                    import json
+                    parsed = json.loads(raw_bytes.decode("utf-8-sig"))
+                    if not isinstance(parsed, (dict, list)) or not parsed:
+                        raise ValueError("Invalid or empty JSON evidence")
+                    extracted_text = raw_bytes.decode("utf-8-sig").strip()
                 else:
                     extracted_text = raw_bytes.decode("utf-8", errors="replace").strip()
                 text_hash = sha256_text(extracted_text)

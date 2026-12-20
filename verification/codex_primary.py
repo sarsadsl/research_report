@@ -175,7 +175,11 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
     if check.returncode:
         return 1, {"status":"BLOCKED","reason":"Public-source verification failed","modelInvoked":False}
     def review(context, **unused):
-        context = _prepare_cited_public_evidence(slug, context)
+        if slug=="emc-2383":
+            from .emc_review_context import prepare_emc_citations
+            context = prepare_emc_citations(context)
+        else:
+            context = _prepare_cited_public_evidence(slug, context)
         return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
                                 primary_transport_attempts=4 if slug=="delta-2308" and
                                 sha256_canonical(context["package"])==_DELTA_PACKAGE else 2)
