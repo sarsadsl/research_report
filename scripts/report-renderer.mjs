@@ -640,12 +640,33 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     pages[6]={section:standardSection("public-actual-notes","公開揭露核對",["claims"]),
       content:module("DISCLOSURE","資料核對重點",bullets(vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text)),"wide")};
     if(vm.dashboard.anonymousBrokerEps){
-      pages[7]={section:standardSection("anonymous-broker-eps",vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
+      const emcScenarioPages = vm.company.slug === "emc-2383";
+      pages[7]={section:standardSection("anonymous-broker-eps",emcScenarioPages || vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",
           (vm.company.slug === "delta-2308" ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps) : "")
           +anonymousBrokerEpsTable(vm.dashboard.anonymousBrokerEps)
-          +(vm.dashboard.brokerEpsSensitivity ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps)+renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,vm.dashboard.brokerEpsSensitivity) : ""),"wide")
+          +(vm.dashboard.brokerEpsSensitivity ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps)+(emcScenarioPages ? "" : renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,vm.dashboard.brokerEpsSensitivity)) : ""),"wide")
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
+      if (emcScenarioPages) {
+        const sensitivity=vm.dashboard.brokerEpsSensitivity;
+        const matrix=renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,sensitivity);
+        if (!matrix) throw new Error("EMC_SCENARIO_MATRIX_MISSING");
+        const {year,eps}=sensitivity;
+        pages[8]={section:standardSection("emc-forecast-range", "券商 EPS 情境與獲利觀察", [], false),
+          content:module("FORECAST", year+"F 每股盈餘情境", table(
+            ["情境","EPS（元）","樣本統計"],
+            makeRows(eps.map((value,i)=>({value,i})),[
+              row=>["低","基準","高"][row.i],row=>num(row.value,2),
+              row=>["樣本最低值","樣本中位數","樣本最高值"][row.i]
+            ]), "emc-eps-range"), "wide")
+          +module("LIMITS","預估口徑與未列數據",bullets([
+            "僅以三份可比較券商預估整理 EPS 區間，不代表公司指引。",
+            "沒有足夠的同口徑資料建立營收、毛利率或淨利三情境，故不填列。",
+            "後續以公司公告的法定基本 EPS 檢視預估兌現程度。"
+          ]),"note")};
+        pages[9]={section:standardSection("emc-eps-pe-matrix", "EPS × 本益比情境矩陣", [], false),
+          content:module("VALUATION","估值敏感度",matrix,"wide")};
+      }
       if (vm.company.slug === "delta-2308" && vm.dashboard.brokerDerived) {
         const derived=vm.dashboard.brokerDerived;
         const emptyIndex=pages.findIndex(page=>page.section.id==="standard-sensitivity");

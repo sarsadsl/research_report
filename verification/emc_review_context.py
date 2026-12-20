@@ -5,13 +5,14 @@ from .gemini_review import GeminiReviewError
 from .hashing import sha256_text
 
 _EMC_HTML = 'c72423dc337a50a13391f25c99aa326995858bd51ed4285e9340e5a1c6dd5ec9'
+_EMC_CHAPTER_REPAIR_HTML = '2cd39fbaf2ef7c0884d8c175ac16f4726e9a56a0730ca49b853a48924625eb98'
 _EMC_CITATIONS = {'emc-2026q1': ('b301ce8515342d6c57bb1ba0b14603df69827188c2e149c47f477f8fec3559b3', (5, 25, 26)), 'emc-2025q4': ('631ba5e313a24a7787989ccda089f8638364b2d2e1e85afb0385644a5ef795f8', (8, 46, 47)), 'emc-2024q4': ('27fbfc3e587a473ddd6dd8a11bc2bbd871f73eeeff3eba825b90dcc49af25cea', (8, 48)), 'emc-2023q4': ('caa09236e7b3ce5b09e4fcf4153389db064a8e6e821ce32c0b5eb5e1c1975512', (8, 42, 43)), 'emc-2026q2': ('245b41f9f54c9542ffac64141d546fde0f28d0537d9f36307028b081318e0f20', (5, 25, 26)), 'emc-2026q3': ('e96af666cc214d4ab2d54d101b65bf006cc56aaef8b720d1e4ed16c3457d4cd4', (5, 25, 26)), 'official-monthly-twse': ('2b189d647b7f4b910a83b171246efbfb5f93e6c4007092a5eeddeaf43a70a219', ())}
 
 def prepare_emc_citations(context):
     def invalid():
         return GeminiReviewError("Exact EMC public evidence missing or changed", code="PUBLIC_PAGE_EVIDENCE_INVALID")
     package=context["package"]
-    if package["company"].get("ticker")!="2383" or context.get("fullReport",{}).get("sha256")!=_EMC_HTML:
+    if package["company"].get("ticker")!="2383" or context.get("fullReport",{}).get("sha256") not in {_EMC_HTML, _EMC_CHAPTER_REPAIR_HTML}:
         raise invalid()
     sources=context["sourceEvidence"]
     if len(sources)!=len(_EMC_CITATIONS) or {s.get("id") for s in sources}!=set(_EMC_CITATIONS):
