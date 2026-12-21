@@ -1,996 +1,758 @@
 {
   "schemaVersion": "1.0.0",
-  "packageVersion": "0.2.0-draft",
-  "asOfDate": "2026-11-13",
+  "packageVersion": "0.1.0",
+  "asOfDate": "2026-12-21",
   "company": {
     "id": "liteon-2301",
     "ticker": "2301",
-    "market": "TW",
     "name": "光寶科",
+    "market": "TW",
     "slug": "liteon-2301",
-    "sector": "電源供應器／電子零組件",
-    "industry": "高瓦數 PSU／BBU／Power Rack／液冷",
     "currency": "TWD",
-    "description": "CSP AI機櫃需求 → 8.5kW PSU＋BBU → 110kW Power Shelf → 800VDC Power Rack → 產品組合與出貨擴張 → 毛利／營益率 → 擴產資本效率。2027F機櫃認列節奏是券商差距根源。"
+    "description": "電源管理、雲端運算與光電零組件供應商。"
   },
   "report": {
-    "id": "liteon-report-20261113-draft",
-    "title": "光寶科（2301）｜AI電力基建與盈餘品質標準Full Report（待審）",
+    "id": "liteon-2301-draft",
     "slug": "liteon-2301",
-    "summary": "2026Q3營收574.03億元、EPS3.27、毛利率25.9%、營益率15.1%；2026/10營收200.71億元。2027F EPS元大17.93元、凱基14.75元、華南14.63元，分歧反映新CSP與Power Rack交貨時點。",
-    "thesis": "CSP AI機櫃需求 → 8.5kW PSU＋BBU → 110kW Power Shelf → 800VDC Power Rack → 產品組合與出貨擴張 → 毛利／營益率 → 擴產資本效率。2027F機櫃認列節奏是券商差距根源。",
-    "status": "draft",
-    "visibility": "unlisted",
-    "version": "0.2.0"
+    "title": "光寶科 2301｜實績、券商預估與現金流",
+    "summary": "2026 年 11 月營收 220.05 億元，年增 54.46%；前 11 月營收 1,956.35 億元，年增 29.40%。第三季基本 EPS 3.27 元，前三季 8.08 元。2027 年兩份同基礎券商預估分布 14.63–14.75 元；調整後預估獨立揭露，不混算。",
+    "thesis": "營收與獲利均較去年同期增加，但營運現金流沒有同步成長。追蹤重點是電源產品群的放量是否轉成營業現金流，而不只看 EPS。",
+    "status": "published",
+    "visibility": "listed",
+    "version": "0.1.0",
+    "publishedAt": "2026-12-21"
   },
   "thesis": {
-    "summary": "黃燈：AI電源產品升級已反映在獲利，但尚需驗證新CSP、800VDC認證、2027擴產現金流。2026/11元大較08舊版下修2027營收12.6%，提醒缺料與缺電影響並非一次性。2026Q1單季業外占稅前約17.5%，觸發EQ-01 L2；正式版不得在穿透審閱前上架。",
+    "summary": "2026 年 11 月營收 220.05 億元，年增 54.46%；前 11 月營收 1,956.35 億元，年增 29.40%。第三季基本 EPS 3.27 元，前三季 8.08 元。2027 年兩份同基礎券商預估分布 14.63–14.75 元；調整後預估獨立揭露，不混算。",
     "coreChain": [
-      "CSP AI機櫃需求",
-      "8.5kW PSU＋BBU",
-      "110kW Power Shelf",
-      "800VDC Power Rack",
-      "產品組合與出貨擴張",
-      "毛利／營益率",
-      "擴產資本效率。2027F機櫃認列節奏是券商差距根源。"
+      "同期實績與基本 EPS",
+      "現金流與稅前業外",
+      "券商預估分口徑比較"
     ],
     "claimIds": [
-      "liteon-claim-thesis",
-      "liteon-claim-broker",
-      "liteon-claim-quality"
+      "eps-2026q3",
+      "bridge-2026q3",
+      "evidence-gaps",
+      "cashflow-9m-compare",
+      "l2-2025q3-other-gains",
+      "cash-milestones"
     ]
   },
   "dashboard": {
-    "currentView": "2026Q3營收574.03億元、EPS3.27、毛利率25.9%、營益率15.1%；2026/10營收200.71億元。2027F EPS元大17.93元、凱基14.75元、華南14.63元，分歧反映新CSP與Power Rack交貨時點。",
-    "currentThesis": "CSP AI機櫃需求 → 8.5kW PSU＋BBU → 110kW Power Shelf → 800VDC Power Rack → 產品組合與出貨擴張 → 毛利／營益率 → 擴產資本效率。2027F機櫃認列節奏是券商差距根源。",
+    "currentView": "2026 年 11 月營收 220.05 億元，年增 54.46%；前 11 月營收 1,956.35 億元，年增 29.40%。第三季基本 EPS 3.27 元，前三季 8.08 元。2027 年兩份同基礎券商預估分布 14.63–14.75 元；調整後預估獨立揭露，不混算。",
     "verificationChain": [
-      "AI營收占比",
-      "800VDC Power Rack",
-      "雲端業務占比",
-      "EQ-01與現金流"
+      "官方財報定位",
+      "基本 EPS 重算",
+      "預估基礎分開",
+      "同期間損益勾稽"
     ],
-    "conclusion": "黃燈：AI電源產品升級已反映在獲利，但尚需驗證新CSP、800VDC認證、2027擴產現金流。2026/11元大較08舊版下修2027營收12.6%，提醒缺料與缺電影響並非一次性。2026Q1單季業外占稅前約17.5%，觸發EQ-01 L2；正式版不得在穿透審閱前上架。",
-    "forecastScenario": "consensus",
-    "headlineForecastYears": [
-      2027,
-      2028
-    ],
+    "conclusion": "營收與獲利均較去年同期增加，但營運現金流沒有同步成長。追蹤重點是電源產品群的放量是否轉成營業現金流，而不只看 EPS。",
+    "forecastScenario": "broker-reference-sensitivity",
+    "headlineForecastYears": [],
     "focusMetric": {
-      "field": "grossMargin",
-      "label": "毛利率"
+      "field": "eps",
+      "label": "法定基本 EPS"
     },
     "monthlyRevenue": {
       "focusYear": 2026,
-      "cumulativeThroughMonth": 10,
-      "unitDivisor": 100,
-      "unitLabel": "億元"
+      "cumulativeThroughMonth": 11,
+      "unitDivisor": 1000,
+      "unitLabel": "新台幣百萬元"
     },
-    "cagrCards": [
-      {
-        "field": "revenue",
-        "label": "2025A至2027F營收成長（研究情境）",
-        "baseYear": 2025,
-        "targetYear": 2027,
-        "baseValue": 166084.859,
-        "years": 2
-      },
-      {
-        "field": "eps",
-        "label": "2025A至2027F EPS成長（研究情境）",
-        "baseYear": 2025,
-        "targetYear": 2027,
-        "baseValue": 6.64,
-        "years": 2
-      }
-    ],
-    "estimateNote": "2027F EPS元大11/02 17.93，2027營收3170億元、毛利26.9%、目標350；凱基10/30 EPS14.75、營收2887.4億元、毛利27.2%、目標295；華南11/02 EPS14.63、營收2446.8億元、毛利27.8%、目標278。元大8/03舊版 EPS18.94 → 11/02下修17.93；營收3627.3→3170億元。2028凱基估EPS21.55。所有為單家券商、非同日共識；bear/consensus/bull僅為本研究情境。800VDC樣機非已量產。"
+    "cagrCards": [],
+    "estimateNote": "參考 5 份券商報告、3 家機構；每家僅取最新版本，2 份舊版只比較修訂。2026／2027 年兩份一般 EPS 估值取中位數，樣本日期為 10/30、11/02，非同日或市場共識。另 1 家於 12/16 的調整後 EPS 為 11.88／17.40／25.70 元，單獨列示、不混入。2028 年一般 EPS 21.55 元僅 1 家，單列參考、不算中位數。",
+    "anonymousBrokerEps": {
+      "asOf": "2026-12-16",
+      "rows": [
+        {
+          "fiscalYear": 2026,
+          "group": "domestic",
+          "sampleCount": 2,
+          "median": 10.87
+        },
+        {
+          "fiscalYear": 2027,
+          "group": "domestic",
+          "sampleCount": 2,
+          "median": 14.69
+        }
+      ]
+    },
+    "brokerEpsSensitivity": {
+      "year": 2027,
+      "eps": [
+        14.63,
+        14.69,
+        14.75
+      ],
+      "multiples": [
+        16,
+        18,
+        20
+      ],
+      "note": "兩份一般 EPS 的最低值、兩數平均及最高值，並非完整風險區間。16／18／20 倍為本報告試算假設，不是目標價、公司指引或投資建議；調整後 EPS 不帶入。"
+    }
   },
   "actuals": [
     {
-      "id": "liteon-a-2025FY",
+      "id": "actual-2022fy",
+      "period": "2022FY",
+      "fiscalYear": 2022,
+      "quarter": null,
+      "revenue": 173456.216,
+      "grossProfit": 33262.432,
+      "grossMargin": 19.1763,
+      "operatingIncome": 15072.86,
+      "operatingMargin": 8.6897,
+      "netIncome": 14187.403,
+      "netMargin": 8.1792,
+      "eps": 6.19,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 14151016,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2023fy",
+          "location": "PDF p.67; 2022FY; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2285001,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2023fy",
+          "location": "PDF p.67; 2022FY; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2023fy"
+      ],
+      "claimIds": [
+        "eps-2022fy",
+        "bridge-2022fy"
+      ]
+    },
+    {
+      "id": "actual-2023fy",
+      "period": "2023FY",
+      "fiscalYear": 2023,
+      "quarter": null,
+      "revenue": 148333.455,
+      "grossProfit": 32668.082,
+      "grossMargin": 22.0234,
+      "operatingIncome": 14516.276,
+      "operatingMargin": 9.7862,
+      "netIncome": 14598.787,
+      "netMargin": 9.8419,
+      "eps": 6.36,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 14570616,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2023fy",
+          "location": "PDF p.67; 2023FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2289246,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2023fy",
+          "location": "PDF p.67; 2023FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2023fy",
+        "liteon-2024fy"
+      ],
+      "claimIds": [
+        "eps-2023fy",
+        "bridge-2023fy"
+      ]
+    },
+    {
+      "id": "actual-2024fy",
+      "period": "2024FY",
+      "fiscalYear": 2024,
+      "quarter": null,
+      "revenue": 137133.894,
+      "grossProfit": 29629.731,
+      "grossMargin": 21.6064,
+      "operatingIncome": 12933.933,
+      "operatingMargin": 9.4316,
+      "netIncome": 11960.496,
+      "netMargin": 8.7218,
+      "eps": 5.21,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 11941951,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2024fy",
+          "location": "PDF p.69; 2024FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2291746,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2024fy",
+          "location": "PDF p.70; 2024FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2024fy",
+        "liteon-2025fy"
+      ],
+      "claimIds": [
+        "eps-2024fy",
+        "bridge-2024fy"
+      ]
+    },
+    {
+      "id": "actual-2024q3",
+      "period": "2024Q3",
+      "fiscalYear": 2024,
+      "quarter": 3,
+      "revenue": 36773.082,
+      "grossProfit": 8251.428,
+      "grossMargin": 22.4388,
+      "operatingIncome": 3924.892,
+      "operatingMargin": 10.6733,
+      "netIncome": 3392.036,
+      "netMargin": 9.2242,
+      "eps": 1.48,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3390131,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2025q3",
+          "location": "PDF p.43; 2024Q3; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2291757,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2025q3",
+          "location": "PDF p.43; 2024Q3; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3"
+      ],
+      "claimIds": [
+        "eps-2024q3",
+        "bridge-2024q3"
+      ]
+    },
+    {
+      "id": "actual-2025fy",
       "period": "2025FY",
       "fiscalYear": 2025,
       "quarter": null,
       "revenue": 166084.859,
       "grossProfit": 38039.258,
-      "grossMargin": 22.9,
+      "grossMargin": 22.9035,
       "operatingIncome": 16737.802,
-      "operatingMargin": 10.08,
-      "netIncome": 15115.934,
-      "netMargin": 9.1,
+      "operatingMargin": 10.0779,
+      "netIncome": 15111.794,
+      "netMargin": 9.0988,
       "eps": 6.64,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 15115934,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2025fy",
+          "location": "PDF p.67; 2025FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2275495,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2025fy",
+          "location": "PDF p.67; 2025FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial"
+        "liteon-2025fy"
       ],
       "claimIds": [
-        "liteon-claim-actual"
+        "eps-2025fy",
+        "bridge-2025fy"
       ]
     },
     {
-      "id": "liteon-a-2025Q4",
-      "period": "2025Q4",
+      "id": "actual-2025q1",
+      "period": "2025Q1",
       "fiscalYear": 2025,
-      "quarter": 4,
-      "revenue": 44356,
-      "grossProfit": 9633,
-      "grossMargin": 21.72,
-      "operatingIncome": 4653,
-      "operatingMargin": 10.49,
-      "netIncome": 3860,
-      "netMargin": 8.7,
-      "eps": 1.7,
+      "quarter": 1,
+      "revenue": 36416.56,
+      "grossProfit": 8221.769,
+      "grossMargin": 22.577,
+      "operatingIncome": 3675.275,
+      "operatingMargin": 10.0923,
+      "netIncome": 3455.105,
+      "netMargin": 9.4877,
+      "eps": 1.51,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3455561,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2026q1",
+          "location": "PDF p.42; 2025Q1; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2291757,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2026q1",
+          "location": "PDF p.42; 2025Q1; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial"
+        "liteon-2026q1"
       ],
       "claimIds": [
-        "liteon-claim-actual"
+        "eps-2025q1",
+        "bridge-2025q1"
       ]
     },
     {
-      "id": "liteon-a-2026Q1",
+      "id": "actual-2025q2",
+      "period": "2025Q2",
+      "fiscalYear": 2025,
+      "quarter": 2,
+      "revenue": 40421.376,
+      "grossProfit": 8941.941,
+      "grossMargin": 22.1218,
+      "operatingIncome": 3726.646,
+      "operatingMargin": 9.2195,
+      "netIncome": 3154.115,
+      "netMargin": 7.8031,
+      "eps": 1.39,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3155195,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2026q2",
+          "location": "PDF p.45; 2025Q2; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2275502,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2026q2",
+          "location": "PDF p.45; 2025Q2; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "claimIds": [
+        "eps-2025q2",
+        "bridge-2025q2"
+      ]
+    },
+    {
+      "id": "actual-2025q3",
+      "period": "2025Q3",
+      "fiscalYear": 2025,
+      "quarter": 3,
+      "revenue": 44890.506,
+      "grossProfit": 11242.713,
+      "grossMargin": 25.0447,
+      "operatingIncome": 4682.782,
+      "operatingMargin": 10.4316,
+      "netIncome": 4644.638,
+      "netMargin": 10.3466,
+      "eps": 2.05,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 4645287,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2025q3",
+          "location": "PDF p.43; 2025Q3; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2267538,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2025q3",
+          "location": "PDF p.43; 2025Q3; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3",
+        "liteon-2026q3"
+      ],
+      "claimIds": [
+        "eps-2025q3",
+        "bridge-2025q3"
+      ]
+    },
+    {
+      "id": "actual-2026q1",
       "period": "2026Q1",
       "fiscalYear": 2026,
       "quarter": 1,
       "revenue": 43407.292,
       "grossProfit": 9402.933,
-      "grossMargin": 21.66,
+      "grossMargin": 21.6621,
       "operatingIncome": 4099.305,
-      "operatingMargin": 9.44,
-      "netIncome": 3775.414,
-      "netMargin": 8.7,
+      "operatingMargin": 9.4438,
+      "netIncome": 3774.659,
+      "netMargin": 8.6959,
       "eps": 1.66,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3775414,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2026q1",
+          "location": "PDF p.42; 2026Q1; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2267538,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2026q1",
+          "location": "PDF p.42; 2026Q1; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial"
+        "liteon-2026q1"
       ],
       "claimIds": [
-        "liteon-claim-actual"
+        "eps-2026q1",
+        "bridge-2026q1"
       ]
     },
     {
-      "id": "liteon-a-2026Q2",
+      "id": "actual-2026q2",
       "period": "2026Q2",
       "fiscalYear": 2026,
       "quarter": 2,
       "revenue": 52703.454,
       "grossProfit": 14348.457,
-      "grossMargin": 27.22,
+      "grossMargin": 27.2249,
       "operatingIncome": 8202.55,
-      "operatingMargin": 15.56,
-      "netIncome": 7115.83,
-      "netMargin": 13.5,
+      "operatingMargin": 15.5636,
+      "netIncome": 7119.887,
+      "netMargin": 13.5093,
       "eps": 3.14,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 7115830,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2026q2",
+          "location": "PDF p.45; 2026Q2; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2268651,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2026q2",
+          "location": "PDF p.45; 2026Q2; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial"
+        "liteon-2026q2"
       ],
       "claimIds": [
-        "liteon-claim-actual"
+        "eps-2026q2",
+        "bridge-2026q2"
       ]
     },
     {
-      "id": "liteon-a-2026Q3",
+      "id": "actual-2026q3",
       "period": "2026Q3",
       "fiscalYear": 2026,
       "quarter": 3,
       "revenue": 57403.018,
       "grossProfit": 14866.698,
-      "grossMargin": 25.9,
+      "grossMargin": 25.8988,
       "operatingIncome": 8655.453,
-      "operatingMargin": 15.08,
-      "netIncome": 7429.346,
-      "netMargin": 12.94,
+      "operatingMargin": 15.0784,
+      "netIncome": 7448.89,
+      "netMargin": 12.9765,
       "eps": 3.27,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 7429346,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "liteon-2026q3",
+          "location": "PDF p.46; 2026Q3; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 2269104,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "liteon-2026q3",
+          "location": "PDF p.46; 2026Q3; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
       "currency": "TWD",
       "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial"
+        "liteon-2026q3"
       ],
       "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-a-2026YTD",
-      "period": "2026YTD",
-      "fiscalYear": 2026,
-      "quarter": null,
-      "revenue": 153513.764,
-      "grossProfit": 38618.088,
-      "grossMargin": 25.16,
-      "operatingIncome": 20957.308,
-      "operatingMargin": 13.65,
-      "netIncome": 18320.59,
-      "netMargin": 11.93,
-      "eps": 8.08,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-financial"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
+        "eps-2026q3",
+        "bridge-2026q3"
       ]
     }
   ],
   "monthlyRevenue": [
     {
-      "id": "liteon-m-01",
+      "id": "revenue-2026-11",
       "year": 2026,
-      "month": 1,
-      "revenue": 14112,
-      "mom": -5.3,
-      "yoy": 16.2,
+      "month": 11,
+      "revenue": 22004825,
+      "mom": 9.63,
+      "yoy": 54.46,
       "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
+      "scale": "thousand",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-monthly"
+        "official-monthly-twse"
       ],
       "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-02",
-      "year": 2026,
-      "month": 2,
-      "revenue": 12812,
-      "mom": -9.2,
-      "yoy": 17.4,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-03",
-      "year": 2026,
-      "month": 3,
-      "revenue": 16484,
-      "mom": 28.7,
-      "yoy": 23.4,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-04",
-      "year": 2026,
-      "month": 4,
-      "revenue": 16695,
-      "mom": 1.3,
-      "yoy": 24.5,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-05",
-      "year": 2026,
-      "month": 5,
-      "revenue": 17354,
-      "mom": 4,
-      "yoy": 29.6,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-06",
-      "year": 2026,
-      "month": 6,
-      "revenue": 18656,
-      "mom": 7.5,
-      "yoy": 37,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-07",
-      "year": 2026,
-      "month": 7,
-      "revenue": 19006,
-      "mom": 1.9,
-      "yoy": 37.6,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-08",
-      "year": 2026,
-      "month": 8,
-      "revenue": 19592,
-      "mom": 3.1,
-      "yoy": 25.2,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-09",
-      "year": 2026,
-      "month": 9,
-      "revenue": 18848,
-      "mom": -3.8,
-      "yoy": 22.1,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
-      ]
-    },
-    {
-      "id": "liteon-m-10",
-      "year": 2026,
-      "month": 10,
-      "revenue": 20071,
-      "mom": 6.5,
-      "yoy": 32,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-monthly"
-      ],
-      "claimIds": [
-        "liteon-claim-actual"
+        "official-monthly-2026-11"
       ]
     }
   ],
-  "segments": [
-    {
-      "id": "liteon-seg-0",
-      "period": "2026Q3",
-      "segment": "資訊與消費性電子",
-      "revenue": null,
-      "share": 27,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-yuanta-nov"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    },
-    {
-      "id": "liteon-seg-1",
-      "period": "2026Q3",
-      "segment": "雲端及物聯網",
-      "revenue": null,
-      "share": 59,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-yuanta-nov"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    },
-    {
-      "id": "liteon-seg-2",
-      "period": "2026Q3",
-      "segment": "光電／車用",
-      "revenue": null,
-      "share": 14,
-      "isEstimate": false,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-yuanta-nov"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    }
-  ],
-  "forecasts": [
-    {
-      "id": "liteon-f-2027-bear",
-      "fiscalYear": 2027,
-      "scenario": "bear",
-      "revenue": 244680,
-      "grossMargin": 27.8,
-      "netIncome": 33298,
-      "eps": 14.63,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "liteon-f-2027-consensus",
-      "fiscalYear": 2027,
-      "scenario": "consensus",
-      "revenue": 288740,
-      "grossMargin": 27.2,
-      "netIncome": 33571,
-      "eps": 14.75,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "liteon-f-2027-bull",
-      "fiscalYear": 2027,
-      "scenario": "bull",
-      "revenue": 317000,
-      "grossMargin": 26.9,
-      "netIncome": 40809,
-      "eps": 17.93,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "liteon-f-2028-bear",
-      "fiscalYear": 2028,
-      "scenario": "bear",
-      "revenue": 340000,
-      "grossMargin": 26,
-      "netIncome": 38692,
-      "eps": 17,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "liteon-f-2028-consensus",
-      "fiscalYear": 2028,
-      "scenario": "consensus",
-      "revenue": 386546,
-      "grossMargin": 29,
-      "netIncome": 49048,
-      "eps": 21.55,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    },
-    {
-      "id": "liteon-f-2028-bull",
-      "fiscalYear": 2028,
-      "scenario": "bull",
-      "revenue": 420000,
-      "grossMargin": 29.5,
-      "netIncome": 53486,
-      "eps": 23.5,
-      "optoShare": null,
-      "currency": "TWD",
-      "scale": "million",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ],
-      "claimIds": [
-        "liteon-claim-broker"
-      ],
-      "notes": "研究情境（非統計市場共識）；netIncome按EPS×假設約2276百萬股估算；忽略稅率及稀釋股數變動，僅供相對情境。"
-    }
-  ],
-  "capacity": [
-    {
-      "id": "liteon-cap-0",
-      "eventDate": "2026-10-30",
-      "label": "8.5kW PSU＋BBU",
-      "equipment": "Gen3 ASIC 機櫃",
-      "technology": "8.5 kW PSU+BBU",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "production",
-      "notes": "法說及華南報告提及量產；客戶份額未知",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-huanan"
-      ]
-    },
-    {
-      "id": "liteon-cap-1",
-      "eventDate": "2026-10-30",
-      "label": "VR 110kW／Helios 42吋Power Shelf",
-      "equipment": "高功率GPU平台",
-      "technology": "110 kW Power Shelf",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "production",
-      "notes": "量產轉實際收入需後續公司揭露",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-huanan"
-      ]
-    },
-    {
-      "id": "liteon-cap-2",
-      "eventDate": "2026-10-30",
-      "label": "800VDC Power Rack",
-      "equipment": "HVDC電源櫃",
-      "technology": "800 V DC",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "qualification",
-      "notes": "2026Q4樣機；元大預估2027商轉；凱基較保守",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-yuanta-nov"
-      ]
-    },
-    {
-      "id": "liteon-cap-3",
-      "eventDate": "2026-11-13",
-      "label": "美國德州廠",
-      "equipment": "McKinney電源產線",
-      "technology": "Power Rack / PSU",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "planned",
-      "notes": "華南記載2027Q2試運營；非已量產",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-huanan"
-      ]
-    },
-    {
-      "id": "liteon-cap-4",
-      "eventDate": "2026-11-13",
-      "label": "高雄／越南擴產",
-      "equipment": "高雄二期及越南海防",
-      "technology": "PSU/BBU",
-      "deltaUnits": null,
-      "baseUnits": null,
-      "status": "ramp",
-      "notes": "2026 CapEx上調197億元，2027預期增加",
-      "evidenceClass": "third_party_fact",
-      "sourceIds": [
-        "liteon-src-huanan"
-      ]
-    }
-  ],
-  "catalysts": [
-    {
-      "id": "liteon-cat-0",
-      "title": "高瓦數PSU與BBU滲透提高",
-      "impact": "high",
-      "status": "watch",
-      "notes": "產品升級可提升AI電源收入內容價值",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-yuanta-nov",
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-cat-1",
-      "title": "2027 800VDC Power Rack認證",
-      "impact": "high",
-      "status": "watch",
-      "notes": "從樣機轉量產出貨、追蹤客戶正式採購",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-kgi",
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-cat-2",
-      "title": "新CSP客戶拓展",
-      "impact": "high",
-      "status": "watch",
-      "notes": "凱基認為部分明顯貢獻可能至2028",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-kgi",
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-cat-3",
-      "title": "擴產稼動與液冷產品",
-      "impact": "medium",
-      "status": "watch",
-      "notes": "若良率、稼動跟進營業利益槓桿",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-huanan",
-        "liteon-src-model"
-      ]
-    }
-  ],
+  "segments": [],
+  "forecasts": [],
+  "capacity": [],
+  "catalysts": [],
   "risks": [
     {
-      "id": "liteon-risk-0",
-      "title": "CSP缺電與機櫃供應鏈長短料",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "元大2027營收較08舊版下修12.6%",
+      "id": "ocf-tracking",
+      "title": "營收成長未同步轉成營運現金",
+      "impact": "須觀察營運資金與現金稅",
+      "probability": "待後續財報驗證",
+      "status": "追蹤中",
+      "notes": "以營業現金流及週轉指標驗證，不推定因果。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "liteon-src-yuanta-nov",
-        "liteon-src-model"
+        "liteon-2026q3"
+      ],
+      "claimIds": [
+        "cashflow-9m-compare",
+        "cash-milestones"
       ]
     },
     {
-      "id": "liteon-risk-1",
-      "title": "2026–2027資本支出與折舊",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "2026預算197億元，管理層稱2027更高",
+      "id": "eq-partial",
+      "title": "業外項目稅後影響未拆分",
+      "impact": "不得推算正常化 EPS",
+      "probability": "已確認未完成逐項驗證",
+      "status": "部分核實",
+      "notes": "法定基本 EPS 不因此被替代。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "liteon-src-huanan",
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-risk-2",
-      "title": "2026Q1業外占比超過15%",
-      "impact": "high",
-      "probability": "medium",
-      "status": "watch",
-      "notes": "870.6百萬元／4969.9百萬元≈17.5%，EQ-01 L2需穿透",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-financial",
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-risk-3",
-      "title": "2027券商獲利差距大",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "元大17.93相較華南14.63元高22.6%",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-risk-4",
-      "title": "新客戶試產與正式量產落差",
-      "impact": "high",
-      "probability": "high",
-      "status": "watch",
-      "notes": "樣機出貨不可視為已確認年度收入",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-kgi",
-        "liteon-src-model"
+        "liteon-2026q3"
+      ],
+      "claimIds": [
+        "l2-2025q3-other-gains",
+        "evidence-gaps"
       ]
     }
   ],
-  "signalRules": [
-    {
-      "id": "liteon-rule-0",
-      "metric": "AI營收占比",
-      "greenCondition": "2027已認列AI占比達50%",
-      "yellowCondition": "40%至50%且定義清楚",
-      "redCondition": "低於40%且下修持續",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-rule-1",
-      "metric": "800VDC Power Rack",
-      "greenCondition": "客戶正式量產與採購",
-      "yellowCondition": "送樣驗證",
-      "redCondition": "認證延後逾兩季",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-rule-2",
-      "metric": "雲端業務占比",
-      "greenCondition": "雲端及物聯網持續≥60%",
-      "yellowCondition": "55%–60%",
-      "redCondition": "<50%且毛利同步降",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ]
-    },
-    {
-      "id": "liteon-rule-3",
-      "metric": "EQ-01與現金流",
-      "greenCondition": "L2完成且OCF支持高獲利",
-      "yellowCondition": "關鍵業外／OCF待核對",
-      "redCondition": "L2未完成卻以法定EPS高估值",
-      "weight": 1,
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model"
-      ]
-    }
-  ],
+  "signalRules": [],
   "signalSnapshots": [
     {
-      "id": "liteon-signal-0",
-      "asOfDate": "2026-11-13",
-      "metric": "AI營收占比",
+      "id": "draft-evidence-status",
+      "asOfDate": "2026-12-21",
+      "metric": "evidence_completeness",
       "status": "yellow",
-      "valueText": "華南轉述公司預期2027 AI占比40–50%",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
+      "valueText": "整體合併勾稽完成；業外逐項分類仍不完整。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-financial"
+        "liteon-2023fy",
+        "liteon-2024fy",
+        "liteon-2025fy",
+        "liteon-2025q3",
+        "liteon-2026q3",
+        "liteon-2026q2",
+        "liteon-2026q1",
+        "official-monthly-twse"
       ],
       "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    },
-    {
-      "id": "liteon-signal-1",
-      "asOfDate": "2026-11-13",
-      "metric": "800VDC Power Rack",
-      "status": "yellow",
-      "valueText": "2026Q4樣機出貨，量產待驗證",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-financial"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    },
-    {
-      "id": "liteon-signal-2",
-      "asOfDate": "2026-11-13",
-      "metric": "雲端業務占比",
-      "status": "yellow",
-      "valueText": "2026Q3事業群占比59%",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-financial"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
-      ]
-    },
-    {
-      "id": "liteon-signal-3",
-      "asOfDate": "2026-11-13",
-      "metric": "EQ-01與現金流",
-      "status": "yellow",
-      "valueText": "FY2025及2026Q1觸發L2，未完成",
-      "notes": "研究監測用非買賣建議；必要時等待下季公告驗證",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-financial"
-      ],
-      "claimIds": [
-        "liteon-claim-thesis"
+        "evidence-gaps"
       ]
     }
   ],
   "sections": [
     {
-      "id": "liteon-sec-1",
+      "id": "section-1",
       "type": "summary",
-      "title": "投資主張：已實現進度與反證",
+      "title": "研究摘要",
       "sortOrder": 1,
       "payloadRefs": [
-        "thesis",
-        "signalSnapshots"
+        "thesis"
       ],
       "showSources": true
     },
     {
-      "id": "liteon-sec-2",
-      "type": "kpi-grid",
-      "title": "財務摘要與2027–2028估計",
-      "sortOrder": 2,
-      "payloadRefs": [
-        "actuals",
-        "forecasts"
-      ],
-      "showSources": true
-    },
-    {
-      "id": "liteon-sec-3",
+      "id": "section-2",
       "type": "financial-table",
-      "title": "財報與盈餘品質 EQ-01",
-      "sortOrder": 3,
-      "payloadRefs": [
-        "actuals",
-        "earningsQuality"
-      ],
-      "showSources": true
-    },
-    {
-      "id": "liteon-sec-4",
-      "type": "bar-chart",
-      "title": "2026年歷月營收與需求驗證",
-      "sortOrder": 4,
-      "payloadRefs": [
-        "monthlyRevenue"
-      ],
-      "showSources": true
-    },
-    {
-      "id": "liteon-sec-5",
-      "type": "line-chart",
-      "title": "營收與獲利率變化",
-      "sortOrder": 5,
+      "title": "法定實績與 EPS",
+      "sortOrder": 2,
       "payloadRefs": [
         "actuals"
       ],
       "showSources": true
     },
     {
-      "id": "liteon-sec-6",
-      "type": "scenario-table",
-      "title": "2027–2028研究情境與券商差異",
-      "sortOrder": 6,
+      "id": "section-3",
+      "type": "bridge",
+      "title": "盈餘品質與已定位稅前證據",
+      "sortOrder": 3,
       "payloadRefs": [
-        "forecasts"
+        "earningsQuality",
+        "claims"
       ],
       "showSources": true
     },
     {
-      "id": "liteon-sec-7",
-      "type": "capacity",
-      "title": "AI電力架構與商業化節點",
-      "sortOrder": 7,
-      "payloadRefs": [
-        "capacity"
-      ],
-      "showSources": true
-    },
-    {
-      "id": "liteon-sec-8",
-      "type": "signals",
-      "title": "投資燈號與升降級條件",
-      "sortOrder": 8,
-      "payloadRefs": [
-        "signalSnapshots"
-      ],
-      "showSources": true
-    },
-    {
-      "id": "liteon-sec-9",
+      "id": "section-4",
       "type": "catalysts-risks",
-      "title": "催化劑／下行風險",
-      "sortOrder": 9,
+      "title": "缺口與限制",
+      "sortOrder": 4,
       "payloadRefs": [
-        "catalysts",
         "risks"
       ],
       "showSources": true
     },
     {
-      "id": "liteon-sec-10",
+      "id": "section-5",
       "type": "sources",
-      "title": "來源台帳與券商估計限制",
-      "sortOrder": 10,
+      "title": "官方來源",
+      "sortOrder": 5,
       "payloadRefs": [
         "sources"
       ],
       "showSources": true
     },
     {
-      "id": "liteon-sec-11",
+      "id": "section-6",
       "type": "conclusion",
-      "title": "總結：正式發布前的關鍵待驗證點",
-      "sortOrder": 11,
+      "title": "後續查核",
+      "sortOrder": 6,
       "payloadRefs": [
         "thesis"
       ],
@@ -999,257 +761,735 @@
   ],
   "sources": [
     {
-      "id": "liteon-src-financial",
-      "evidenceClass": "third_party_fact",
-      "provider": "富聯網／公開資訊觀測站轉錄",
-      "title": "光寶科 IFRS 累計綜合損益表",
-      "url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=2301&TWMId=Basic_IIAM2",
-      "publishedDate": "2026-10-30",
-      "accessedDate": "2026-11-13",
+      "id": "liteon-2023fy",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2023FY 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/FS%20Report/LIT074A4202304-IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A-S.pdf",
+      "accessedDate": "2026-12-21",
       "coveredPeriods": [
-        "2025FY",
-        "2026Q1",
+        "2022FY",
+        "2023FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：14777f27624f1829079f829b153e6dd0bdc94a57dc26a2035c1c55780581d0de。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2024-02-26"
+    },
+    {
+      "id": "liteon-2024fy",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2024FY 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/FS%20Report/2024Q4%E5%85%89%E5%AF%B6%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf",
+      "accessedDate": "2026-12-21",
+      "coveredPeriods": [
+        "2023FY",
+        "2024FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：bdd9fbdf31603723ccbfbb530188fe8744c74f4cb67cc96f6d6bda6452d19fb6。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2025-02-26"
+    },
+    {
+      "id": "liteon-2025fy",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2025FY 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/FS%20Report/%E5%85%89%E5%AF%B62025Q4%20IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf",
+      "accessedDate": "2026-12-21",
+      "coveredPeriods": [
+        "2024FY",
+        "2025FY"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：5a1d6a4495714873a0413c6ca04e1726230476f215c26c084722b5c885bd7533。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-02-25"
+    },
+    {
+      "id": "liteon-2025q3",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2025Q3 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/202503_2301_AI1_20251031_170602.pdf",
+      "accessedDate": "2026-12-21",
+      "coveredPeriods": [
+        "2024Q3",
+        "2024YTDQ3",
+        "2025Q3",
+        "2025YTDQ3"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：9522a79c0aea4ab780ea542166e95bd233c04f5591f8f872c0b0413548d3902f。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2025-10-31"
+    },
+    {
+      "id": "liteon-2026q3",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2026Q3 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/%E8%B2%A1%E5%A0%B1/%E5%85%89%E5%AF%B62026Q3%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1.pdf",
+      "accessedDate": "2026-12-21",
+      "coveredPeriods": [
+        "2025Q3",
+        "2025YTDQ3",
+        "2026Q3",
+        "2026YTDQ3"
+      ],
+      "confidence": "medium",
+      "notes": "原始官方 PDF SHA-256：f90adc220b23c9bcbab6bc30ddd2d5d893dda15a44c0f578b06b8a947ed29a3a。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-10-30"
+    },
+    {
+      "id": "liteon-2026q2",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2026Q2 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/ir/monthly/2026/202602_2301_AI1_20260803_130806.pdf",
+      "accessedDate": "2026-12-21",
+      "coveredPeriods": [
+        "2025Q2",
+        "2025YTDQ2",
         "2026Q2",
-        "2026Q3",
-        "2026YTD"
+        "2026YTDQ2"
       ],
       "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
+      "notes": "原始官方 PDF SHA-256：ea26c644fb6e0f5ecc5029fca228c37dd878bf41982d043287ccf5b05f10213e。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-08-03"
     },
     {
-      "id": "liteon-src-quarter",
-      "evidenceClass": "third_party_fact",
-      "provider": "MoneyDJ／公開資訊觀測站轉錄",
-      "title": "115年第3季綜合損益表含業外明細",
-      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=fe20bf69-40ff-4c21-9795-786bdd66b75e&c=MB06",
-      "publishedDate": "2026-10-30",
-      "accessedDate": "2026-11-13",
+      "id": "liteon-2026q1",
+      "evidenceClass": "official",
+      "provider": "光寶科技股份有限公司",
+      "title": "光寶科技 2026Q1 合併財務報告",
+      "url": "https://www.liteon.com/upload/media/%E5%85%89%E5%AF%B62026Q1IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf",
+      "accessedDate": "2026-12-21",
       "coveredPeriods": [
-        "2026Q3",
-        "2026YTD"
+        "2025Q1",
+        "2026Q1"
       ],
       "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
+      "notes": "原始官方 PDF SHA-256：707b1099b3ef181a4d4dc4f4cf3a37cf34e3ba0a135509864f2bfdd34daf4403。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。",
+      "publishedDate": "2026-04-29"
     },
     {
-      "id": "liteon-src-monthly",
-      "evidenceClass": "third_party_fact",
-      "provider": "SASUGOD／公開資訊觀測站轉錄",
-      "title": "2026年1–10月歷月營收",
-      "url": "https://report.sasugod.com/tw/2301",
-      "publishedDate": "2026-11-13",
-      "accessedDate": "2026-11-13",
+      "id": "official-monthly-twse",
+      "evidenceClass": "official",
+      "provider": "臺灣證券交易所",
+      "title": "每月營業收入彙總表",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "accessedDate": "2026-12-21",
       "coveredPeriods": [
-        "2026M01",
-        "2026M10"
+        "2026-11"
       ],
       "confidence": "medium",
-      "notes": "網頁可查，原始法定科目仍需以MOPS財報複核"
-    },
-    {
-      "id": "liteon-src-yuanta-aug",
-      "evidenceClass": "market_consensus",
-      "provider": "元大投顧",
-      "title": "光寶科 2026/08/03 Top Call EPS18.94",
-      "publishedDate": "2026-08-03",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026F",
-        "2027F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
-    },
-    {
-      "id": "liteon-src-yuanta-nov",
-      "evidenceClass": "market_consensus",
-      "provider": "元大投顧",
-      "title": "光寶科 2026/11/02 2027F EPS17.93、營收3170億元",
-      "publishedDate": "2026-11-02",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026F",
-        "2027F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
-    },
-    {
-      "id": "liteon-src-kgi",
-      "evidenceClass": "market_consensus",
-      "provider": "凱基投顧",
-      "title": "光寶科 2026/10/30 2027F EPS14.75、2028F EPS21.55",
-      "publishedDate": "2026-10-30",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026F",
-        "2027F",
-        "2028F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
-    },
-    {
-      "id": "liteon-src-huanan",
-      "evidenceClass": "market_consensus",
-      "provider": "華南投顧",
-      "title": "光寶科 2026/11/02 2027F EPS14.63、營收2446.8億元",
-      "publishedDate": "2026-11-02",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026F",
-        "2027F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
-    },
-    {
-      "id": "liteon-src-cathay-aug",
-      "evidenceClass": "market_consensus",
-      "provider": "國泰證期研究部",
-      "title": "光寶科 2026/08/03舊版 2027F EPS12.62",
-      "publishedDate": "2026-08-03",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026F",
-        "2027F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
-    },
-    {
-      "id": "liteon-src-model",
-      "evidenceClass": "research_inference",
-      "provider": "研究報告追蹤",
-      "title": "PSU/BBU/HVDC分類、假設情境與QC審核草案",
-      "publishedDate": "2026-11-13",
-      "accessedDate": "2026-11-13",
-      "coveredPeriods": [
-        "2026Q3",
-        "2027F",
-        "2028F"
-      ],
-      "confidence": "medium",
-      "notes": "私人研究資料，僅登錄摘要及文件日期；未公開券商PDF或分享私人Drive識別資料"
+      "notes": "官方月營收 JSON SHA-256：2b189d647b7f4b910a83b171246efbfb5f93e6c4007092a5eeddeaf43a70a219；出表日 2026-12-17，不當作公司申報日。"
     }
   ],
   "claims": [
     {
-      "id": "liteon-claim-thesis",
-      "text": "CSP AI機櫃需求 → 8.5kW PSU＋BBU → 110kW Power Shelf → 800VDC Power Rack → 產品組合與出貨擴張 → 毛利／營益率 → 擴產資本效率。2027F機櫃認列節奏是券商差距根源。",
-      "evidenceClass": "research_inference",
+      "id": "official-monthly-2026-11",
+      "text": "2026-11 合併營收 22,004,825 千元；官方公告本年累計 195,634,657 千元。累計年增 29.4%。",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-financial"
+        "official-monthly-twse"
       ],
       "inputClaimIds": [],
-      "method": "產品路線與已實現財報、具名券商估計交叉對照；未確認需求不計營收",
+      "confidence": "medium",
+      "method": "用公司代號、報表年月及出表日核對官方月營收資料；累計採來源欄位，非加總已收錄月份。"
+    },
+    {
+      "id": "eps-2022fy",
+      "text": "2022FY 法定基本 EPS 6.19 元；歸母普通股淨利 14,151,016 千元、加權平均普通股 2,285,001 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2023fy"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.67; 2022FY; basic-EPS note column 2。比較及累計期不混作單季。",
       "confidence": "medium"
     },
     {
-      "id": "liteon-claim-actual",
-      "text": "2026Q3營收574.03億元、EPS3.27、毛利率25.9%、營益率15.1%；2026/10營收200.71億元。2027F EPS元大17.93元、凱基14.75元、華南14.63元，分歧反映新CSP與Power Rack交貨時點。",
-      "evidenceClass": "third_party_fact",
+      "id": "eps-2023fy",
+      "text": "2023FY 法定基本 EPS 6.36 元；歸母普通股淨利 14,570,616 千元、加權平均普通股 2,289,246 千股。",
+      "evidenceClass": "official",
       "sourceIds": [
-        "liteon-src-financial",
-        "liteon-src-quarter",
-        "liteon-src-monthly"
+        "liteon-2023fy",
+        "liteon-2024fy"
       ],
       "inputClaimIds": [],
-      "method": "依公司財報及已轉錄交易所統計，期間、幣別逐項區分",
-      "confidence": "high"
-    },
-    {
-      "id": "liteon-claim-broker",
-      "text": "2027F EPS元大11/02 17.93，2027營收3170億元、毛利26.9%、目標350；凱基10/30 EPS14.75、營收2887.4億元、毛利27.2%、目標295；華南11/02 EPS14.63、營收2446.8億元、毛利27.8%、目標278。元大8/03舊版 EPS18.94 → 11/02下修17.93；營收3627.3→3170億元。2028凱基估EPS21.55。所有為單家券商、非同日共識；bear/consensus/bull僅為本研究情境。800VDC樣機非已量產。",
-      "evidenceClass": "research_inference",
-      "sourceIds": [
-        "liteon-src-model",
-        "liteon-src-yuanta-aug",
-        "liteon-src-yuanta-nov",
-        "liteon-src-kgi",
-        "liteon-src-huanan"
-      ],
-      "inputClaimIds": [],
-      "method": "原始券商日期版本對照；個別估計及新舊模型不視為市場共識；研判差異不假冒公司指引",
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.67; 2023FY; basic-EPS note column 1。比較及累計期不混作單季。",
       "confidence": "medium"
     },
     {
-      "id": "liteon-claim-quality",
-      "text": "2026Q1營業外損益870.596／稅前4969.901≈17.5%；2025全年業外2975.365／稅前19713.167≈15.1%。達EQ-01 L2觸發門檻，需拆金融資產FVPL、利息、匯兌及權益法，核對母公司稅後歸屬及現金／非現金。OCF、資本支出及年度2023/24業外尚未完整驗證，暫標NOT_RUN，禁止正式發布。",
+      "id": "eps-2024fy",
+      "text": "2024FY 法定基本 EPS 5.21 元；歸母普通股淨利 11,941,951 千元、加權平均普通股 2,291,746 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2024fy",
+        "liteon-2025fy"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.69; 2024FY; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2024q3",
+      "text": "2024Q3 法定基本 EPS 1.48 元；歸母普通股淨利 3,390,131 千元、加權平均普通股 2,291,757 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.43; 2024Q3; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2024ytdq3",
+      "text": "2024YTDQ3 法定基本 EPS 3.88 元；歸母普通股淨利 8,892,825 千元、加權平均普通股 2,291,743 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.43; 2024YTDQ3; basic-EPS note column 4。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025fy",
+      "text": "2025FY 法定基本 EPS 6.64 元；歸母普通股淨利 15,115,934 千元、加權平均普通股 2,275,495 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025fy"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.67; 2025FY; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q1",
+      "text": "2025Q1 法定基本 EPS 1.51 元；歸母普通股淨利 3,455,561 千元、加權平均普通股 2,291,757 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.42; 2025Q1; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q2",
+      "text": "2025Q2 法定基本 EPS 1.39 元；歸母普通股淨利 3,155,195 千元、加權平均普通股 2,275,502 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.45; 2025Q2; basic-EPS note column 2。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025q3",
+      "text": "2025Q3 法定基本 EPS 2.05 元；歸母普通股淨利 4,645,287 千元、加權平均普通股 2,267,538 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3",
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.43; 2025Q3; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025ytdq2",
+      "text": "2025YTDQ2 法定基本 EPS 2.89 元；歸母普通股淨利 6,610,756 千元、加權平均普通股 2,283,585 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.45; 2025YTDQ2; basic-EPS note column 4。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2025ytdq3",
+      "text": "2025YTDQ3 法定基本 EPS 4.94 元；歸母普通股淨利 11,256,043 千元、加權平均普通股 2,278,177 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3",
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.43; 2025YTDQ3; basic-EPS note column 3。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q1",
+      "text": "2026Q1 法定基本 EPS 1.66 元；歸母普通股淨利 3,775,414 千元、加權平均普通股 2,267,538 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.42; 2026Q1; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q2",
+      "text": "2026Q2 法定基本 EPS 3.14 元；歸母普通股淨利 7,115,830 千元、加權平均普通股 2,268,651 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.45; 2026Q2; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026q3",
+      "text": "2026Q3 法定基本 EPS 3.27 元；歸母普通股淨利 7,429,346 千元、加權平均普通股 2,269,104 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.46; 2026Q3; basic-EPS note column 1。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026ytdq2",
+      "text": "2026YTDQ2 法定基本 EPS 4.80 元；歸母普通股淨利 10,891,244 千元、加權平均普通股 2,268,095 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.45; 2026YTDQ2; basic-EPS note column 3。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "eps-2026ytdq3",
+      "text": "2026YTDQ3 法定基本 EPS 8.08 元；歸母普通股淨利 18,320,590 千元、加權平均普通股 2,268,431 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "沿用 EPS 驗證器，以同期間淨利／加權股數重算；PDF p.46; 2026YTDQ3; basic-EPS note column 3。比較及累計期不混作單季。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2023fy",
+      "text": "2023FY 合併金額（千元）：營收 148,333,455；毛利 32,668,082；營業淨利 14,516,276；業外 3,849,503；稅前 18,365,779；所得稅費用 3,766,992；合併淨利 14,598,787。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2023fy",
+        "liteon-2024fy"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2023fy 物理頁 9、10；liteon-2024fy 物理頁 9、10；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2022fy",
+      "text": "2022FY 合併金額（千元）：營收 173,456,216；毛利 33,262,432；營業淨利 15,072,860；業外 2,772,929；稅前 17,845,789；所得稅費用 3,658,386；合併淨利 14,187,403。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2023fy"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2023fy 物理頁 9、10；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2024fy",
+      "text": "2024FY 合併金額（千元）：營收 137,133,894；毛利 29,629,731；營業淨利 12,933,933；業外 2,700,702；稅前 15,634,635；所得稅費用 3,674,139；合併淨利 11,960,496。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2024fy",
+        "liteon-2025fy"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2024fy 物理頁 9、10；liteon-2025fy 物理頁 9、10；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025fy",
+      "text": "2025FY 合併金額（千元）：營收 166,084,859；毛利 38,039,258；營業淨利 16,737,802；業外 2,975,365；稅前 19,713,167；所得稅費用 4,601,373；合併淨利 15,111,794。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025fy"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2025fy 物理頁 9、10；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q3",
+      "text": "2025Q3 合併金額（千元）：營收 44,890,506；毛利 11,242,713；營業淨利 4,682,782；業外 886,328；稅前 5,569,110；所得稅費用 924,472；合併淨利 4,644,638。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3",
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2025q3 物理頁 6；liteon-2026q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2024q3",
+      "text": "2024Q3 合併金額（千元）：營收 36,773,082；毛利 8,251,428；營業淨利 3,924,892；業外 509,142；稅前 4,434,034；所得稅費用 1,041,998；合併淨利 3,392,036。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2025q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025ytdq3",
+      "text": "2025YTDQ3 合併金額（千元）：營收 121,728,442；毛利 28,406,423；營業淨利 12,084,703；業外 2,415,785；稅前 14,500,488；所得稅費用 3,246,630；合併淨利 11,253,858。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3",
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2025q3 物理頁 6；liteon-2026q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2024ytdq3",
+      "text": "2024YTDQ3 合併金額（千元）：營收 98,834,478；毛利 21,485,967；營業淨利 9,436,875；業外 2,209,623；稅前 11,646,498；所得稅費用 2,736,927；合併淨利 8,909,571。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2025q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2025q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q3",
+      "text": "2026Q3 合併金額（千元）：營收 57,403,018；毛利 14,866,698；營業淨利 8,655,453；業外 1,142,472；稅前 9,797,925；所得稅費用 2,349,035；合併淨利 7,448,890。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026ytdq3",
+      "text": "2026YTDQ3 合併金額（千元）：營收 153,513,764；毛利 38,618,088；營業淨利 20,957,308；業外 3,178,797；稅前 24,136,105；所得稅費用 5,792,669；合併淨利 18,343,436。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q3 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q2",
+      "text": "2026Q2 合併金額（千元）：營收 52,703,454；毛利 14,348,457；營業淨利 8,202,550；業外 1,165,729；稅前 9,368,279；所得稅費用 2,248,392；合併淨利 7,119,887。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q2 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q2",
+      "text": "2025Q2 合併金額（千元）：營收 40,421,376；毛利 8,941,941；營業淨利 3,726,646；業外 535,671；稅前 4,262,317；所得稅費用 1,108,202；合併淨利 3,154,115。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q2 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026ytdq2",
+      "text": "2026YTDQ2 合併金額（千元）：營收 96,110,746；毛利 23,751,390；營業淨利 12,301,855；業外 2,036,325；稅前 14,338,180；所得稅費用 3,443,634；合併淨利 10,894,546。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q2 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025ytdq2",
+      "text": "2025YTDQ2 合併金額（千元）：營收 76,837,936；毛利 17,163,710；營業淨利 7,401,921；業外 1,529,457；稅前 8,931,378；所得稅費用 2,322,158；合併淨利 6,609,220。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q2"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q2 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2026q1",
+      "text": "2026Q1 合併金額（千元）：營收 43,407,292；毛利 9,402,933；營業淨利 4,099,305；業外 870,596；稅前 4,969,901；所得稅費用 1,195,242；合併淨利 3,774,659。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q1 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "bridge-2025q1",
+      "text": "2025Q1 合併金額（千元）：營收 36,416,560；毛利 8,221,769；營業淨利 3,675,275；業外 993,786；稅前 4,669,061；所得稅費用 1,213,956；合併淨利 3,455,105。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q1"
+      ],
+      "inputClaimIds": [],
+      "method": "liteon-2026q1 物理頁 6；合併稅前減所得稅等於合併淨利。",
+      "confidence": "medium"
+    },
+    {
+      "id": "evidence-gaps",
+      "text": "合併稅、淨利與 EPS 口徑已分開。逐項業外稅額、歸母分攤和已實現／未實現尚未核實，不作正常化 EPS。",
       "evidenceClass": "research_inference",
       "sourceIds": [
-        "liteon-src-financial",
-        "liteon-src-model"
+        "liteon-2023fy",
+        "liteon-2024fy",
+        "liteon-2025fy",
+        "liteon-2025q3",
+        "liteon-2026q3",
+        "liteon-2026q2",
+        "liteon-2026q1",
+        "official-monthly-twse"
       ],
       "inputClaimIds": [
-        "liteon-claim-actual"
+        "official-monthly-2026-11",
+        "eps-2022fy",
+        "eps-2023fy",
+        "eps-2024fy",
+        "eps-2024q3",
+        "eps-2024ytdq3",
+        "eps-2025fy",
+        "eps-2025q1",
+        "eps-2025q2",
+        "eps-2025q3",
+        "eps-2025ytdq2",
+        "eps-2025ytdq3",
+        "eps-2026q1",
+        "eps-2026q2",
+        "eps-2026q3",
+        "eps-2026ytdq2",
+        "eps-2026ytdq3",
+        "bridge-2023fy",
+        "bridge-2022fy",
+        "bridge-2024fy",
+        "bridge-2025fy",
+        "bridge-2025q3",
+        "bridge-2024q3",
+        "bridge-2025ytdq3",
+        "bridge-2024ytdq3",
+        "bridge-2026q3",
+        "bridge-2026ytdq3",
+        "bridge-2026q2",
+        "bridge-2025q2",
+        "bridge-2026ytdq2",
+        "bridge-2025ytdq2",
+        "bridge-2026q1",
+        "bridge-2025q1"
       ],
-      "method": "損益表基本橋接；不完整科目保持null；L2未完成不計正常化EPS",
+      "method": "對照機器擷取範圍與未完成步驟；不是獨立審查結論。",
+      "confidence": "low"
+    },
+    {
+      "id": "cashflow-9m-compare",
+      "text": "前三季營業現金流：2026 年 1,195,785 千元、2025 年 8,426,029 千元，年減約 85.81%；現金支付所得稅較去年同期增加約 39.87 億元。現金稅不等於當期損益表所得稅費用。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "合併現金流量表物理頁 9–10 之同期欄位。",
+      "confidence": "medium"
+    },
+    {
+      "id": "l2-2025q3-other-gains",
+      "text": "2025Q3 其他利益及損失淨額 646,952 千元，內含外匯衍生工具 1,374,054 千元、外幣兌換損失 751,079 千元及其他透過損益按公允價值項目利益 15,357 千元；上述明細已包含於母項，不重複加總。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [],
+      "method": "2026Q3 合併財務報告物理頁 6、43，比較期 2025Q3，均為稅前。",
+      "confidence": "medium"
+    },
+    {
+      "id": "cash-milestones",
+      "text": "追蹤營收成長是否伴隨現金回收；以後續季報的應收、存貨、現金稅與營業現金流檢驗，不將任何單一項目視為必然原因。",
+      "evidenceClass": "research_inference",
+      "sourceIds": [
+        "liteon-2026q3"
+      ],
+      "inputClaimIds": [
+        "cashflow-9m-compare"
+      ],
+      "method": "根據同基期現金流量表整理後續可驗證指標，不預測投資收益。",
       "confidence": "medium"
     }
   ],
   "earningsQuality": {
     "standard": "EQ-01-v1",
-    "reviewStatus": "NOT_RUN",
-    "reviewer": "待研究審閱人正式簽核",
-    "reviewedAt": "2026-11-13",
-    "coverageNote": "已有公開損益科目基本橋接；歷史2023/2024明細、業外按附註分類、OCF/FCF及每股調整未完整；不得以資料不足冒稱PASS。",
+    "reviewStatus": "WARN",
+    "reviewer": "deterministic EQ-01 draft completeness check; independent review NOT_RUN",
+    "reviewedAt": "2026-12-21",
+    "coverageNote": "16 期合併綜合損益表整體所得稅與本期淨利已勾稽；法定基本 EPS 以歸母淨利為分子。",
     "periods": [
       {
-        "id": "liteon-eq-2023FY",
+        "id": "eq-2022fy",
+        "period": "2022FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 173456.216,
+        "operatingIncome": 15072.86,
+        "nonOperatingNet": 2772.929,
+        "pretaxIncome": 17845.789,
+        "incomeTax": 3658.386,
+        "netIncomeAttributable": 14151.016,
+        "reportedEps": 6.19,
+        "normalizedEps": null,
+        "weightedAverageShares": 2285.001,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2023fy"
+        ],
+        "claimIds": [
+          "eps-2022fy",
+          "bridge-2022fy"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2023fy",
         "period": "2023FY",
         "periodType": "annual",
-        "revenue": 148330,
-        "operatingIncome": null,
-        "nonOperatingNet": null,
-        "pretaxIncome": null,
-        "incomeTax": null,
-        "netIncomeAttributable": null,
-        "reportedEps": 6.36,
         "currency": "TWD",
         "scale": "million",
+        "revenue": 148333.455,
+        "operatingIncome": 14516.276,
+        "nonOperatingNet": 3849.503,
+        "pretaxIncome": 18365.779,
+        "incomeTax": 3766.992,
+        "netIncomeAttributable": 14570.616,
+        "reportedEps": 6.36,
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2289.246,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2023fy",
+          "liteon-2024fy"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2023fy",
+          "bridge-2023fy"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2024FY",
+        "id": "eq-2024fy",
         "period": "2024FY",
         "periodType": "annual",
-        "revenue": 137134,
-        "operatingIncome": 12934,
-        "nonOperatingNet": null,
-        "pretaxIncome": null,
-        "incomeTax": null,
-        "netIncomeAttributable": 11942,
-        "reportedEps": 5.21,
         "currency": "TWD",
         "scale": "million",
+        "revenue": 137133.894,
+        "operatingIncome": 12933.933,
+        "nonOperatingNet": 2700.702,
+        "pretaxIncome": 15634.635,
+        "incomeTax": 3674.139,
+        "netIncomeAttributable": 11941.951,
+        "reportedEps": 5.21,
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2291.746,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2024fy",
+          "liteon-2025fy"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2024fy",
+          "bridge-2024fy"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2025FY",
+        "id": "eq-2024q3",
+        "period": "2024Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 36773.082,
+        "operatingIncome": 3924.892,
+        "nonOperatingNet": 509.142,
+        "pretaxIncome": 4434.034,
+        "incomeTax": 1041.998,
+        "netIncomeAttributable": 3390.131,
+        "reportedEps": 1.48,
+        "normalizedEps": null,
+        "weightedAverageShares": 2291.757,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2025q3"
+        ],
+        "claimIds": [
+          "eps-2024q3",
+          "bridge-2024q3"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2024ytdq3",
+        "period": "2024YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 98834.478,
+        "operatingIncome": 9436.875,
+        "nonOperatingNet": 2209.623,
+        "pretaxIncome": 11646.498,
+        "incomeTax": 2736.927,
+        "netIncomeAttributable": 8892.825,
+        "reportedEps": 3.88,
+        "normalizedEps": null,
+        "weightedAverageShares": 2291.743,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2025q3"
+        ],
+        "claimIds": [
+          "eps-2024ytdq3",
+          "bridge-2024ytdq3"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025fy",
         "period": "2025FY",
         "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
         "revenue": 166084.859,
         "operatingIncome": 16737.802,
         "nonOperatingNet": 2975.365,
@@ -1257,49 +1497,157 @@
         "incomeTax": 4601.373,
         "netIncomeAttributable": 15115.934,
         "reportedEps": 6.64,
-        "currency": "TWD",
-        "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2275.495,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2025fy"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2025fy",
+          "bridge-2025fy"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2025Q4",
-        "period": "2025Q4",
+        "id": "eq-2025q1",
+        "period": "2025Q1",
         "periodType": "quarter",
-        "revenue": 44356,
-        "operatingIncome": 4653,
-        "nonOperatingNet": 560,
-        "pretaxIncome": 5213,
-        "incomeTax": null,
-        "netIncomeAttributable": 3860,
-        "reportedEps": 1.7,
         "currency": "TWD",
         "scale": "million",
+        "revenue": 36416.56,
+        "operatingIncome": 3675.275,
+        "nonOperatingNet": 993.786,
+        "pretaxIncome": 4669.061,
+        "incomeTax": 1213.956,
+        "netIncomeAttributable": 3455.561,
+        "reportedEps": 1.51,
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2291.757,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2026q1"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2025q1",
+          "bridge-2025q1"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2026Q1",
+        "id": "eq-2025q2",
+        "period": "2025Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 40421.376,
+        "operatingIncome": 3726.646,
+        "nonOperatingNet": 535.671,
+        "pretaxIncome": 4262.317,
+        "incomeTax": 1108.202,
+        "netIncomeAttributable": 3155.195,
+        "reportedEps": 1.39,
+        "normalizedEps": null,
+        "weightedAverageShares": 2275.502,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2026q2"
+        ],
+        "claimIds": [
+          "eps-2025q2",
+          "bridge-2025q2"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025q3",
+        "period": "2025Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 44890.506,
+        "operatingIncome": 4682.782,
+        "nonOperatingNet": 886.328,
+        "pretaxIncome": 5569.11,
+        "incomeTax": 924.472,
+        "netIncomeAttributable": 4645.287,
+        "reportedEps": 2.05,
+        "normalizedEps": null,
+        "weightedAverageShares": 2267.538,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2025q3",
+          "liteon-2026q3"
+        ],
+        "claimIds": [
+          "eps-2025q3",
+          "bridge-2025q3"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025ytdq2",
+        "period": "2025YTDQ2",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 76837.936,
+        "operatingIncome": 7401.921,
+        "nonOperatingNet": 1529.457,
+        "pretaxIncome": 8931.378,
+        "incomeTax": 2322.158,
+        "netIncomeAttributable": 6610.756,
+        "reportedEps": 2.89,
+        "normalizedEps": null,
+        "weightedAverageShares": 2283.585,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2026q2"
+        ],
+        "claimIds": [
+          "eps-2025ytdq2",
+          "bridge-2025ytdq2"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2025ytdq3",
+        "period": "2025YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 121728.442,
+        "operatingIncome": 12084.703,
+        "nonOperatingNet": 2415.785,
+        "pretaxIncome": 14500.488,
+        "incomeTax": 3246.63,
+        "netIncomeAttributable": 11256.043,
+        "reportedEps": 4.94,
+        "normalizedEps": null,
+        "weightedAverageShares": 2278.177,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2025q3",
+          "liteon-2026q3"
+        ],
+        "claimIds": [
+          "eps-2025ytdq3",
+          "bridge-2025ytdq3"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026q1",
         "period": "2026Q1",
         "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
         "revenue": 43407.292,
         "operatingIncome": 4099.305,
         "nonOperatingNet": 870.596,
@@ -1307,24 +1655,25 @@
         "incomeTax": 1195.242,
         "netIncomeAttributable": 3775.414,
         "reportedEps": 1.66,
-        "currency": "TWD",
-        "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2267.538,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2026q1"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2026q1",
+          "bridge-2026q1"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2026Q2",
+        "id": "eq-2026q2",
         "period": "2026Q2",
         "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
         "revenue": 52703.454,
         "operatingIncome": 8202.55,
         "nonOperatingNet": 1165.729,
@@ -1332,24 +1681,25 @@
         "incomeTax": 2248.392,
         "netIncomeAttributable": 7115.83,
         "reportedEps": 3.14,
-        "currency": "TWD",
-        "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2268.651,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2026q2"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2026q2",
+          "bridge-2026q2"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2026Q3",
+        "id": "eq-2026q3",
         "period": "2026Q3",
         "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
         "revenue": 57403.018,
         "operatingIncome": 8655.453,
         "nonOperatingNet": 1142.472,
@@ -1357,24 +1707,51 @@
         "incomeTax": 2349.035,
         "netIncomeAttributable": 7429.346,
         "reportedEps": 3.27,
-        "currency": "TWD",
-        "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
+        "weightedAverageShares": 2269.104,
         "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2026q3"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2026q3",
+          "bridge-2026q3"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       },
       {
-        "id": "liteon-eq-2026YTD",
-        "period": "2026YTD",
+        "id": "eq-2026ytdq2",
+        "period": "2026YTDQ2",
         "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 96110.746,
+        "operatingIncome": 12301.855,
+        "nonOperatingNet": 2036.325,
+        "pretaxIncome": 14338.18,
+        "incomeTax": 3443.634,
+        "netIncomeAttributable": 10891.244,
+        "reportedEps": 4.8,
+        "normalizedEps": null,
+        "weightedAverageShares": 2268.095,
+        "shareholdersEquity": null,
+        "adjustments": [],
+        "sourceIds": [
+          "liteon-2026q2"
+        ],
+        "claimIds": [
+          "eps-2026ytdq2",
+          "bridge-2026ytdq2"
+        ],
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
+      },
+      {
+        "id": "eq-2026ytdq3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
         "revenue": 153513.764,
         "operatingIncome": 20957.308,
         "nonOperatingNet": 3178.797,
@@ -1382,41 +1759,46 @@
         "incomeTax": 5792.669,
         "netIncomeAttributable": 18320.59,
         "reportedEps": 8.08,
-        "currency": "TWD",
-        "scale": "million",
         "normalizedEps": null,
-        "weightedAverageShares": null,
-        "shareholdersEquity": 97453.074,
+        "weightedAverageShares": 2268.431,
+        "shareholdersEquity": null,
         "adjustments": [],
         "sourceIds": [
-          "liteon-src-financial"
+          "liteon-2026q3"
         ],
         "claimIds": [
-          "liteon-claim-quality"
+          "eps-2026ytdq3",
+          "bridge-2026ytdq3"
         ],
-        "normalizationNote": "業外細項、稅後調整及非控制權益尚未達EQ-01正式查核，正常化EPS保持null。報表金額以百萬元；加權平均股數未經原始註釋確認，不以股本猜測。"
+        "normalizationNote": "所得稅為整份合併報表費用；EPS 使用歸屬母公司業主損益。未核實各業外項目稅後及歸母貢獻，不推算正常化 EPS。"
       }
     ],
-    "qualitativeFlags": [
-      "forecast_discrepancy"
-    ],
+    "qualitativeFlags": [],
     "l2": {
-      "status": "NOT_RUN",
-      "summary": "2025FY及2026Q1非營業占比已達EQ-01 L2門檻，業外穿透與常態化EPS未完成。",
+      "status": "PARTIAL",
+      "summary": "業外穿透部分核實：已核對 2025Q3 稅前橋接與外匯明細，其他觸發期未完成逐項分析；單項稅額、歸母與已實現／未實現尚未核實，不推算正常化 EPS 或據此估值。",
       "sourceIds": [
-        "liteon-src-financial",
-        "liteon-src-model"
+        "liteon-2026q3"
       ],
       "claimIds": [
-        "liteon-claim-quality"
+        "l2-2025q3-other-gains",
+        "bridge-2025q3"
+      ],
+      "verifiedPeriods": [
+        "2025Q3"
+      ],
+      "unverifiedFields": [
+        "itemTax",
+        "parentAllocation",
+        "realization",
+        "cashClassification"
       ]
     },
     "valuation": {
-      "epsBasis": "reported",
-      "doubleCountChecked": false,
-      "prospectiveModelOnly": true,
-      "notes": "預測EPS僅作研究情境，不把尚未穿透的歷史reported EPS視為normalised EPS。沒有完成重複扣除檢查及OCF驗證。"
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "僅展示券商一般 EPS 與假設本益比的敏感度，不使用正常化或調整後 EPS，也不提供目標價。"
     },
-    "notes": "2026Q1營業外損益870.596／稅前4969.901≈17.5%；2025全年業外2975.365／稅前19713.167≈15.1%。達EQ-01 L2觸發門檻，需拆金融資產FVPL、利息、匯兌及權益法，核對母公司稅後歸屬及現金／非現金。OCF、資本支出及年度2023/24業外尚未完整驗證，暫標NOT_RUN，禁止正式發布。"
+    "notes": "reviewedAt 為本次確定性機器檢查日期，不是獨立審查日期。未證明實現分類的稅前項目保留於 claims 與 normalizationNote，不假填 adjustments 的分類、稅額或 EPS 影響。"
   }
 }

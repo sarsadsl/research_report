@@ -1835,6 +1835,9 @@ def recompute_financial_checks(
     if pkg.get("company",{}).get("slug")=="emc-2383" and pkg.get("dashboard",{}).get("forecastScenario")=="broker-reference-sensitivity" and broker_root is not None:
         from .emc_broker_scope import check
         checks.extend(check(pkg,broker_root,_default_pkg_file(pkg,pkg_rel_file),_build_check))
+    elif pkg.get("company",{}).get("slug")=="liteon-2301" and pkg.get("dashboard",{}).get("forecastScenario")=="broker-reference-sensitivity" and broker_root is not None:
+        from .liteon_broker_scope import check
+        checks.extend(check(pkg,broker_root,_default_pkg_file(pkg,pkg_rel_file),_build_check))
     elif "brokerDerived" in (pkg.get("dashboard") or {}):
         from .broker_derived import check_broker_derived
         if broker_root is None:

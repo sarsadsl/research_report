@@ -105,6 +105,23 @@ export function canReleasePartialEarningsQuality(pkg, outcome) {
           claim?.sourceIds?.includes(source) && row.claimIds?.includes(claim?.id) && official.has(source);
       });
   }
+  if (pkg.company?.slug === "liteon-2301" && pkg.company?.ticker === "2301") {
+    const source="liteon-2026q3", claim="bridge-2025q3", component="l2-2025q3-other-gains";
+    const row=eq.periods.find(r=>r.period==="2025Q3");
+    const evidence=id=>pkg.claims?.some(c=>c.id===id && c.evidenceClass==="official" && c.sourceIds?.includes(source));
+    return l2?.status==="PARTIAL" && eq.reviewStatus==="WARN" &&
+      outcome.reasons.includes("NON_OPERATING_SHARE:2025Q3") &&
+      l2.verifiedPeriods?.length===1 && l2.verifiedPeriods[0]==="2025Q3" &&
+      ["itemTax","parentAllocation","realization","cashClassification"].every(k=>l2.unverifiedFields?.includes(k)) &&
+      l2.summary.startsWith("業外穿透部分核實：") && l2.summary.includes("不推算正常化 EPS 或據此估值") &&
+      eq.valuation?.epsBasis==="not_applicable" && eq.valuation?.doubleCountChecked===true &&
+      !eq.valuation?.scenarios?.length && eq.periods.every(r=>r.normalizedEps===null && r.adjustments.length===0) &&
+      pkg.sources.some(s=>s.id===source && s.evidenceClass==="official") &&
+      l2.sourceIds?.includes(source) && [claim,component].every(id=>l2.claimIds?.includes(id) && evidence(id)) &&
+      row?.currency==="TWD" && row.scale==="million" && row.sourceIds?.includes(source) &&
+      row.claimIds?.includes(claim) && row.operatingIncome===4682.782 && row.nonOperatingNet===886.328 &&
+      row.pretaxIncome===5569.110 && row.incomeTax===924.472;
+  }
   if (pkg.company?.slug !== "mpi-6223" || pkg.company?.ticker !== "6223" ||
       l2?.status !== "PARTIAL" || !outcome.requiresL2 ||
       outcome.reasons.length !== 1 || outcome.reasons[0] !== "NON_OPERATING_SHARE:2025Q4" ||
