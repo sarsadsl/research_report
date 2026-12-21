@@ -109,6 +109,14 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
         if(!populated)throw new Error(`Chapter ${number} is missing its visible scenario rows`);
       }
     }
+    if(slug==="liteon-2301"){
+      await page.evaluate(()=>document.querySelectorAll(".dot")[11]?.click());
+      const signal=await page.evaluate(()=>document.querySelector('.page.active[data-page="12"]')?.innerText??"");
+      if(!signal.includes("財報核實完整度")||!signal.includes("黃燈")||
+         !signal.includes("已實現／未實現分類")||/undefined|evidence_completeness/.test(signal)){
+        throw new Error("Chapter 12 is missing the reader-facing signal or shows an internal placeholder");
+      }
+    }
     const qc=await page.evaluate(()=>window.__researchLayout.collectQc());
     qc.runtimeErrors=runtimeErrors;
     try {

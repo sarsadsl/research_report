@@ -419,3 +419,17 @@ test("Delta no-forecast page renders a nine-cell EPS / P/E sensitivity instead o
   assert.match(html,/示範壓力測試，不是券商預估高低值或機率區間/);
   assert.equal((html.match(/<section class="page slide/g)||[]).length,15);
 });
+
+test("LITE-ON status shows the evidence alert and real follow-up when notes are absent", async () => {
+  const pkg=JSON.parse(await readFile("research/liteon-2301/research-package.json","utf8"));
+  const profiles=JSON.parse(await readFile("research/liteon-2301/report-profiles.json","utf8"));
+  assert.equal(pkg.signalSnapshots.find(row=>row.metric==="evidence_completeness").notes,undefined);
+  const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profiles.profiles["full-research"]));
+  const chapter=html.match(/data-page="12"[^>]*>([\s\S]*?)(?=<section class="page slide" data-page="13")/)?.[1];
+  assert.ok(chapter);
+  assert.match(chapter,/財報核實完整度/);
+  assert.match(chapter,/黃燈/);
+  assert.match(chapter,/尚未|未核實/);
+  assert.match(chapter,/已實現／未實現分類/);
+  assert.doesNotMatch(chapter,/undefined|evidence_completeness/);
+});
