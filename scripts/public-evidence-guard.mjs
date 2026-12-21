@@ -164,6 +164,36 @@ const emcDisclosures = new Map([
     "https://www.emctw.com/upload/media/New_Investors/Financial_Information/Quarterly_Results/Consolidated/CH/115/115Q3_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1_IMSv2-%E9%9B%BB%E5%AD%90%E6%9B%B8.pdf"
   ]
 ]);
+const liteonDisclosures = new Map([
+  [
+    "liteon-2023fy",
+    "https://www.liteon.com/upload/media/FS%20Report/LIT074A4202304-IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A-S.pdf"
+  ],
+  [
+    "liteon-2024fy",
+    "https://www.liteon.com/upload/media/FS%20Report/2024Q4%E5%85%89%E5%AF%B6%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"
+  ],
+  [
+    "liteon-2025fy",
+    "https://www.liteon.com/upload/media/FS%20Report/%E5%85%89%E5%AF%B62025Q4%20IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"
+  ],
+  [
+    "liteon-2025q3",
+    "https://www.liteon.com/upload/media/202503_2301_AI1_20251031_170602.pdf"
+  ],
+  [
+    "liteon-2026q3",
+    "https://www.liteon.com/upload/media/%E8%B2%A1%E5%A0%B1/%E5%85%89%E5%AF%B62026Q3%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1.pdf"
+  ],
+  [
+    "liteon-2026q2",
+    "https://www.liteon.com/upload/media/ir/monthly/2026/202602_2301_AI1_20260803_130806.pdf"
+  ],
+  [
+    "liteon-2026q1",
+    "https://www.liteon.com/upload/media/%E5%85%89%E5%AF%B62026Q1IFRS%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"
+  ]
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -184,7 +214,8 @@ export function assertPublicResearch(pkg) {
         !(publicHosts.has(url.hostname.toLowerCase()) ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
-          (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
+          (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "liteon-2301" && pkg.company?.ticker === "2301" && liteonDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }

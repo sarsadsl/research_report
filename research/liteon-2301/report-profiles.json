@@ -7,7 +7,10 @@
       "layout": "research-standard-v2",
       "sections": [
         "package-sections"
-      ]
+      ],
+      "expectedPages": 17,
+      "layoutRepair": "compact-cover-checklist",
+      "brokerReportHeadings": true
     }
   }
 }

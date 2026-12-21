@@ -178,11 +178,14 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
         if slug=="emc-2383":
             from .emc_review_context import prepare_emc_citations
             context = prepare_emc_citations(context)
+        elif slug=="liteon-2301":
+            from .liteon_review_context import prepare_liteon_citations
+            context = prepare_liteon_citations(context,path)
         else:
             context = _prepare_cited_public_evidence(slug, context)
         return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
-                                primary_transport_attempts=4 if slug=="delta-2308" and
-                                sha256_canonical(context["package"])==_DELTA_PACKAGE else 2)
+                                primary_transport_attempts=4 if (slug=="liteon-2301" or (slug=="delta-2308" and
+                                sha256_canonical(context["package"])==_DELTA_PACKAGE)) else 2)
     return run_review_command(slug, root_dir=path, evidence_dir=evidence_dir,
                               output_path=output_path or f".research-verification/{slug}/codex-primary-review.json",
                               gemini_reviewer=review,allow_private_source_review=False)

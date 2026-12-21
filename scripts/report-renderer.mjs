@@ -67,7 +67,8 @@ function officialActualPeriod(row){
 }
 const parentActuals=vm=>vm.actuals.length>0&&vm.actuals.every(row=>row.netIncomeBasis==="parentOrdinary");
 const netMarginLabel=vm=>parentActuals(vm)?"歸母淨利率":"淨利率";
-const actualsOnly=vm=>vm.dashboard.forecastScenario==="public-disclosures-only";
+const actualsOnly=vm=>vm.dashboard.forecastScenario==="public-disclosures-only" ||
+  (vm.company.slug==="liteon-2301" && vm.dashboard.forecastScenario==="broker-reference-sensitivity");
 const codeOrder=(a,b)=>a===b?0:a<b?-1:1;
 function orderedActuals(vm){
   if(!actualsOnly(vm)) return [...vm.actuals].sort((a,b)=>a.period.localeCompare(b.period));
@@ -640,7 +641,8 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     pages[6]={section:standardSection("public-actual-notes","公開揭露核對",["claims"]),
       content:module("DISCLOSURE","資料核對重點",bullets(vm.claims.filter(row=>row.evidenceClass==="official").map(row=>row.text)),"wide")};
     if(vm.dashboard.anonymousBrokerEps){
-      const emcScenarioPages = vm.company.slug === "emc-2383";
+      const liteonScenario = vm.company.slug === "liteon-2301";
+      const emcScenarioPages = vm.company.slug === "emc-2383" || liteonScenario;
       pages[7]={section:standardSection("anonymous-broker-eps",emcScenarioPages || vm.profile.brokerReportHeadings ? "EPS 預估矩陣｜券商報告彙整" : "EPS 預估矩陣｜匿名券商彙整",[],false),
         content:module("BROKER EPS ESTIMATES","EPS 預估矩陣",
           (vm.company.slug === "delta-2308" ? brokerEpsMedianChart(vm.dashboard.anonymousBrokerEps) : "")
@@ -649,8 +651,8 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
           +module("DISCLOSURE","預估與官方實績分開",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p>`,"note")};
       if (emcScenarioPages) {
         const sensitivity=vm.dashboard.brokerEpsSensitivity;
-        const matrix=renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,sensitivity);
-        if (!matrix) throw new Error("EMC_SCENARIO_MATRIX_MISSING");
+        const matrix=renderBrokerEpsSensitivity(vm.dashboard.anonymousBrokerEps,sensitivity,liteonScenario ? 2 : 3);
+        if (!matrix) throw new Error("BROKER_SCENARIO_MATRIX_MISSING");
         const {year,eps}=sensitivity;
         pages[8]={section:standardSection("emc-forecast-range", "券商 EPS 情境與獲利觀察", [], false),
           content:module("FORECAST", year+"F 每股盈餘情境", table(
@@ -660,7 +662,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
               row=>["樣本最低值","樣本中位數","樣本最高值"][row.i]
             ]), "emc-eps-range"), "wide")
           +module("LIMITS","預估口徑與未列數據",bullets([
-            "僅以三份可比較券商預估整理 EPS 區間，不代表公司指引。",
+            liteonScenario ? "只用 2 份一般 EPS 建立區間；調整後預估另列，不混算。" : "僅以三份可比較券商預估整理 EPS 區間，不代表公司指引。",
             "沒有足夠的同口徑資料建立營收、毛利率或淨利三情境，故不填列。",
             "後續以公司公告的法定基本 EPS 檢視預估兌現程度。"
           ]),"note")};
@@ -708,7 +710,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     }else pages[7]={section:standardSection("public-evidence-scope","公開證據與研究範圍",["sources"],false),
       content:module("EVIDENCE SCOPE","本公開版不提供預估",`<p class="narrative">${esc(vm.dashboard.estimateNote)}</p><p class="narrative">${esc(vm.dashboard.currentView)}</p>`,"wide")};
   }
-  if (vm.company.slug === "emc-2383" && vm.earningsQuality?.periods?.length &&
+  if (["emc-2383","liteon-2301"].includes(vm.company.slug) && vm.earningsQuality?.periods?.length &&
       vm.earningsQuality.periods.every(r=>r.currency==="TWD" && r.scale==="million" &&
         Number.isFinite(r.pretaxIncome) && Number.isFinite(r.incomeTax))) {
     const rows = vm.earningsQuality.periods;
@@ -720,6 +722,21 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
         ]),"consolidated-tax-bridge")+
         '<p class="narrative">每列均以同欄的稅前、所得稅費用與本期淨利三項勾稽。這是合併總額，非歸母淨利或逐項業外稅額，不據此推算正常化 EPS。</p>',"wide"),
     });
+  }
+  if (vm.company.slug === "liteon-2301") {
+    pages[1].content=financialMetrics+financialChangeMetrics(vm)+
+      module("ACTUALS","季度／年度財務對照",actualTable(vm),"wide")+
+      module("BRIDGE","營收到 EPS 的實績橋接",actualBridge(vm),"wide");
+    const i=pages.findIndex(p=>p.section.id==="standard-capacity");
+    if(i<0) throw new Error("LITEON_CASHFLOW_PAGE_MISSING");
+    const facts=vm.claims.filter(c=>["cashflow-9m-compare","cash-milestones"].includes(c.id));
+    if(facts.length!==2) throw new Error("LITEON_CASHFLOW_FACTS_MISSING");
+    pages[i]={section:standardSection("liteon-cashflow","營業現金流與後續查核",["claims"],false),
+      content:module("CASH FLOW","營收成長是否轉成現金",bullets(facts.map(c=>c.text)),"wide")};
+    const notes=vm.claims.filter(c=>["bridge-2026q3","bridge-2026ytdq3","eps-2026q3",
+      "official-monthly-2026-11","l2-2025q3-other-gains","cashflow-9m-compare"].includes(c.id));
+    pages[6].content=module("DISCLOSURE","資料核對重點",bullets(notes.map(c=>c.text)),"wide");
+    pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
   }
   if(vm.profile.omitEmptyCapacityPage && !vm.capacity.length){
     const capacityIndex=pages.findIndex(({section})=>section.id==="standard-capacity");
@@ -792,10 +809,10 @@ function brokerEpsMedianChart(aggregate) {
     +'<figcaption class="narrative" style="margin:2px 0 0">柱長代表各年度預估中位數，n 為該年度有效樣本數。圖中不含公司實績；未揭露樣本高低值。</figcaption></figure>';
 }
 
-function renderBrokerEpsSensitivity(aggregate, sensitivity){
+function renderBrokerEpsSensitivity(aggregate, sensitivity, minimumSamples=3){
   if(!sensitivity)return "";
   const {year,eps,multiples,note}=sensitivity;
-  if(!aggregate.rows.some(r=>r.fiscalYear===year&&r.median===eps[1]&&r.sampleCount>=3)
+  if(!aggregate.rows.some(r=>r.fiscalYear===year&&r.median===eps[1]&&r.sampleCount>=minimumSamples)
     || ![eps,multiples].every(a=>a.length===3&&a.every((v,i)=>Number.isFinite(v)&&v>0&&(!i||a[i-1]<v))))
     throw new Error("BROKER_EPS_SENSITIVITY_INVALID");
   const body=eps.map((v,i)=>'<tr><td>'+['低','中','高'][i]+' '+num(v,2)+'</td>'+multiples.map(m=>'<td>'+num(v*m,2)+'</td>').join('')+'</tr>').join('');

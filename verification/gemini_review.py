@@ -756,11 +756,24 @@ def _private_reference_receipt(review_context, package, deterministic_checks):
     if (review_context.get("_privateReferenceReviewBound") is not True
             or not isinstance(deterministic_checks, Mapping)
             or deterministic_checks.get("status") != "PASS"
-            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308","emc-2383"}):
+            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308","emc-2383","liteon-2301"}):
         return None
     dashboard = package.get("dashboard", {})
     if not isinstance(dashboard, Mapping):
         return None
+    if package.get("company",{}).get("slug")=="liteon-2301":
+        required={"broker.liteon.aggregate":"/dashboard/anonymousBrokerEps",
+                  **{f"broker.liteon.matrix.{i}.{j}":"/dashboard/brokerEpsSensitivity" for i in range(1,4) for j in range(1,4)}}
+        checks=[c for c in deterministic_checks.get("checks",[]) if c.get("id") in required]
+        if (dashboard.get("forecastScenario")!="broker-reference-sensitivity" or len(checks)!=len(required)
+            or {c.get("id") for c in checks}!=set(required)
+            or any(c.get("status")!="PASS" or c.get("jsonPointer")!=required[c["id"]] for c in checks)):
+            return None
+        return {"evidenceClass":"private-originals-verified-locally","epsOriginalCount":5,
+                "uniqueBrokers":3,"currentComparableSampleCount":2,"verifiedChecks":required,
+                "epsDates":["2026-10-30","2026-11-02"],"epsBasis":"Conventional EPS only; older revisions and adjusted estimates not pooled.",
+                "limitationPointer":"/dashboard/estimateNote",
+                "sensitivityBasis":"Illustrative multiples, not company guidance or a target price."}
     if package.get("company",{}).get("slug")=="emc-2383":
         required={"broker.emc.aggregate":"/dashboard/anonymousBrokerEps",
                   "broker.emc.forecast-growth":"/dashboard/estimateNote",
@@ -998,6 +1011,9 @@ def split_review_context_into_batches(
             if isinstance(eq.get(k),str): notes[f"/earningsQuality/{k}"]=eq[k]
         if isinstance(eq.get("l2",{}).get("summary"),str): notes["/earningsQuality/l2/summary"]=eq["l2"]["summary"]
         base_header["disclosedLimitations"]=notes
+    if company.get("slug")=="liteon-2301" and review_context.get("_liteonCanonicalCoverage"):
+        base_header["canonicalCoverage"]=review_context["_liteonCanonicalCoverage"]
+        base_header["batchScopeNote"]="A batch is a slice. Use the full canonical period roster to test omissions across slices; report any actual gap or source/basis/numeric discrepancy. Tax bridge evidence for all cited periods is in the L2 batch, not any single-period batch."
     receipt = _private_reference_receipt(review_context, pkg, deterministic_checks)
     if receipt is not None:
         base_header["privateReferenceEvidence"] = receipt

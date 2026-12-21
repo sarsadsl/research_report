@@ -97,7 +97,7 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
       await page.setViewport({width:viewport.width,height:viewport.height,deviceScaleFactor:1});
       await page.evaluate(async()=>{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))});
     }
-    if(slug==="emc-2383"){
+    if(["emc-2383","liteon-2301"].includes(slug)){
       for (const [number,selector,cells] of [[9,"table.emc-eps-range",3],[10,"table.broker-eps-sensitivity",4]]){
         await page.evaluate(n=>document.querySelectorAll(".dot")[n-1]?.click(),number);
         const populated=await page.evaluate(({number,selector,cells})=>{
