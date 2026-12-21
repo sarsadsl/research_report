@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "algorithm": "Ed25519",
   "keyId": "ed25519-09b536465ce2908f",
-  "payloadHash": "31d4639c48f9c8d6ff2b9292d760beb706edc8dec8fad36eacc62a63e6f624c9",
+  "payloadHash": "ce9c87881c4e5291d200b0bcfd34df953a5f33333a7e18d0601c83fb493d4fea",
   "payload": {
     "schemaVersion": "1.0.0",
     "policyVersion": "1.0.0",
@@ -16,7 +16,7 @@
     "fallbackReason": "",
     "agyVersion": "",
     "reviewerVersion": "codex-cli 0.152.1",
-    "reviewedAtUtc": "2026-12-21T09:09:37Z",
+    "reviewedAtUtc": "2026-12-21T11:05:12Z",
     "packageVersion": "0.1.0",
     "reportVersion": "0.1.0",
     "asOfDate": "2026-12-21",
@@ -24,15 +24,15 @@
     "manifestHash": "7f6b39fe1ea8717a6af9bc79ef89f1c06198495599d96671e320d745695908d3",
     "profileHash": "3e2e143dd116122dd383d47ddcf425d065020f0078a20e13aeaacb1aa3aa1ccd",
     "sourceHash": "2e5619d1f6ea4b748eefae78529be33dcc8b185533e20ad1cb1612ce121d2b84",
-    "reportHash": "6a38e8092004bc7321e339d3bf227be9f4159130d157a2ade071fa8b8d7ffe7f",
+    "reportHash": "f16c4b0f2bab409fe65f89e0eb309286be8581719b2e75469df9132ef2e5277e",
     "policyHash": "8302f5e9ccf8c54f83eea845f030f93b8b8d5fd84dcb7a5ae72cacc136fe265e",
-    "verifierCodeHash": "8fdc07d5ba42f5e3c72a2c7715233ebc3b579052d40eab8b0ebd54014b29e070",
+    "verifierCodeHash": "3a28f4a020706fd7ed6b0b392103123ea9d5333a5acc730b7ea4f22fa456981a",
     "evidenceHash": "ad708c19a1d1d9efb673fe891563ce14c7d358a562fbcf894459257335917f6d",
     "recomputeHash": "97747a21669243cc271ccd2d122e38c6bf35c95756aa96432a7a0f29b83d282b",
     "checksHash": "b06a0b574a7ad9b70281280dfe6e04873950200b09e4d13a24d3353a9627a098",
-    "reviewRecordHash": "11e372d59ac1675bccdfbde9e5161dbc0d17779df392a14deb0d4a545a7b0e21",
+    "reviewRecordHash": "f196b8005d1083d80783fec71e4c09941072a26db5ccfc10971b8d6f1fdd5b85",
     "promptSha256": "407cbbb67072d788864f1aaf5c1065b0d6749b751ccdc6310446b08fdb988dba",
-    "responseSha256": "f51e00b742c901bcaec437cb616e47906bc6954830ffedd566f449df1ef6fb87",
+    "responseSha256": "7980850ad9356d61bd3e8cd233d96a99c272be36f1b1e06874607136813c7240",
     "findingCounts": {
       "P0": 0,
       "P1": 0,
@@ -40,5 +40,5 @@
       "P3": 0
     }
   },
-  "signature": "7Uk4+R6Vix/+rjfOowinD90/XrZah9Aq8v7aZZ1oiZDFhdWpw7QLYg9k5TsgohKcXzroDaQsBYix/djVlKugDw=="
+  "signature": "9WeB68WfZvTNH845S5hqjFny8FaEf0ChTypeOIVKg5cvk9Y7EwMdKEfML3qIrXYyFFdVHQ1emJLmubn/402yDA=="
 }

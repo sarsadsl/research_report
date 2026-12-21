@@ -111,6 +111,22 @@ const table=(heads,body,className="")=>ResearchTable({heads,rows:[body],classNam
 const metric=(label,value,note="",tone="",kind="")=>ResearchMetric({label,value,note,tone,kind});
 const metrics=items=>`<div class="metrics">${items.join("")}</div>`;
 
+function isLiteonEvidenceSignal(vm, row) {
+  return vm.company.slug === "liteon-2301" && row.metric === "evidence_completeness";
+}
+function signalMetricLabel(vm, row) {
+  return isLiteonEvidenceSignal(vm, row) ? "財報核實完整度" : row.metric;
+}
+function signalFollowup(vm, row) {
+  if (isLiteonEvidenceSignal(vm, row)) {
+    const pending = new Set(vm.earningsQuality?.l2?.unverifiedFields ?? []);
+    const labels = [["itemTax","各項稅額"],["parentAllocation","歸屬母公司金額"],
+      ["realization","已實現／未實現分類"],["cashClassification","現金流分類"]];
+    const gaps = labels.filter(([key])=>pending.has(key)).map(([,label])=>label);
+    if (gaps.length) return "下一步核對其他觸發期間，並補查"+gaps.join("、")+"。未核實，不推算正常化 EPS。";
+  }
+  return row.notes?.trim() || row.valueText;
+}
 const renderers={
   summary(vm){const text=vm.dashboard.currentView.replace(/^目前判讀：?\s*/,"");const explicit=["黃綠燈、偏綠","黃綠燈","偏綠","偏黃","紅燈","黃燈","綠燈"].find(label=>vm.thesis.summary.includes(label));const signal=(explicit??text.match(/^([^。；]+)/)?.[1]??"待驗證").trim();const status=/紅|風險/.test(signal)?"red":/綠|正向/.test(signal)?"green":"yellow";return `${InvestmentSignal({signal,summary:vm.thesis.summary,status})}${ThesisChain(vm.thesis.coreChain)}${TechnicalSketch(vm.company.industry)}`},
   "kpi-grid"(vm){const focus=vm.headlineForecasts.at(-1),field=vm.dashboard.focusMetric.field;return metrics([metric(`${vm.latestActual?.period??"最新"} EPS`,num(vm.latestActual?.eps),"已實現","","official"),...vm.headlineForecasts.map(x=>metric(`${x.fiscalYear}F EPS`,num(x.eps),`${scenarioLabel(x.scenario)}情境`,"",x.evidenceClass)),metric(vm.dashboard.focusMetric.label,metricValue(field,focus?.[field]),"焦點 KPI","",focus?.evidenceClass)])},
@@ -120,7 +136,7 @@ const renderers={
   bridge(vm){return `<div class="thesis"><h2>${esc(vm.dashboard.verificationChain.join(" → "))}</h2><p>${esc(vm.dashboard.estimateNote)}</p></div>`},
   "scenario-table"(vm){const field=vm.dashboard.focusMetric.field,baseFields=new Set(["revenue","grossMargin","netIncome","eps"]),includeFocus=!baseFields.has(field);const heads=["年度","情境","資料層級","營收","毛利率","淨利","EPS",...(includeFocus?[vm.dashboard.focusMetric.label]:[])],cells=[r=>String(r.fiscalYear),r=>esc(scenarioLabel(r.scenario)),r=>SourceLabel(r.evidenceClass),r=>num(r.revenue,1),r=>pct(r.grossMargin),r=>num(r.netIncome,1),r=>num(r.eps),...(includeFocus?[r=>metricValue(field,r[field])]:[])];return ScenarioTable(table(heads,makeRows(sortScenarios(vm.forecasts),cells),"scenario-research-table"))},
   capacity(vm){return table(isDigitalService(vm.company.industry)?["能力／通路","平台／技術","量化增量","公開日期","狀態"]:["項目","設備／技術","增量","預計上線","狀態"],makeRows(vm.capacity,[r=>esc(r.label),r=>esc([r.equipment,r.technology].filter(Boolean).join(" · ")),r=>r.deltaUnits==null?"—":String(r.deltaUnits),r=>esc((isDigitalService(vm.company.industry)?r.eventDate:r.expectedOnlineDate)??"—"),r=>esc(r.status)]))},
-  signals(vm){return ResearchScoreSheet(`<div class="signals">${vm.ranking.map(r=>`<article class="${r.status}"><b>${esc(r.metric)}</b><strong>${esc(r.label)}</strong><span>${esc(r.valueText)}</span><small>${SourceLabel(r.evidenceClass)} ${esc(r.notes)}</small></article>`).join("")}</div>`)},
+  signals(vm){return ResearchScoreSheet(`<div class="signals">${vm.ranking.map(r=>`<article class="${r.status}"><b>${esc(signalMetricLabel(vm,r))}</b><strong>${esc(r.label)}</strong><span>${esc(r.valueText)}</span><small>${SourceLabel(r.evidenceClass)} ${esc(r.notes)}</small></article>`).join("")}</div>`)},
   "catalysts-risks"(vm){const col=(title,items,tone)=>`<div class="split ${tone}"><h3>${title}</h3>${items.map(r=>`<article><b>${esc(r.title)}</b><p>${esc(r.notes??r.impact)}</p><small>影響 ${esc(r.impact)} · ${esc(r.status)}${r.probability?` · 機率 ${esc(r.probability)}`:""}</small></article>`).join("")}</div>`;return RiskCatalystMatrix(`<div class="twocol">${col("Catalysts｜催化劑",vm.catalysts,"good")}<div class="current-thesis"><em>CURRENT THESIS</em><p>${esc(vm.dashboard.currentThesis??vm.dashboard.currentView)}</p></div>${col("Risks｜風險",vm.risks,"bad")}</div>`)},
   sources(vm){return `<div class="sources">${vm.sources.map((s,i)=>`<article><b>${String(i+1).padStart(2,"0")}</b><div><strong>${esc(s.provider)}｜${esc(s.title)}</strong><p>${esc(evidence[s.evidenceClass]??s.evidenceClass)} · ${esc(s.publishedDate??"日期未標示")} · 信心 ${esc(s.confidence)}</p></div></article>`).join("")}</div>`},
   conclusion(vm){return `<div class="verdict"><em>RESEARCH VERDICT</em><h2>${esc(vm.dashboard.conclusion)}</h2><p>${esc(vm.thesis.summary)}</p><div class="chain">${vm.dashboard.verificationChain.map((x,i)=>`<div><b>${i+1}</b><span>${esc(x)}</span></div>`).join("")}</div><small>${esc(vm.dashboard.estimateNote)}</small></div>`}
@@ -521,7 +537,10 @@ function standardPages(vm){
   const mixClaims=vm.claims.slice(0,3).map(claim=>claim.text);
   const capacityNotes=vm.capacity.map(row=>`${row.label}：${row.notes??row.status}`);
   const forecastNotes=selectedForecasts.map(row=>`${row.fiscalYear}F ${scenarioLabel(row.scenario)}：${row.notes??"依研究情境推估"}`);
-  const latestSignalNotes=vm.ranking.filter(row=>row.status!=="green").slice(0,4).map(row=>`${row.metric}：${row.notes}`);
+  const latestSignalNotes=vm.ranking.filter(row=>row.status!=="green").slice(0,4).map(row=>{
+    const text=vm.company.slug==="liteon-2301" ? signalFollowup(vm,row) : row.notes;
+    return `${signalMetricLabel(vm,row)}：${text}`;
+  });
   const pages=[
     {
       section:standardSection("standard-summary","投資摘要與研究框架",["signalSnapshots","forecasts"]),
