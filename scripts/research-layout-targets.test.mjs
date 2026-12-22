@@ -19,3 +19,12 @@ test("Adding preflight-only CI cannot implicitly deploy any default report",()=>
   assert.equal(isResearchCompatibilityOnly([...files,"scripts/report-renderer.mjs"]),true);
   assert.equal(isResearchCompatibilityOnly([...files,"scripts/report-renderer.mjs","research/mpi-6223/report-profiles.json"]),false);
 });
+
+test('generic broker compatibility never selects default report; any real report or app changes still require release',()=>{
+  const code=['scripts/report-renderer.mjs','scripts/broker-study-display.mjs','scripts/broker-study-display.test.mjs','scripts/research-lib.mjs','verification/broker_study.py','research_system/schemas/research-package-v1.schema.json'];
+  assert.equal(isResearchCompatibilityOnly(code),true);
+  assert.equal(isResearchCompatibilityOnly([...code,'research/uis-2404/research-package.json']),false);
+  assert.equal(isResearchCompatibilityOnly([...code,'public/research/reports/uis-2404.html']),false);
+  assert.equal(isResearchCompatibilityOnly([...code,'app/page.tsx']),false);
+  assert.equal(isResearchCompatibilityOnly([...code,'db/schema.sql']),false);
+});
