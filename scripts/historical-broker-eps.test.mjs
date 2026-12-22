@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import test from 'node:test';
+import {validateSlug,validateResearch,validateJsonSchema} from './research-lib.mjs';
+import {assertPublicResearch} from './public-evidence-guard.mjs';
+import {renderHistoricalBrokerEpsReference,buildReportViewModel,renderGeneratedReport} from './report-renderer.mjs';
+const load=async f=>JSON.parse(await fs.readFile(f,'utf8'));
+const pkg=await load('research/lk-6139/research-package.json'), manifest=await load('research/lk-6139/manifest.json');
+const profile=(await load('research/lk-6139/report-profiles.json')).profiles['full-research'];
+const packageSchema=await load('research_system/schemas/research-package-v1.schema.json'),manifestSchema=await load('research_system/schemas/research-manifest-v1.schema.json');
+function valid(candidate){return validateResearch({manifest,researchPackage:candidate,manifestSchema,packageSchema}).ok}
+test('LK candidate exact official public sources and scoped L2',()=>{
+ assertPublicResearch(pkg);assert.equal(valid(pkg),true);
+ for(const s of pkg.sources.filter(x=>x.id.startsWith('lk-'))){
+  for(const bad of [{...s,url:s.url+'?x=1'},{...s,url:s.url+'#p'},{...s,url:s.url.replace(/\.pdf$/,'-other.pdf')},{...s,id:'wrong'},{...s,evidenceClass:'third-party/broker'},{...s,visibility:'private'}])
+    assert.throws(()=>assertPublicResearch({...pkg,sources:[bad]}),/blocked/);
+ }
+ const q=structuredClone(pkg);q.earningsQuality.periods.find(r=>r.period==='2026Q2').incomeTax+=1;assert.equal(valid(q),false);
+ const q2=structuredClone(pkg);q2.earningsQuality.l2.verifiedPeriods.push('2026Q3');assert.equal(valid(q2),false);
+ const q3=structuredClone(pkg);q3.earningsQuality.l2.unverifiedFields.pop();assert.equal(valid(q3),false);
+});
+test('historical single-source record has dated rows and no false aggregate',()=>{
+ const x=structuredClone(pkg);x.dashboard.historicalBrokerEpsReference.asOf='2027-01-01';assert.equal(valid(x),false);
+ const y=structuredClone(pkg);y.dashboard.historicalBrokerEpsReference.rows[0].eps=0;assert.equal(valid(y),false);
+ const z=structuredClone(pkg);z.dashboard.historicalBrokerEpsReference.rows[1].eps=999;assert.equal(valid(z),false);
+ const a=structuredClone(pkg);a.dashboard.anonymousBrokerEps={asOf:'2026-09-29',rows:[{fiscalYear:2027,group:'domestic',sampleCount:1,median:90.83}]};assert.equal(valid(a),false);
+ const b=structuredClone(pkg);b.dashboard.historicalBrokerEpsReference.rows.push(b.dashboard.historicalBrokerEpsReference.rows[0]);assert.equal(valid(b),false);
+});
+test('actual reference renders chart, three scenarios and nine exact valuations',()=>{
+ const {chart,range,matrix}=renderHistoricalBrokerEpsReference(pkg.dashboard.historicalBrokerEpsReference,pkg.dashboard.brokerEpsSensitivity);
+ for(const v of ['62.18','90.83','110.62','2026-09-29','單一樣本'])assert.ok(chart.includes(v),v);
+ for(const v of ['81.75','90.83','99.91'])assert.ok(range.includes(v),v);
+ for(const v of ['654.00','899.25','1,144.50','726.64','999.13','1,271.62','799.28','1,099.01','1,398.74'])assert.ok(matrix.includes(v),v);
+ const html=renderGeneratedReport(buildReportViewModel(pkg,'full-research',profile));
+ for(const v of ['歷史單一券商 EPS 預估','EPS 假設情境與獲利觀察','EPS × 本益比情境矩陣','財報核實完整度：黃燈','1,398.74','data-eps-forecast-year="2028"'])assert.ok(html.includes(v),v);
+});
+

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "profiles": {
+    "full-research": {
+      "kind": "generated",
+      "output": "public/research/reports/lk-6139.html",
+      "layout": "research-standard-v2",
+      "sections": [
+        "package-sections"
+      ],
+      "expectedPages": 17,
+      "layoutRepair": "compact-cover-checklist",
+      "brokerReportHeadings": true
+    }
+  }
+}

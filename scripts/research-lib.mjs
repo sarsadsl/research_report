@@ -209,6 +209,22 @@ function validateDomain(manifest, pkg, errors) {
   if (manifest.output.standalone && !manifest.output.fullReport) errors.push("manifest: standalone requires fullReport");
 
   const dashboard = pkg.dashboard;
+  if (dashboard.historicalBrokerEpsReference) {
+    const ref = dashboard.historicalBrokerEpsReference;
+    const parsed = new Date(ref.asOf);
+    if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10)!==ref.asOf || ref.asOf>pkg.asOfDate)
+      errors.push("dashboard.historicalBrokerEpsReference: invalid or future publication date");
+    if (dashboard.anonymousBrokerEps || ref.sampleCount!==1 || ref.basis!=="as-presented")
+      errors.push("dashboard.historicalBrokerEpsReference: single-source reference cannot be an aggregate");
+    const rows=Array.isArray(ref.rows)?ref.rows:[];
+    duplicateKeys(rows, r=>r.fiscalYear, "dashboard.historicalBrokerEpsReference.rows", errors);
+    if (!rows.length || rows.length>8 || rows.some(r=>!Number.isInteger(r.fiscalYear)||!Number.isFinite(r.eps)||r.eps<=0))
+      errors.push("dashboard.historicalBrokerEpsReference: invalid historical EPS");
+    const x=dashboard.brokerEpsSensitivity;
+    if (!x || !rows.some(r=>r.fiscalYear===x.year&&r.eps===x.eps?.[1]) ||
+        ![x.eps,x.multiples].every(a=>Array.isArray(a)&&a.length===3&&a.every((v,i)=>Number.isFinite(v)&&v>0&&(!i||a[i-1]<v))))
+      errors.push("dashboard.historicalBrokerEpsReference: scenario requires matching single-source reference and positive sorted axes");
+  }
   if (dashboard.anonymousBrokerEps) {
     const {asOf, rows} = dashboard.anonymousBrokerEps;
     const parsed = new Date(asOf);
