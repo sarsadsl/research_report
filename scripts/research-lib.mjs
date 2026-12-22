@@ -1,3 +1,4 @@
+import {validateBrokerStudy} from "./broker-study-display.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -209,6 +210,10 @@ function validateDomain(manifest, pkg, errors) {
   if (manifest.output.standalone && !manifest.output.fullReport) errors.push("manifest: standalone requires fullReport");
 
   const dashboard = pkg.dashboard;
+  if(dashboard.brokerStudy){
+    if(dashboard.anonymousBrokerEps||dashboard.historicalBrokerEpsReference||dashboard.brokerDerived||pkg.forecasts.length) errors.push("dashboard.brokerStudy: conflicting forecast representations");
+    validateBrokerStudy(dashboard.brokerStudy,dashboard.brokerEpsSensitivity,pkg.asOfDate,errors);
+  }
   if (dashboard.historicalBrokerEpsReference) {
     const ref = dashboard.historicalBrokerEpsReference;
     const parsed = new Date(ref.asOf);

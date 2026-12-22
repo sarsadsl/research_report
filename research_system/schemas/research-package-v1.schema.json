@@ -259,6 +259,187 @@
             }
           }
         },
+        "brokerStudy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "latestFinancialRelease",
+            "allCandidateDocuments",
+            "independentlyReviewedDocuments",
+            "validBrokerReports",
+            "excludedOrUnverifiedDocuments",
+            "historicalReference",
+            "latestComparable",
+            "sensitivityCohort",
+            "basis",
+            "method"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "format": "date"
+            },
+            "latestFinancialRelease": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "allCandidateDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "independentlyReviewedDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "validBrokerReports": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excludedOrUnverifiedDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "historicalReference": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "sampleCount",
+                  "sampleDateFrom",
+                  "sampleDateTo",
+                  "median",
+                  "singleEstimate",
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sampleDateFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "sampleDateTo": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "singleEstimate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "latestComparable": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "sampleCount",
+                  "sampleDateFrom",
+                  "sampleDateTo",
+                  "median",
+                  "singleEstimate",
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sampleDateFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "sampleDateTo": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "singleEstimate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "sensitivityCohort": {
+              "enum": [
+                "latestComparable",
+                "historicalReference"
+              ]
+            },
+            "basis": {
+              "const": "ordinary"
+            },
+            "method": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 180
+            }
+          }
+        },
         "brokerEpsSensitivity": {
           "type": "object",
           "additionalProperties": false,
