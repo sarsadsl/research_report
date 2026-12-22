@@ -756,11 +756,23 @@ def _private_reference_receipt(review_context, package, deterministic_checks):
     if (review_context.get("_privateReferenceReviewBound") is not True
             or not isinstance(deterministic_checks, Mapping)
             or deterministic_checks.get("status") != "PASS"
-            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308","emc-2383","liteon-2301"}):
+            or package.get("company", {}).get("slug") not in {"mpi-6223","delta-2308","emc-2383","liteon-2301","lk-6139"}):
         return None
     dashboard = package.get("dashboard", {})
     if not isinstance(dashboard, Mapping):
         return None
+    if package.get("company",{}).get("slug")=="lk-6139":
+        required={"broker.lk.reference":"/dashboard/historicalBrokerEpsReference",
+                  **{f"broker.lk.matrix.{i}.{j}":"/dashboard/brokerEpsSensitivity" for i in range(1,4) for j in range(1,4)}}
+        checks=[c for c in deterministic_checks.get("checks",[]) if c.get("id") in required]
+        if (dashboard.get("forecastScenario")!="broker-reference-sensitivity" or len(checks)!=len(required)
+            or {c.get("id") for c in checks}!=set(required)
+            or any(c.get("status")!="PASS" or c.get("jsonPointer")!=required[c["id"]] for c in checks)):
+            return None
+        return {"evidenceClass":"private-originals-verified-locally","epsOriginalCount":13,
+                "currentComparableSampleCount":1,"verifiedChecks":required,"epsDates":["2026-09-29"],
+                "epsBasis":"One historical reference only, not aggregate, company guidance or market consensus; adjusted estimates not pooled.",
+                "limitationPointer":"/dashboard/estimateNote","sensitivityBasis":"Illustrative +/-10% EPS and assumed multiples, not a target price."}
     if package.get("company",{}).get("slug")=="liteon-2301":
         required={"broker.liteon.aggregate":"/dashboard/anonymousBrokerEps",
                   **{f"broker.liteon.matrix.{i}.{j}":"/dashboard/brokerEpsSensitivity" for i in range(1,4) for j in range(1,4)}}

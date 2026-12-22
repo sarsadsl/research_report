@@ -54,6 +54,8 @@ VERIFIER_CODE_FILES: tuple[str, ...] = (
     "verification/delta_broker_derived.py",
     "verification/emc_broker_scope.py",
     "verification/liteon_broker_scope.py",
+    "verification/lk_broker_scope.py",
+    "verification/lk_review_context.py",
     "verification/liteon_review_context.py",
     "verification/emc_review_context.py",
     "verification/gemini_review.py",

@@ -270,6 +270,52 @@
             "note": {"type":"string","minLength":12,"maxLength":300}
           }
         },
+        "historicalBrokerEpsReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "sampleCount",
+            "basis",
+            "rows"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "sampleCount": {
+              "const": 1
+            },
+            "basis": {
+              "const": "as-presented"
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "eps"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "eps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
         "anonymousBrokerEps": {
           "type": "object",
           "additionalProperties": false,

@@ -105,6 +105,32 @@ export function canReleasePartialEarningsQuality(pkg, outcome) {
           claim?.sourceIds?.includes(source) && row.claimIds?.includes(claim?.id) && official.has(source);
       });
   }
+  if (pkg.company?.slug === "lk-6139" && pkg.company?.ticker === "6139") {
+    const expected=[
+      ["2025FY","lk-2025fy",10056.008,1802.679,11858.687,2642.85],
+      ["2025Q1","lk-2026q1",1138.916,208.714,1347.630,294.391],
+      ["2026Q2","lk-2026q2",4861.710,1293.416,6155.126,1196.716],
+      ["2026YTDQ2","lk-2026q2",8362.401,1548.484,9910.885,1968.205]
+    ];
+    const ids=expected.map(x=>x[0]), evidence=id=>pkg.claims.find(c=>c.id===id);
+    return l2?.status==="PARTIAL" && eq.reviewStatus==="WARN" && outcome.requiresL2 &&
+      ids.every(id=>outcome.reasons.includes("NON_OPERATING_SHARE:"+id)) &&
+      l2.verifiedPeriods?.length===ids.length && ids.every(id=>l2.verifiedPeriods.includes(id)) &&
+      ["itemTax","parentAllocation","realization","cashClassification"].every(k=>l2.unverifiedFields?.includes(k)) &&
+      l2.summary.startsWith("業外穿透部分核實：") && l2.summary.includes("不推算正常化 EPS 或據此估值") &&
+      eq.valuation?.epsBasis==="not_applicable" && eq.valuation?.doubleCountChecked===true &&
+      !eq.valuation?.scenarios?.length && eq.periods.every(x=>x.normalizedEps===null&&!x.adjustments.length) &&
+      expected.every(([period,source,op,nonop,pre,tax])=>{
+        const row=eq.periods.find(x=>x.period===period), claim="bridge-"+period.toLowerCase();
+        return row?.currency==="TWD" && row.scale==="million" && row.operatingIncome===op &&
+          row.nonOperatingNet===nonop && row.pretaxIncome===pre && row.incomeTax===tax &&
+          Math.abs(op+nonop-pre)<0.0005 && row.sourceIds?.includes(source) && row.claimIds?.includes(claim) &&
+          l2.sourceIds?.includes(source) && l2.claimIds?.includes(claim) && l2.claimIds.includes("l2-verified-pre-tax") &&
+          evidence(claim)?.evidenceClass==="official" && evidence(claim)?.sourceIds?.includes(source) &&
+          evidence("l2-verified-pre-tax")?.evidenceClass==="official" && evidence("l2-verified-pre-tax")?.sourceIds?.includes(source) &&
+          pkg.sources.some(x=>x.id===source&&x.evidenceClass==="official");
+      });
+  }
   if (pkg.company?.slug === "liteon-2301" && pkg.company?.ticker === "2301") {
     const source="liteon-2026q3", claim="bridge-2025q3", component="l2-2025q3-other-gains";
     const row=eq.periods.find(r=>r.period==="2025Q3");

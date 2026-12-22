@@ -181,6 +181,9 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
         elif slug=="liteon-2301":
             from .liteon_review_context import prepare_liteon_citations
             context = prepare_liteon_citations(context,path)
+        elif slug=="lk-6139":
+            from .lk_review_context import prepare_lk_citations
+            context=prepare_lk_citations(context,path)
         else:
             context = _prepare_cited_public_evidence(slug, context)
         return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
