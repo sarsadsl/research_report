@@ -175,6 +175,9 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
     if check.returncode:
         return 1, {"status":"BLOCKED","reason":"Public-source verification failed","modelInvoked":False}
     def review(context, **unused):
+        if context.get('package',{}).get('dashboard',{}).get('brokerStudy'):
+            from .generic_review_context import prepare_generic_citations
+            context=prepare_generic_citations(context,path)
         if slug=="emc-2383":
             from .emc_review_context import prepare_emc_citations
             context = prepare_emc_citations(context)

@@ -196,6 +196,7 @@ const liteonDisclosures = new Map([
 ]);
 const lkDisclosures = new Map([["lk-2023fy-consolidated","https://www.lkeng.com.tw/uploads/images/InvestorRelations/QuartRP/2023/QuartRP2023A.pdf"],["lk-2024fy-consolidated","https://www.lkeng.com.tw/uploads/images/InvestorRelations/QuartRP/2024/QuartRP2024A.pdf"],["lk-2025fy","https://www.lkeng.com.tw/uploads/images/InvestorRelations/QuartRP/2025/QuartRP202504.pdf"],["lk-2025q3","https://www.lkeng.com.tw/uploads/images/InvestorRelations/QuartRP/2025/QuartRP202503.pdf"],["lk-2026q1","https://cdn.financialreports.eu/financialreports/media/filings/52509/2026/RNS/52509_rns_2026-05-14_450d5710-724f-4fae-8a02-3ee798423208.pdf"],["lk-2026q2","https://cdn.financialreports.eu/financialreports/media/filings/52509/2026/RNS/52509_rns_2026-08-13_07df9cdb-9b71-44f5-9d32-903db325f7ff.pdf"],["lk-2026q3","https://cdn.financialreports.eu/financialreports/media/filings/52509/2026/RNS/52509_rns_2026-11-12_25cdcac3-0577-4751-bfc1-4ec3353da09e.pdf"]]);
 lkDisclosures.set("lk-investor-20260723", "https://cdn.financialreports.eu/financialreports/media/filings/52509/2026/RNS/52509_rns_2026-07-23_b5eed271-95f7-4165-bbb8-fbbf2c95ad9d.pdf");
+const uisDisclosures = new Map([["uis-2025q3","https://cdn.financialreports.eu/financialreports/media/filings/52058/2025/RNS/52058_rns_2025-11-13_6005ce33-03a0-43eb-bdca-8d60c1b3bedd.pdf"],["uis-2026q2","https://cdn.financialreports.eu/financialreports/media/filings/52058/2026/RNS/52058_rns_2026-08-13_913aa750-411e-4da0-a521-7205564966c7.pdf"],["uis-2026q3","https://cdn.financialreports.eu/financialreports/media/filings/52058/2026/RNS/52058_rns_2026-11-13_d6de315e-5132-437a-a347-d54b887a4d23.pdf"],["uis-2023fy","https://www.uisco.com.tw/112-4.pdf"],["uis-2024fy","https://www.uisco.com.tw/113-4.pdf"],["uis-2025fy","https://www.uisco.com.tw/114-4.pdf"],["uis-2026q1","https://www.uisco.com.tw/115-1.pdf"],["uis-investor-20260611","https://www.uisco.com.tw/UIS_introduction-2026.pdf"]]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -213,12 +214,13 @@ export function assertPublicResearch(pkg) {
     let url;
     try { url=new URL(s.url); } catch {}
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
-        !(publicHosts.has(url.hostname.toLowerCase()) ||
+        !(publicHosts.has(url.hostname.toLowerCase()) || s.url === "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O" ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "liteon-2301" && pkg.company?.ticker === "2301" && liteonDisclosures.get(s.id) === s.url) ||
-          (pkg.company?.slug === "lk-6139" && pkg.company?.ticker === "6139" && lkDisclosures.get(s.id) === s.url)) || s.evidenceClass!=="official" || s.attachment ||
+          (pkg.company?.slug === "lk-6139" && pkg.company?.ticker === "6139" && lkDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "uis-2404" && pkg.company?.ticker === "2404" && (uisDisclosures.get(s.id) === s.url || (s.id.startsWith("uis-2404-") && uisDisclosures.get(s.id.slice("uis-2404-".length)) === s.url)))) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
     }

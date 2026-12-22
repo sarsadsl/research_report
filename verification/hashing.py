@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-VERIFICATION_POLICY_VERSION = "1.0.0"
+VERIFICATION_POLICY_VERSION = "1.1.0"
 MPI_POLICY_VERSION = "1.2.0"
 MPI_NET_MARGIN_RELATIVE_PERCENT = 1
 
@@ -31,6 +31,7 @@ POLICY_SPEC: dict[str, Any] = {
         "epsRequiresNetIncomeAndWeightedShares": True,
         "missingInputsStatus": "NOT_VERIFIED",
         "noGuessingOrZeroFill": True,
+        "disclosedOptionalL2NeverCertifiesNormalizedEps": True,
         "p0Blocks": True,
         "p1Blocks": True,
         "p2RequiresLocatableReportDisclosure": True,
@@ -55,6 +56,10 @@ VERIFIER_CODE_FILES: tuple[str, ...] = (
     "verification/emc_broker_scope.py",
     "verification/liteon_broker_scope.py",
     "verification/lk_broker_scope.py",
+    "verification/broker_study.py",
+    "verification/broker_study_rules.py",
+    "verification/generic_review_context.py",
+    "scripts/broker-study-display.mjs",
     "verification/lk_review_context.py",
     "verification/liteon_review_context.py",
     "verification/emc_review_context.py",

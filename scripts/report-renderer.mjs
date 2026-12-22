@@ -1,3 +1,4 @@
+import {renderBrokerStudyCharts} from "./broker-study-display.mjs";
 import {
   ChapterNavigation,
   DecisionRuleTable,
@@ -67,7 +68,7 @@ function officialActualPeriod(row){
 }
 const parentActuals=vm=>vm.actuals.length>0&&vm.actuals.every(row=>row.netIncomeBasis==="parentOrdinary");
 const netMarginLabel=vm=>parentActuals(vm)?"歸母淨利率":"淨利率";
-const actualsOnly=vm=>vm.dashboard.forecastScenario==="public-disclosures-only" ||
+const actualsOnly=vm=>Boolean(vm.dashboard.brokerStudy)||vm.dashboard.forecastScenario==="public-disclosures-only" ||
   (vm.company.slug==="liteon-2301" && vm.dashboard.forecastScenario==="broker-reference-sensitivity");
 const codeOrder=(a,b)=>a===b?0:a<b?-1:1;
 function orderedActuals(vm){
@@ -599,6 +600,30 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
       content:sourcePage(vm),
     },
   ];
+  if(vm.dashboard.brokerStudy){
+    const study=vm.dashboard.brokerStudy,scenario=vm.dashboard.brokerEpsSensitivity,charts=renderBrokerStudyCharts(study,scenario);
+    const claims=(prefixes)=>vm.claims.filter(c=>prefixes.some(p=>c.id.startsWith(p)||c.id.startsWith(vm.company.slug+"-"+p))).slice(0,6).map(c=>c.text);
+    const evidencePage=(id,title,labels,prefixes,missing)=>({section:standardSection(id,title,["claims"],false),content:module(labels,title,bullets(claims(prefixes).length?claims(prefixes):[missing]),"wide")});
+    const row=orderedActuals(vm),recent={...vm,actuals:row.slice(-7)},older={...vm,actuals:row.slice(0,Math.max(0,row.length-7))};
+    const eq=vm.earningsQuality;
+    const p=[pages[0],
+      {section:standardSection("generic-actuals","最新實績與財務變化",["actuals"],false),content:financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","最新七期實績",actualTable(recent),"wide")},pages[2],
+      evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
+      {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","歷史實績",older.actuals.length?actualTable(older):actualBridge(recent),"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
+      {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")},
+      evidencePage("generic-audit","財報公開揭露與會計師意見","PUBLIC DISCLOSURE",["qualified-review-","official-disclosure-","accounting-","restatement-"],"會計師意見須查原始財報，不得假設無保留。"),
+      {section:standardSection("generic-broker-eps","券商EPS預估與樣本範圍",[],false),content:module("BROKER ESTIMATES","歷史參考（非最新共識）",charts.historyTable,"wide")+module("AFTER FINANCIAL RELEASE","最新財報公布後樣本",charts.currentTable,"wide")},
+      {section:standardSection("generic-eps-chart","EPS預估圖及情境區間",[],false),content:module("EPS SCENARIOS",`${scenario.year}F EPS 圖表`,charts.chart+charts.range,"wide")},
+      {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY","九格估值敏感度（新台幣元）",charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenario.note),"note")},
+      evidencePage("generic-nonop","業外收入來源與穿透範圍","NON-OPERATING",["l2-","nonop-","bridge-"],"業外逐項稅額與歸母分攤尚未完整核實，不計算正常化EPS。"),
+      {section:standardSection("generic-verification","財報核實完整度與券商資料覆蓋",["earningsQuality"],false),content:module("VERIFICATION","已核對與未核對項目",bullets([`券商候選文件 ${study.allCandidateDocuments}；獨立來源核對 ${study.independentlyReviewedDocuments}；確認合格 ${study.validBrokerReports}；未計入 ${study.excludedOrUnverifiedDocuments}。`,eq?.l2?.summary??"業外未完整核實。",study.method,...vm.risks.filter(r=>r.evidenceClass!=="official").map(r=>r.title)]),"wide")},
+      evidencePage("generic-orders","訂單、工程交付及需求觀察","ORDER & DEMAND",["orders-","contract-","demand-","capacity-"],"在手訂單或設備公開數據未核實，不虛構；以月營收和季報追蹤交付。"),
+      evidencePage("generic-cashflow","現金流、合約資產及資本支出","CASH FLOW",["cashflow-","capital-","balance-"],"現金流與合約資產資料尚待逐頁核對，不推算未核實金額。"),
+      {section:standardSection("generic-risks","催化劑與風險矩陣",["risks","catalysts"],false),content:renderers["catalysts-risks"]({...vm,risks:vm.risks.filter(r=>r.evidenceClass==="official")})+module("BOUNDARY","後續查核",bullets(["以公司公告核對營收、季度營益率與EPS，券商更新後再比較預估。",vm.dashboard.estimateNote]),"note")},
+      pages[12],pages[13]];
+    p[0].content=p[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,p.map(x=>x.section.title)));
+    return p;
+  }
   if (vm.dashboard.brokerDerived && vm.risks.length >= 6) {
     const riskIndex = pages.findIndex(item => item.section.id === "standard-risks");
     if (riskIndex < 0) throw new Error("Missing risk page for dense reference report");
@@ -913,6 +938,7 @@ const responsiveCss=`.page-inner.no-rail-page{background:var(--paper)}.layout.no
 // Code-owned layout profiles only. Never accept arbitrary CSS from report data.
 const allowedLayoutRepairs = new Set(["compact-cover", "compact-sources", "compact-cover-sources", "compact-cover-checklist"]);
 const layoutRepairCss = `@media (min-width:701px), print {
+  body[data-layout-repair="compact-cover-checklist"] .emc-eps-preview{margin-top:12px;font-size:12px;line-height:1.7}
   body[data-layout-repair="compact-cover-checklist"] .page[data-page="7"] .analysis-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:4px 16px;margin-block:4px}
   body[data-layout-repair="compact-cover-checklist"] .page[data-page="7"] .analysis-list li{margin:0;padding-block:0;break-inside:avoid}
   body[data-layout-repair*="cover"] .page[data-page="1"] .company-identity{padding-bottom:5px}
