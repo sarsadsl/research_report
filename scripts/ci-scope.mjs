@@ -36,6 +36,7 @@ export function isVerificationToolingOnly(files) {
 export function isResearchCompatibilityOnly(files) {
   const tools = new Set(["scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
     "scripts/public-evidence-guard.mjs", "scripts/public-evidence-guard.test.mjs",
+    "scripts/broker-study-display.mjs", "scripts/broker-study-display.test.mjs", "scripts/research-lib.mjs",
     "scripts/earnings-quality.mjs", "scripts/earnings-quality-display.mjs", "scripts/earnings-quality.test.mjs"]);
   return files.some(file=>tools.has(file)) &&
     files.every(file=>tools.has(file)||isVerificationToolingOnly([file]));
