@@ -315,10 +315,14 @@ def run_codex_review(
             # Serial execution avoids transport contention on shared CLI authentication.
             unfinished = []
             ordered = map(run_one_batch, batch_specs)
+            quota_stopped = False
             for replies, checked_findings, failures, observed in ordered:
                 traces.extend(replies)
                 all_findings.extend(checked_findings)
                 unfinished.extend(failures)
+                if any(e.endswith(":quota") for t in replies for e in t.errors):
+                    quota_stopped = True
+                    break
                 if observed:
                     if actual_model and observed!=actual_model:
                         unfinished.append("CODEX_MODEL_CHANGED")
@@ -328,6 +332,8 @@ def run_codex_review(
         if unfinished:
             status = REVIEW_STATUS_BLOCKED
             blocked = [*blocked, *unfinished]
+            if quota_stopped:
+                blocked.append("CODEX_QUOTA_EXHAUSTED: remaining batches not attempted")
         counts = {sev: sum(f.severity == sev for f in findings) for sev in ("P0", "P1", "P2", "P3")}
         return GeminiReviewResult(
             status=status, model=actual_model, agy_version=cli_version,
@@ -337,13 +343,15 @@ def run_codex_review(
             findings=findings, p3_notes=p3, batches=traces,
             blocked_reasons=blocked,
             summary={"totalBatches":len(traces), "totalFindings":len(findings),
-                     "completedBatches":len(traces)-len(unfinished),
-                     "incompleteBatches":len(unfinished),
+                     "completedBatches":sum(t.wrapper_status=="CODEX_SUCCESS" for t in traces),
+                     "plannedBatches":len(batch_specs),
+                     "unattemptedBatches":len(batch_specs)-len(traces),
+                     "incompleteBatches":len(batch_specs)-sum(t.wrapper_status=="CODEX_SUCCESS" for t in traces),
                      "severityCounts":counts, "p3Count":len(p3)},
             metadata={"provider":provider, "model":actual_model,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),
-                      **({"errorCode":"CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
+                      **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
         )
     except (GeminiReviewError, ValueError, OSError) as exc:
         code = exc.code if isinstance(exc, GeminiReviewError) else "CODEX_RUNTIME_ERROR"
