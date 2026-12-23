@@ -24,8 +24,10 @@ export function ReportIndexItem({ item, index }: { item: ResearchListItem; index
         <p className="reportDescriptor">{item.report.title}</p>
         <p className="reportSummary">{item.report.summary}</p>
         <div className="reportIndexMetrics">
-          <div><span>Latest EPS</span><strong>{item.latestActual?.eps?.toFixed(2) ?? "—"}</strong></div>
-          <div><span>預估 EPS</span><strong>{item.headlineForecast?.eps?.toFixed(2) ?? "—"}</strong><small className="reportForecastYear">{item.headlineForecast ? `${item.headlineForecast.fiscalYear}F` : "—"}</small></div>
+          <div><span>Latest EPS</span><strong>{item.epsSummary?.actual?.eps.toFixed(2) ?? item.latestActual?.eps?.toFixed(2) ?? "—"}</strong><small className="reportForecastYear">{item.epsSummary?.actual?.period ?? item.latestActual?.period ?? "—"}</small></div>
+          <div><span>預估 EPS</span>{item.epsSummary?.forecasts.some(f=>f.year===item.epsSummary?.headlineYear) ? <>
+            {item.epsSummary.forecasts.filter(f=>f.year===item.epsSummary?.headlineYear).map(f=><div key={f.group}><strong>{f.eps.toFixed(2)}</strong><small className="reportForecastYear">{f.year}F {f.group} {f.basis==="single-historical"?"歷史單一樣本":"中位數"} (n={f.sampleCount})</small></div>)}
+          </> : <><strong>{item.headlineForecast?.eps?.toFixed(2) ?? "—"}</strong><small className="reportForecastYear">{item.headlineForecast ? `${item.headlineForecast.fiscalYear}F` : "—"}</small></>}</div>
           <div><span>Signal</span><ResearchStatus status={signal} label={formatSignalLabel(signal)} /></div>
           <div><span>Updated</span><strong className="reportDate">{formatDate(item.report.publishedAt)}</strong></div>
         </div>
