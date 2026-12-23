@@ -48,7 +48,12 @@ export function isWithdrawalOnly(files) {
   return files.includes(list) && files.every(file=>allowed.has(file) || /^public\/research\/reports\/[a-z0-9-]+\.html$/.test(file));
 }
 
+export function isEpsSummaryOnly(files) {
+  const allowed=new Set(["app/research/research-client.tsx","db/research-schema.ts","db/migrations/0005_research_eps_summary.sql","lib/research/repository.ts","lib/research/types.ts","scripts/research-eps-summary.mjs","scripts/research-eps-summary.test.mjs","scripts/sync-research-eps-summary.mjs","scripts/research-import.mjs","scripts/ci-scope.mjs",".github/workflows/deploy-cloudflare.yml","package.json"]);
+  return files.includes("db/migrations/0005_research_eps_summary.sql")&&files.every(f=>allowed.has(f));
+}
 async function main() {
+  let epsSummary=false;
   let withdraw = false;
   let publish = true; // Unknown ranges and manual dispatches must not silently skip release checks.
   let slug = process.env.RESEARCH_SLUG || "vpec-2455";
@@ -83,11 +88,12 @@ async function main() {
         }
         withdraw=true;
       }
-      publish = !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files) && !isResearchCompatibilityOnly(files);
+      epsSummary=isEpsSummaryOnly(files);
+      publish = !epsSummary && !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files) && !isResearchCompatibilityOnly(files);
     }
   }
   if (!process.env.GITHUB_OUTPUT) throw new Error("GITHUB_OUTPUT is required");
-  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + publish + "\nslug=" + slug + "\nwithdraw=" + withdraw + "\n");
+  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + publish + "\nslug=" + slug + "\nwithdraw=" + withdraw + "\n" + (epsSummary ? "eps_summary=true\n" : ""));
   console.log(withdraw ? "Withdrawal-only build: no D1 writes" : publish ? "Release validation required for " + slug : "Documentation-only: no remote import or deployment");
 }
 

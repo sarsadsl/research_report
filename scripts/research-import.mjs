@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { assertSafeSlug, assertValid, sha256, validateSlug } from "./research-lib.mjs";
+import { loadSummary } from "./research-eps-summary.mjs";
 import { runVerifyCommand } from "./research-certificate.mjs";
 import {
   buildRunMetadata,
@@ -56,6 +57,7 @@ if (options.target === "remote") {
     runVerifyCommand({ root: process.cwd(), slug, env: process.env }),
   );
   console.log(`Remote D1 gate: signed certificate verified (${certificate.status}).`);
+  if(pkg.report.status==="published")await loadSummary(process.cwd(),slug,process.env.RESEARCH_VERIFICATION_PUBLIC_KEY);
 }
 
 function runWrangler(args, spawnOptions = {}) {
@@ -87,6 +89,10 @@ try {
   const checked = verifyImportRow(row, run);
   if (!checked.ok) throw new Error(["D1 post-import verification failed:", ...checked.errors.map((error) => `- ${error}`)].join("\n"));
   console.log(`D1 import verified: ${run.id}`);
+  if(options.target==="remote"&&pkg.report.status==="published"){
+    const sync=spawnSync(process.execPath,["scripts/sync-research-eps-summary.mjs",slug,"--remote","--apply"],{stdio:"inherit"});
+    if(sync.status!==0)throw Error("D1 EPS summary sync failed; deployment blocked");
+  }
   console.log("RESULT: IMPORTED");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
