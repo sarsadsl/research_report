@@ -182,5 +182,15 @@ class TestExplicitPriorExactReview(unittest.TestCase):
             with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('B')):
                 result=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
                 self.assertEqual(result.status,'PASS');self.assertEqual(calls,[1,2,2]);self.assertEqual(result.summary['replayedPriorRevisionBatches'],1);self.assertEqual(result.batches[0].response_sha256,prior.batches[0].response_sha256);self.assertEqual(result.batches[0].completed_at_utc,prior.batches[0].completed_at_utc)
-                f.write_text('tampered',encoding='utf8');blocked=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
+                current_identity=json.loads(next(new.glob('batch-*.json')).read_bytes())['identity']
+                current=base/'current.json'
+                current.write_text(json.dumps({**record,'verifierCodeHash':current_identity['verifierCodeHash'],'reviewExecution':result.summary,'batches':[b.to_dict() for b in result.batches]}),encoding='utf8')
+                composite=base/'composite.json'
+                composite.write_text(json.dumps({'reviewPath':'current.json','reviewSha256':hashlib.sha256(current.read_bytes()).hexdigest(),'checkpointsDir':'new','parentManifest':'manifest.json','parentManifestSha256':hashlib.sha256(m.read_bytes()).hexdigest()}),encoding='utf8')
+                third=run_codex_review({'package':{'revision':3}},primary=True,runner=runner,checkpoint_dir=base/'third',prior_exact_manifest=composite,max_new_calls=1)
+                self.assertEqual(third.status,'PASS',third.metadata);self.assertEqual(calls,[1,2,2]);self.assertEqual(third.summary['replayedPriorRevisionBatches'],2)
+                f.write_text('tampered',encoding='utf8')
+                bad_chain=run_codex_review({'package':{'revision':3}},primary=True,runner=runner,checkpoint_dir=base/'fourth',prior_exact_manifest=composite,max_new_calls=1)
+                self.assertEqual(bad_chain.status,'BLOCKED');self.assertEqual(calls,[1,2,2]);self.assertEqual(bad_chain.metadata['errorCode'],'CODEX_PRIOR_REVIEW_INVALID')
+                blocked=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
                 self.assertEqual(blocked.status,'BLOCKED');self.assertEqual(calls,[1,2,2]);self.assertEqual(blocked.metadata['errorCode'],'CODEX_PRIOR_REVIEW_INVALID')
