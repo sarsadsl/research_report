@@ -49,6 +49,15 @@ export function evaluateEarningsQuality(eq) {
   return { requiresL2: reasons.length > 0, reasons };
 }
 
+export function isDisclosedOptionalL2(eq) {
+  return eq?.l2?.status === "NOT_RUN" && eq.reviewStatus === "WARN" && eq.l2.sourceIds?.length > 0 && eq.l2.claimIds?.length > 0
+    && eq.l2.summary?.trim().startsWith("業外穿透未驗證：")
+    && eq.l2.summary.trim().length > "業外穿透未驗證：".length
+    && ["reported", "not_applicable"].includes(eq.valuation?.epsBasis)
+    && eq.periods?.length > 0
+    && eq.periods.every(row => row.normalizedEps === null && row.adjustments?.length === 0);
+}
+
 // The owner approved a limited, disclosed pre-tax review for the MPI Q4 test.
 export function canReleasePartialEarningsQuality(pkg, outcome) {
   const eq = pkg.earningsQuality, l2 = eq?.l2;
@@ -217,11 +226,15 @@ export function validateEarningsQuality(pkg, manifest, errors) {
     }
   }
   const outcome = evaluateEarningsQuality(eq);
+  const optionalL2 = isDisclosedOptionalL2(eq);
+  if (eq.l2.status === "NOT_RUN" && eq.l2.summary?.trim().startsWith("業外穿透未驗證：") && !optionalL2) {
+    errors.push(prefix + ": optional L2 forbids normalized EPS/valuation or adjustment claims");
+  }
   const partialAllowed = canReleasePartialEarningsQuality(pkg, outcome);
   if (eq.l2.status === "PARTIAL" && !partialAllowed) {
     errors.push(prefix + ": partial L2 lacks the approved scope, official bridge or disclosure");
   }
-  if (outcome.requiresL2 && eq.l2.status !== "PASS" && !partialAllowed && pkg.report.status === "published") {
+  if (outcome.requiresL2 && eq.l2.status !== "PASS" && !partialAllowed && !optionalL2 && pkg.report.status === "published") {
     errors.push(prefix + ": L2 is required (" + outcome.reasons.join(", ") + ") but l2.status is " + eq.l2.status);
   }
   if (eq.l2.status === "PASS" && (!eq.l2.summary.trim() || !eq.l2.sourceIds.length)) {
