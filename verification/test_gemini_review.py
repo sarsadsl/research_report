@@ -893,3 +893,18 @@ class PrivateReferenceEvidenceTests(unittest.TestCase):
         bad_pkg = copy.deepcopy(pkg)
         bad_pkg["dashboard"]["brokerDerived"]["limitations"] = ""
         self.assertIsNone(_private_reference_receipt(context, bad_pkg, checks))
+
+class TestSectionCrossReferenceEvidence(unittest.TestCase):
+    def test_financial_section_metadata_only_has_exact_matching_canonical_rows(self):
+        from .test_gemini_review import _make_synthetic_context
+        from .gemini_review import split_review_context_into_batches
+        ctx=_make_synthetic_context();sid='src-q3-fs';section={'id':'sec-financial','type':'financial-table','title':'Actual results','payloadRefs':['actuals'],'sourceIds':[sid]}
+        ctx['reportSections'].append(section);ctx['package']['sections']=[section]
+        ctx['package']['actuals']=[{'id':f'act-{i}','period':f'202{i}FY','revenue':i+100,'eps':i,'currency':'TWD','scale':'million','sourceIds':[sid],'note':'N'*400} for i in range(8)]
+        batches=split_review_context_into_batches(ctx,max_prompt_chars=5500,couple_claims_to_sources=True)
+        relevant=[b.context_payload for b in batches if 'sec-financial' in b.scope.get('sectionIds',[]) and 'actuals' not in b.context_payload['packageSlice']]
+        self.assertTrue(relevant)
+        for p in relevant:
+            actual=p['sectionCanonicalActualRows'];self.assertEqual(actual['columns'][0],'canonicalPointer')
+            self.assertEqual(actual['rows'][0][0],'/actuals/0');self.assertEqual(actual['rows'][0][actual['columns'].index('revenue')],100)
+            if 'sources' in p['packageSlice']:self.assertIn(sid,p['canonicalSourceIdsForSectionScope'])

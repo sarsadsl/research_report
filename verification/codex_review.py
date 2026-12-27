@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -179,6 +180,55 @@ def _checkpoint_write(file: Path, identity: Mapping[str, Any], payload: Mapping[
         temporary.unlink(missing_ok=True)
 
 
+def _load_prior_exact_review(manifest: Path) -> tuple[dict[str, Any], dict[str, tuple[Path, dict[str, Any]]]]:
+    """Explicit private audited prior revision; never a receipt migration or approval."""
+    try:
+        base = manifest.parent.resolve()
+        if manifest.resolve() != manifest or manifest.is_symlink():
+            raise ValueError("manifest path")
+        m = json.loads(manifest.read_bytes())
+        if set(m) != {"reviewPath", "reviewSha256", "checkpointsDir"}:
+            raise ValueError("manifest schema")
+        review_path = (base / m["reviewPath"]).resolve()
+        receipts = (base / m["checkpointsDir"]).resolve()
+        if not review_path.is_relative_to(base) or not receipts.is_relative_to(base) or not review_path.is_file() or not receipts.is_dir():
+            raise ValueError("prior private path")
+        raw = review_path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != m["reviewSha256"]:
+            raise ValueError("review hash")
+        review = json.loads(raw)
+        execution = review["reviewExecution"]
+        batches = review["batches"]
+        if (review["reviewProvider"] != "codex-primary" or review["model"] != CODEX_MODEL or
+            review["deterministicStatus"] != "PASS" or review["modelInvoked"] is not True or
+            execution["completedBatches"] != execution["plannedBatches"] or execution["completedBatches"] != len(batches) or not batches or
+            not review["reviewedReportHash"] or not review["packageHash"]):
+            raise ValueError("prior review incomplete")
+        by_id = {b["batchId"]: b for b in batches}
+        if len(by_id) != len(batches):raise ValueError("prior duplicate batch")
+        found = {}
+        for file in receipts.glob("batch-*.json"):
+            if file.is_symlink():raise ValueError("prior symlink")
+            envelope = json.loads(file.read_bytes()); identity = envelope["identity"]
+            if file.name != "batch-" + sha256_canonical(identity) + ".json":raise ValueError("prior identity")
+            saved = _checkpoint_read(file, identity); b = by_id[identity["batchId"]]
+            if (b["wrapperStatus"] != "CODEX_SUCCESS" or b["model"] != CODEX_MODEL or
+                identity["provider"] != "codex-primary" or identity["requestedModel"] != CODEX_MODEL or
+                identity["requestedReasoningEffort"] != CODEX_REASONING_EFFORT or
+                identity["verifierCodeHash"] != review["verifierCodeHash"] or b["batchIndex"] != identity["batchIndex"] or
+                b["agyVersion"] != identity["cliVersion"] or sha256_canonical(b["scope"]) != identity["scopeHash"] or
+                sha256_text(b["prompt"]) != b["promptSha256"] or b["promptSha256"] != identity["promptHash"] or
+                b["rawStdout"] != saved["response"] or b["responseSha256"] != saved["responseHash"] or
+                b["startedAtUtc"] != saved["startedAt"] or b["completedAtUtc"] != saved["completedAt"] or
+                "reasoning effort: max" not in b["rawStderr"] or identity["batchId"] in found):
+                raise ValueError("prior transport provenance")
+            found[identity["batchId"]] = (file, identity)
+        if set(found) != set(by_id):raise ValueError("prior checkpoint coverage")
+        return m, found
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise _codex_error("CODEX_PRIOR_REVIEW_INVALID", "Explicit prior review provenance failed") from exc
+
+
 def run_codex_review(
     review_context: Mapping[str, Any],
     *,
@@ -192,6 +242,7 @@ def run_codex_review(
     primary_transport_attempts: int = 2,
     checkpoint_dir: Path | None = None,
     max_new_calls: int | None = None,
+    prior_exact_manifest: Path | None = None,
 ) -> GeminiReviewResult:
     """Review complete context in a fresh Codex process, without repo write access.
 
@@ -220,6 +271,12 @@ def run_codex_review(
         checkpoint_binding = None
         new_calls = 0
         replayed_batches = 0
+        prior_replayed = 0
+        prior_manifest = None
+        prior_index = {}
+        if prior_exact_manifest is not None:
+            if not primary or checkpoint_dir is None:raise _codex_error("CODEX_PRIOR_REVIEW_POLICY", "Only explicit primary checkpoint reuse is allowed")
+            prior_manifest, prior_index = _load_prior_exact_review(Path(prior_exact_manifest))
         if checkpoint_dir is not None:
             checkpoint_binding = {"contextHash": sha256_canonical(review_context),
                 "verifierCodeHash": compute_verifier_code_hash(Path(__file__).parent.parent),
@@ -240,7 +297,7 @@ def run_codex_review(
             cli_version = version.stdout.strip().splitlines()[0][:100]
             # Each job uses a completely new process/session and does not inherit repository instructions.
             def run_one_batch(spec):
-                nonlocal new_calls, replayed_batches
+                nonlocal new_calls, replayed_batches, prior_replayed
                 traces, all_findings, unfinished = [], [], []
                 actual_model = None
                 started_trace_count = len(traces)
@@ -280,6 +337,17 @@ def run_codex_review(
                                 "scopeHash": sha256_canonical(spec.scope), "promptHash": sha256_text(prompt)}
                             receipt_file = checkpoint_dir / ("batch-" + sha256_canonical(identity) + ".json")
                             saved = _checkpoint_read(receipt_file, identity)
+                            # Reuse ONLY a real full-prompt byte-identical prior
+                            # response. Context/code hashes may differ across the
+                            # explicitly recorded revision; every other identity
+                            # dimension must match, and findings are revalidated below.
+                            prior_used = False
+                            if saved is None and spec.batch_id in prior_index:
+                                prior_file, prior_identity = prior_index[spec.batch_id]
+                                ignored = {"contextHash", "verifierCodeHash"}
+                                if {k:v for k,v in identity.items() if k not in ignored} == {k:v for k,v in prior_identity.items() if k not in ignored}:
+                                    saved = _checkpoint_read(prior_file, prior_identity)
+                                    prior_used = True
                         if saved is not None:
                             result_text = saved["response"]
                             actual_model = saved["actualModel"]
@@ -366,6 +434,7 @@ def run_codex_review(
                                     "completedAt": batch_ended, "transportErrors": attempt_errors})
                             else:
                                 replayed_batches += 1
+                                if prior_used:prior_replayed += 1
                         all_findings.extend(normalized)
                         traces.append(ReviewBatchTrace(
                             batch_id=spec.batch_id, batch_index=spec.batch_index,
@@ -440,7 +509,7 @@ def run_codex_review(
                      "unattemptedBatches":len(batch_specs)-len(traces),
                      "incompleteBatches":len(batch_specs)-sum(t.wrapper_status=="CODEX_SUCCESS" for t in traces),
                      "severityCounts":counts, "p3Count":len(p3),
-                     "newTransportCalls":new_calls, "replayedExactBatches":replayed_batches},
+                     "newTransportCalls":new_calls, "replayedExactBatches":replayed_batches, "replayedPriorRevisionBatches":prior_replayed},
             metadata={"provider":provider, "model":actual_model, "requestedReasoningEffort":CODEX_REASONING_EFFORT,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),

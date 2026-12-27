@@ -855,7 +855,7 @@ def run_review_command(
     assurance = {"codex-primary":"internal-primary-review", "codex-fallback":"internal-fallback-review"}.get(provider, "independent-model-review")
     reviewer_version = str(gemini_result.metadata.get("reviewerVersion") or "") if gemini_result else ""
     execution_counts = ({k: gemini_result.summary[k] for k in ("plannedBatches", "completedBatches",
-          "unattemptedBatches", "incompleteBatches", "newTransportCalls", "replayedExactBatches")
+          "unattemptedBatches", "incompleteBatches", "newTransportCalls", "replayedExactBatches", "replayedPriorRevisionBatches")
           if k in gemini_result.summary and type(gemini_result.summary[k]) is int}
           if gemini_result and provider == "codex-primary" else {})
     record_payload: dict[str, Any] = {

@@ -1462,6 +1462,16 @@ def split_review_context_into_batches(
             "reportSections": grp["reportSections"],
             "sourceEvidence": grp["sourceEvidence"],
         }
+        if couple_claims_to_sources and grp["reportSections"]:
+            section_sources = set(grp["scope"].get("sourceIds", []))
+            if "sources" in grp["packageSlice"]:
+                payload["canonicalSourceIdsForSectionScope"] = sorted(section_sources & {row["id"] for row in pkg.get("sources", []) if "id" in row})
+            if any(sec.get("type") == "financial-table" and "actuals" in sec.get("payloadRefs", []) for sec in grp["reportSections"]) and "actuals" not in grp["packageSlice"]:
+                # Compact exact canonical values beside the cited source excerpt.
+                # The full actuals rows are still independently reviewed elsewhere.
+                fields = ("period", "revenue", "grossProfit", "grossMargin", "operatingIncome", "operatingMargin", "netIncome", "netMargin", "eps", "currency", "scale", "netIncomeBasis")
+                rows = [[f"/actuals/{i}", *[row.get(k) for k in fields]] for i,row in enumerate(pkg.get("actuals", [])) if set(row.get("sourceIds", [])) & section_sources]
+                payload["sectionCanonicalActualRows"] = {"columns":["canonicalPointer", *fields],"rows":rows}
         prompt_str = _build_prompt_from_batch_payload(payload)
         if len(prompt_str) > max_prompt_chars:
             raise GeminiReviewError(

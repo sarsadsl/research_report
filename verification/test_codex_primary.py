@@ -156,3 +156,31 @@ class TestExactPrimaryCheckpoint(unittest.TestCase):
             self.assertGreater(first.summary['severityCounts']['P1'],0)
             self.assertEqual(second.summary['severityCounts'],first.summary['severityCounts'])
             self.assertEqual(second.batches[0].completed_at_utc,first.batches[0].completed_at_utc)
+
+class TestExplicitPriorExactReview(unittest.TestCase):
+    def test_reuse_only_byte_identical_prior_prompt_and_revalidate(self):
+        import json,subprocess,tempfile,hashlib
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from .codex_review import run_codex_review
+        scope={"sectionIds":[],"sourceIds":[],"collections":[]}
+        def specs(variant):return [SimpleNamespace(batch_id=f"batch-{i:03}",batch_index=i,total_batches=2,scope=scope,prompt=f"TEST-BATCH-{i}" if i==1 else f"TEST-BATCH-2-{variant}") for i in (1,2)]
+        calls=[]
+        def runner(args,**kwargs):
+            if '--version' in args:return subprocess.CompletedProcess(args,0,'test-cli','')
+            prompt=kwargs['input'];i=1 if prompt.endswith('TEST-BATCH-1') else 2;calls.append(i)
+            Path(args[args.index('--output-last-message')+1]).write_text(json.dumps({'schemaVersion':'1.0.0','batchId':f'batch-{i:03}','reviewedScope':scope,'summary':'synthetic','findings':[]}),encoding='utf8')
+            return subprocess.CompletedProcess(args,0,'','model: gpt-6-luna\nreasoning effort: max\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp).resolve();old=base/'old';new=base/'new';old.mkdir()
+            with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('A')):
+                prior=run_codex_review({'package':{'revision':1}},primary=True,runner=runner,checkpoint_dir=old)
+            self.assertEqual(prior.status,'PASS');identity=json.loads(next(old.glob('batch-*.json')).read_bytes())['identity']
+            record={'reviewProvider':'codex-primary','model':'gpt-6-luna','deterministicStatus':'PASS','modelInvoked':True,'reviewedReportHash':'a'*64,'packageHash':'b'*64,'verifierCodeHash':identity['verifierCodeHash'],'reviewExecution':prior.summary,'batches':[b.to_dict() for b in prior.batches]}
+            f=base/'prior.json';f.write_text(json.dumps(record),encoding='utf8');m=base/'manifest.json';m.write_text(json.dumps({'reviewPath':'prior.json','reviewSha256':hashlib.sha256(f.read_bytes()).hexdigest(),'checkpointsDir':'old'}),encoding='utf8')
+            with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('B')):
+                result=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
+                self.assertEqual(result.status,'PASS');self.assertEqual(calls,[1,2,2]);self.assertEqual(result.summary['replayedPriorRevisionBatches'],1);self.assertEqual(result.batches[0].response_sha256,prior.batches[0].response_sha256);self.assertEqual(result.batches[0].completed_at_utc,prior.batches[0].completed_at_utc)
+                f.write_text('tampered',encoding='utf8');blocked=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
+                self.assertEqual(blocked.status,'BLOCKED');self.assertEqual(calls,[1,2,2]);self.assertEqual(blocked.metadata['errorCode'],'CODEX_PRIOR_REVIEW_INVALID')
