@@ -433,3 +433,17 @@ test("LITE-ON status shows the evidence alert and real follow-up when notes are 
   assert.match(chapter,/已實現／未實現分類/);
   assert.doesNotMatch(chapter,/undefined|evidence_completeness/);
 });
+
+
+test("dense UIS source page uses scoped CSS without changing other report layouts", async () => {
+  const {pkg,profiles}=await load();
+  const profile=profiles.profiles["full-research"];
+  const normal=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
+  const uis=structuredClone(pkg);
+  uis.company.slug="uis-2404";
+  const compact=renderGeneratedReport(buildReportViewModel(uis,"full-research",profile));
+  const cssMarker=".source-page .source-record>div{min-width:0;overflow-wrap:anywhere}";
+  assert.ok(compact.includes(cssMarker));
+  assert.ok(!normal.includes(cssMarker));
+  assert.equal((compact.match(/<section class="page slide/g)||[]).length,(normal.match(/<section class="page slide/g)||[]).length);
+});
