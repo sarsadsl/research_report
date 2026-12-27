@@ -195,6 +195,7 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
             context = _prepare_cited_public_evidence(slug, context)
         return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
                                 checkpoint_dir=checkpoint, max_new_calls=max_new_calls,
+                                prior_exact_manifest=checkpoint.parent/"prior-exact-review.json" if (checkpoint.parent/"prior-exact-review.json").is_file() else None,
                                 primary_transport_attempts=4 if (slug=="liteon-2301" or (slug=="delta-2308" and
                                 sha256_canonical(context["package"])==_DELTA_PACKAGE)) else 2)
     return run_review_command(slug, root_dir=path, evidence_dir=evidence_dir,
