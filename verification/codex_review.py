@@ -180,15 +180,23 @@ def _checkpoint_write(file: Path, identity: Mapping[str, Any], payload: Mapping[
         temporary.unlink(missing_ok=True)
 
 
-def _load_prior_exact_review(manifest: Path) -> tuple[dict[str, Any], dict[str, tuple[Path, dict[str, Any]]]]:
+def _load_prior_exact_review(manifest: Path, *, depth: int = 0) -> tuple[dict[str, Any], dict[str, tuple[Path, dict[str, Any]]]]:
     """Explicit private audited prior revision; never a receipt migration or approval."""
     try:
         base = manifest.parent.resolve()
-        if manifest.resolve() != manifest or manifest.is_symlink():
+        if depth > 8 or manifest.resolve() != manifest or manifest.is_symlink():
             raise ValueError("manifest path")
         m = json.loads(manifest.read_bytes())
-        if set(m) != {"reviewPath", "reviewSha256", "checkpointsDir"}:
+        required = {"reviewPath", "reviewSha256", "checkpointsDir"}
+        if set(m) not in (required, required | {"parentManifest", "parentManifestSha256"}):
             raise ValueError("manifest schema")
+        inherited = {}
+        if "parentManifest" in m:
+            parent = (base / m["parentManifest"]).resolve()
+            if (not parent.is_relative_to(base) or parent == manifest or
+                hashlib.sha256(parent.read_bytes()).hexdigest() != m["parentManifestSha256"]):
+                raise ValueError("parent manifest identity")
+            _, inherited = _load_prior_exact_review(parent, depth=depth+1)
         review_path = (base / m["reviewPath"]).resolve()
         receipts = (base / m["checkpointsDir"]).resolve()
         if not review_path.is_relative_to(base) or not receipts.is_relative_to(base) or not review_path.is_file() or not receipts.is_dir():
@@ -207,15 +215,14 @@ def _load_prior_exact_review(manifest: Path) -> tuple[dict[str, Any], dict[str, 
         by_id = {b["batchId"]: b for b in batches}
         if len(by_id) != len(batches):raise ValueError("prior duplicate batch")
         found = {}
-        for file in receipts.glob("batch-*.json"):
+        def validate_receipt(file, identity, *, inherited_receipt=False):
             if file.is_symlink():raise ValueError("prior symlink")
-            envelope = json.loads(file.read_bytes()); identity = envelope["identity"]
             if file.name != "batch-" + sha256_canonical(identity) + ".json":raise ValueError("prior identity")
             saved = _checkpoint_read(file, identity); b = by_id[identity["batchId"]]
             if (b["wrapperStatus"] != "CODEX_SUCCESS" or b["model"] != CODEX_MODEL or
                 identity["provider"] != "codex-primary" or identity["requestedModel"] != CODEX_MODEL or
                 identity["requestedReasoningEffort"] != CODEX_REASONING_EFFORT or
-                identity["verifierCodeHash"] != review["verifierCodeHash"] or b["batchIndex"] != identity["batchIndex"] or
+                (not inherited_receipt and identity["verifierCodeHash"] != review["verifierCodeHash"]) or b["batchIndex"] != identity["batchIndex"] or
                 b["agyVersion"] != identity["cliVersion"] or sha256_canonical(b["scope"]) != identity["scopeHash"] or
                 sha256_text(b["prompt"]) != b["promptSha256"] or b["promptSha256"] != identity["promptHash"] or
                 b["rawStdout"] != saved["response"] or b["responseSha256"] != saved["responseHash"] or
@@ -223,6 +230,19 @@ def _load_prior_exact_review(manifest: Path) -> tuple[dict[str, Any], dict[str, 
                 "reasoning effort: max" not in b["rawStderr"] or identity["batchId"] in found):
                 raise ValueError("prior transport provenance")
             found[identity["batchId"]] = (file, identity)
+        for file in receipts.glob("batch-*.json"):
+            if file.is_symlink():raise ValueError("prior symlink")
+            envelope = json.loads(file.read_bytes())
+            validate_receipt(file, envelope["identity"])
+        local_count = len(found)
+        for batch_id in set(by_id)-set(found):
+            if batch_id not in inherited:raise ValueError("prior checkpoint coverage")
+            file, identity = inherited[batch_id]
+            # A recursively authenticated transport must ALSO match this final
+            # review's full prompt, scope, raw response, and timestamps.
+            validate_receipt(file, identity, inherited_receipt=True)
+        if "parentManifest" in m and len(found)-local_count != execution.get("replayedPriorRevisionBatches"):
+            raise ValueError("prior replay count mismatch")
         if set(found) != set(by_id):raise ValueError("prior checkpoint coverage")
         return m, found
     except (KeyError, TypeError, ValueError, OSError) as exc:

@@ -123,7 +123,7 @@ async function createTempFixture(t) {
         checks: status === "PASS" ? [] : [
           { id: "synthetic.status", category: status === "BLOCKED" ? "schema" : "source_evidence", status },
         ],
-        policyVersion: overrides.policyVersion ?? "1.0.0",
+        policyVersion: overrides.policyVersion ?? "1.1.0",
         packageVersion: overrides.packageVersion ?? curPkg.packageVersion,
         reportVersion: overrides.reportVersion ?? curPkg.report.version,
         asOfDate: overrides.asOfDate ?? curPkg.asOfDate,
@@ -140,7 +140,7 @@ async function createTempFixture(t) {
     const h = validatorState.result.hashes;
     return {
       schemaVersion: "1.0.0",
-      policyVersion: "1.0.0",
+      policyVersion: "1.1.0",
       slug: SLUG,
       status: "PASS",
       ok: true,
@@ -325,6 +325,7 @@ test("sign and verify happy path with PASS and no raw sensitive review fields in
   assert.equal(certDoc.schemaVersion, "1.0.0");
   assert.equal(certDoc.algorithm, "Ed25519");
   assert.equal(certDoc.payload.slug, SLUG);
+  assert.equal(certDoc.payload.policyVersion, "1.1.0");
   assert.equal(certDoc.payload.status, "PASS");
   assert.equal(certDoc.payload.model, "gemini-4-argon-low");
   assert.equal(certDoc.payload.modelInvoked, true);
@@ -409,6 +410,7 @@ test("sign rejects invalid review status, modelInvoked=false, disallowed model, 
   const fx = await createTempFixture(t);
 
   const badCases = [
+    { name: "obsolete policy cannot be newly signed", patch: { policyVersion: "1.0.0" } },
     { name: "status BLOCKED", patch: { status: "BLOCKED", ok: false } },
     { name: "status NOT_VERIFIED", patch: { status: "NOT_VERIFIED", ok: false } },
     { name: "deterministicStatus BLOCKED", patch: { deterministicStatus: "BLOCKED" } },
