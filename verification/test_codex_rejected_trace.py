@@ -19,8 +19,8 @@ class RejectedTraceTests(unittest.TestCase):
             output={'schemaVersion':'1.0.0','batchId':ctx['batch']['batchId'],
                     'summary':'synthetic wrong scope','reviewedScope':{'sectionIds':[],'collections':[],'sourceIds':[]},'findings':[]}
             Path(args[args.index('--output-last-message')+1]).write_text(json.dumps(output),encoding='utf-8')
-            return subprocess.CompletedProcess(args,0,'','model: gpt-5.6-sol\n')
-        result=run_codex_review(_make_synthetic_context(),primary=True,model='gpt-5.6-sol',runner=runner)
+            return subprocess.CompletedProcess(args,0,'','model: gpt-6-luna\nreasoning effort: max\n')
+        result=run_codex_review(_make_synthetic_context(),primary=True,model='gpt-6-luna',runner=runner)
         self.assertEqual(result.status,'BLOCKED')
         self.assertEqual(len(result.batches),1)
         trace=result.batches[0]
@@ -43,6 +43,8 @@ class RejectedTraceTests(unittest.TestCase):
         def runner(args, **kwargs):
             if '--version' in args:
                 return subprocess.CompletedProcess(args,0,'codex-cli synthetic','')
+            self.assertEqual(args[args.index('--model')+1],'gpt-6-luna')
+            self.assertIn('model_reasoning_effort="max"',args)
             calls.append(args)
             if len(calls)>1:
                 return subprocess.CompletedProcess(args,1,'','You have hit your usage limit. Try again later.')
@@ -50,9 +52,9 @@ class RejectedTraceTests(unittest.TestCase):
             output={'schemaVersion':'1.0.0','batchId':actual['batch']['batchId'],
                     'summary':'synthetic success','reviewedScope':{k:list(specs[0].scope.get(k,[])) for k in ('sectionIds','collections','sourceIds')},'findings':[]}
             Path(args[args.index('--output-last-message')+1]).write_text(json.dumps(output),encoding='utf-8')
-            return subprocess.CompletedProcess(args,0,'','model: gpt-5.6-sol\n')
+            return subprocess.CompletedProcess(args,0,'','model: gpt-6-luna\nreasoning effort: max\n')
         with patch('verification.codex_review.split_review_context_into_batches',return_value=[specs[0]]*3):
-            result=run_codex_review(ctx,primary=True,model='gpt-5.6-sol',runner=runner)
+            result=run_codex_review(ctx,primary=True,model='gpt-6-luna',runner=runner)
         self.assertEqual(len(calls),2)
         self.assertEqual(result.status,'BLOCKED')
         self.assertEqual(result.metadata['errorCode'],'CODEX_QUOTA_EXHAUSTED')
@@ -61,6 +63,26 @@ class RejectedTraceTests(unittest.TestCase):
         self.assertEqual(result.summary['completedBatches'],1)
         self.assertEqual(result.batches[0].wrapper_status,'CODEX_SUCCESS')
         self.assertEqual(result.batches[1].wrapper_status,'CODEX_BATCH_INCOMPLETE')
+
+
+class FixedProfileTests(unittest.TestCase):
+    def test_primary_override_blocked_before_cli(self):
+        def never(*a,**kw):
+            self.fail('Must not invoke Codex for a conflicting model')
+        result=run_codex_review(_make_synthetic_context(),primary=True,model='gpt-6.3-astra',runner=never)
+        self.assertEqual(result.status,'BLOCKED')
+        self.assertEqual(result.metadata['errorCode'],'CODEX_MODEL_POLICY')
+    def test_runtime_effort_mismatch_blocks(self):
+        calls=[]
+        def runner(args,**kwargs):
+            if '--version' in args:
+                return subprocess.CompletedProcess(args,0,'codex-cli synthetic','')
+            calls.append(args)
+            return subprocess.CompletedProcess(args,0,'','model: gpt-6-luna\nreasoning effort: medium\n')
+        result=run_codex_review(_make_synthetic_context(),primary=True,runner=runner)
+        self.assertEqual(result.status,'BLOCKED')
+        self.assertEqual(len(calls),1)
+        self.assertIn('CODEX_REASONING_UNCONFIRMED',result.batches[0].errors)
 
 
 if __name__ == '__main__':

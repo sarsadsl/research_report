@@ -109,7 +109,7 @@ def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> 
     parser.add_argument("--output", help="Local ignored path for the Agy review record")
     parser.add_argument("--agy-model", default="gemini-4-argon-high")
     parser.add_argument("--codex-model", default=CODEX_MODEL,
-                        help="codex-cli-default uses the authenticated CLI default and records the runtime model")
+                        help="Codex review is fixed to GPT-6 Luna Max; runtime profile is checked")
     parser.add_argument("--allow-private-source-review", action="store_true",
                         help="Explicitly consent to sharing restricted local broker excerpts with an external reviewer")
     args = parser.parse_args(argv)

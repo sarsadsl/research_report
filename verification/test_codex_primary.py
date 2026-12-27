@@ -61,10 +61,10 @@ class TestPrimaryContinuesAfterBatchFailure(unittest.TestCase):
             path = Path(args[args.index("--output-last-message")+1])
             path.write_text(json.dumps({"schemaVersion":"1.0.0", "batchId":f"batch-{idx:03}",
                             "reviewedScope":scope, "summary":"complete", "findings":[]}), encoding="utf-8")
-            return subprocess.CompletedProcess(args, 0, "", "model: gpt-test\n")
+            return subprocess.CompletedProcess(args, 0, "", "model: gpt-6-luna\nreasoning effort: max\n")
 
         with patch("verification.codex_review.split_review_context_into_batches", return_value=batches):
-            result = run_codex_review({}, runner=runner, model="gpt-test", primary=True,
+            result = run_codex_review({}, runner=runner, model="gpt-6-luna", primary=True,
                                       primary_transport_attempts=attempts_limit)
         self.assertEqual(attempts, [1] * (fail_first + 1 if recover else attempts_limit) + [2])
         self.assertEqual(result.status, "PASS" if recover else "BLOCKED")

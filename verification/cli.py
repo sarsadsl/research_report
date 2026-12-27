@@ -1004,8 +1004,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Agy 無法啟動或服務故障時預設自動改用唯讀本機 Codex；Agy 發現 P0/P1 不會切換。",
     )
     review_parser.add_argument(
-        "--codex-model", default="codex-cli-default",
-        help="備援 Codex 模型；預設使用本機 Codex CLI 的已登入模型。",
+        "--codex-model", default="gpt-6-luna",
+        help="Codex 審查固定 GPT-6 Luna Max。",
     )
     review_parser.add_argument(
         "--output",

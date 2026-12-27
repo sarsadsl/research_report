@@ -21,7 +21,8 @@ from .gemini_review import (
 )
 
 CODEX_PROVIDER = "codex-fallback"
-CODEX_MODEL = "codex-cli-default"
+CODEX_MODEL = "gpt-6-luna"
+CODEX_REASONING_EFFORT = "max"
 DEFAULT_TIMEOUT_SECONDS = 900.0
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -165,6 +166,8 @@ def run_codex_review(
     actual_model = None
     provider = "codex-primary" if primary else CODEX_PROVIDER
     try:
+        if model_id != CODEX_MODEL:
+            raise _codex_error("CODEX_MODEL_POLICY", "Reviewer must use GPT-6 Luna")
         if primary and fallback_reason:
             raise _codex_error("CODEX_PROVENANCE_INVALID", "Primary review cannot have a fallback reason")
         if timeout_seconds <= 0 or timeout_seconds > 1800:
@@ -215,9 +218,8 @@ def run_codex_review(
                             "--skip-git-repo-check", "--output-schema", str(schema_path),
                             "--output-last-message", str(answer_path), "-"
                         ]
-                        # Model is not forced by default; Codex uses the local authenticated user's configured model.
-                        if model_id != CODEX_MODEL:
-                            command[4:4] = ["--model", model_id]
+                        # Always pin the independent reviewer profile; ignore desktop defaults.
+                        command[4:4] = ["--model", model_id, "-c", 'model_reasoning_effort="max"']
                         batch_started = utc_now_iso()
                         for attempt in range(attempts_allowed):
                             try:
@@ -247,11 +249,14 @@ def run_codex_review(
                                     time.sleep((2, 7, 18)[attempt])
                         batch_ended = utc_now_iso()
                         header = re.search(r"^model: (gpt-[a-z0-9.-]+)\s*$", proc.stderr, re.MULTILINE)
-                        if not header or (model_id != CODEX_MODEL and header[1] != model_id):
+                        if not header or header[1] != model_id:
                             raise _codex_error("CODEX_MODEL_UNCONFIRMED", "Codex CLI model identity is missing or mismatched")
                         if actual_model is not None and actual_model != header[1]:
                             raise _codex_error("CODEX_MODEL_CHANGED", "Codex CLI model changed between batches")
                         actual_model = header[1]
+                        effort = re.search(r"^reasoning effort:\s*(\w+)\s*$", proc.stderr, re.MULTILINE | re.IGNORECASE)
+                        if not effort or effort[1].lower() != CODEX_REASONING_EFFORT:
+                            raise _codex_error("CODEX_REASONING_UNCONFIRMED", "Codex CLI reasoning effort is missing or mismatched")
                         if not answer_path.is_file():
                             raise _codex_error("CODEX_RESPONSE_MISSING", "Codex did not write a result file")
                         result_text = answer_path.read_text(encoding="utf-8")
@@ -268,7 +273,7 @@ def run_codex_review(
                                 started_at_utc=batch_started, completed_at_utc=batch_ended,
                                 prompt=prompt, prompt_char_length=len(prompt),
                                 prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                                raw_stderr=f"model: {actual_model}", response_sha256=response_hash,
+                                raw_stderr=f"model: {actual_model}\nreasoning effort: {effort[1].lower()}", response_sha256=response_hash,
                                 wrapper_status="CODEX_REJECTED", parsed_response=None,
                                 findings=[], errors=[*attempt_errors, exc.code],
                             ))
@@ -290,7 +295,7 @@ def run_codex_review(
                             started_at_utc=batch_started, completed_at_utc=batch_ended,
                             prompt=prompt, prompt_char_length=len(prompt),
                             prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                            raw_stderr=f"model: {actual_model}", response_sha256=response_hash,
+                            raw_stderr=f"model: {actual_model}\nreasoning effort: {effort[1].lower()}", response_sha256=response_hash,
                             wrapper_status="CODEX_SUCCESS", parsed_response=parsed,
                             findings=normalized, errors=attempt_errors,
                         ))
@@ -323,6 +328,8 @@ def run_codex_review(
                 if any(e.endswith(":quota") for t in replies for e in t.errors):
                     quota_stopped = True
                     break
+                if any(e in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED") for t in replies for e in t.errors):
+                    break  # Do not burn quota under an unconfirmed profile.
                 if observed:
                     if actual_model and observed!=actual_model:
                         unfinished.append("CODEX_MODEL_CHANGED")
@@ -348,7 +355,7 @@ def run_codex_review(
                      "unattemptedBatches":len(batch_specs)-len(traces),
                      "incompleteBatches":len(batch_specs)-sum(t.wrapper_status=="CODEX_SUCCESS" for t in traces),
                      "severityCounts":counts, "p3Count":len(p3)},
-            metadata={"provider":provider, "model":actual_model,
+            metadata={"provider":provider, "model":actual_model, "requestedReasoningEffort":CODEX_REASONING_EFFORT,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),
                       **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
