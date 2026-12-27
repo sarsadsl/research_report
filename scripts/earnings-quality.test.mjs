@@ -93,3 +93,21 @@ test("EQ-01: near-zero pretax triggers review without an unstable ratio",async()
   const evaluated=evaluateEarningsQuality(x.researchPackage.earningsQuality);
   assert.ok(evaluated.reasons.includes("NEAR_ZERO_PRETAX:2026Q3"));
 });
+
+test("EQ-01: disclosed optional L2 may publish statutory numbers only",async()=>{
+  const x=fixture(await load()),eq=x.researchPackage.earningsQuality,p=eq.periods[0];
+  eq.reviewStatus="WARN";p.normalizedEps=null;p.adjustments=[];
+  eq.l2={status:"NOT_RUN",summary:"業外穿透未驗證：稅額及歸母分攤未驗證，不推估正常化EPS或估值。",sourceIds:[p.sourceIds[0]],claimIds:[x.researchPackage.claims[0].id]};
+  eq.valuation={epsBasis:"reported",doubleCountChecked:true,notes:"Statutory EPS only; no L2 inference"};
+  assert.equal(evaluateEarningsQuality(eq).requiresL2,true);
+  const result=validateResearch(x);assert.equal(result.ok,true,result.errors.join("\n"));
+  for(const invalid of [
+    () => {eq.valuation.epsBasis="normalized"},
+    () => {p.normalizedEps=1},
+    () => {eq.l2.summary="業外穿透未驗證："},
+    () => {eq.reviewStatus="PASS"},
+    () => {eq.l2.claimIds=[]},
+  ]){
+    const snapshot=structuredClone(eq);invalid();assert.equal(validateResearch(x).ok,false);Object.assign(eq,snapshot);Object.assign(p,snapshot.periods[0]);eq.periods=[p];
+  }
+});
