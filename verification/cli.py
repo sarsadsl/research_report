@@ -854,6 +854,10 @@ def run_review_command(
     provider = gemini_result.metadata.get("provider", "agy-gemini") if gemini_result else "agy-gemini"
     assurance = {"codex-primary":"internal-primary-review", "codex-fallback":"internal-fallback-review"}.get(provider, "independent-model-review")
     reviewer_version = str(gemini_result.metadata.get("reviewerVersion") or "") if gemini_result else ""
+    execution_counts = ({k: gemini_result.summary[k] for k in ("plannedBatches", "completedBatches",
+          "unattemptedBatches", "incompleteBatches", "newTransportCalls", "replayedExactBatches")
+          if k in gemini_result.summary and type(gemini_result.summary[k]) is int}
+          if gemini_result and provider == "codex-primary" else {})
     record_payload: dict[str, Any] = {
         "schemaVersion": "1.0.0",
         "policyVersion": policy_version_for_slug(slug),
@@ -870,6 +874,7 @@ def run_review_command(
         **({"agyMetadata": agy_meta_clean} if provider != "codex-primary" else {}),
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
+        **({"reviewExecution": execution_counts} if execution_counts else {}),
         "fallbackSafe": fallback_safe,
         "startedAtUtc": gemini_result.started_at_utc if gemini_result else started_at_utc,
         "completedAtUtc": gemini_result.completed_at_utc if gemini_result else completed_at_utc,
@@ -924,6 +929,7 @@ def run_review_command(
         "agyVersion": "" if provider == "codex-primary" else agy_meta_clean["agyVersion"],
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
+        **({"reviewExecution": execution_counts} if execution_counts else {}),
         "fallbackSafe": fallback_safe,
         "startedAtUtc": record_payload["startedAtUtc"],
         "completedAtUtc": record_payload["completedAtUtc"],

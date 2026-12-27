@@ -160,7 +160,7 @@ def _prepare_cited_public_evidence(slug, context):
                                             "earningsQuality.2025Q3":["mpi-2025q3-original"]}}
 
 
-def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=None, output_path=None, runner=None):
+def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=None, output_path=None, runner=None, max_new_calls=None):
     path = Path(root).resolve()
     guard = ("import{readFileSync}from'node:fs';"
              "import{assertPublicResearch,assertNoVerifierMaterial}from'./scripts/public-evidence-guard.mjs';"
@@ -174,6 +174,10 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
         return 1, {"status":"BLOCKED","reason":"Public-source guard unavailable","modelInvoked":False}
     if check.returncode:
         return 1, {"status":"BLOCKED","reason":"Public-source verification failed","modelInvoked":False}
+    # Exact review checkpoints stay in the ignored, same-worktree private area.
+    checkpoint = path / ".research-verification" / slug / "exact-review-checkpoints"
+    if checkpoint.resolve() != checkpoint or checkpoint.is_symlink():
+        return 1, {"status":"BLOCKED","reason":"Private checkpoint path invalid","modelInvoked":False}
     def review(context, **unused):
         if context.get('package',{}).get('dashboard',{}).get('brokerStudy'):
             from .generic_review_context import prepare_generic_citations
@@ -190,6 +194,7 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
         else:
             context = _prepare_cited_public_evidence(slug, context)
         return run_codex_review(context,model=model,runner=runner,primary=True,timeout_seconds=240,
+                                checkpoint_dir=checkpoint, max_new_calls=max_new_calls,
                                 primary_transport_attempts=4 if (slug=="liteon-2301" or (slug=="delta-2308" and
                                 sha256_canonical(context["package"])==_DELTA_PACKAGE)) else 2)
     return run_review_command(slug, root_dir=path, evidence_dir=evidence_dir,
@@ -203,8 +208,9 @@ def main():
     parser.add_argument("--model",default=CODEX_MODEL)
     parser.add_argument("--evidence-dir")
     parser.add_argument("--output",help="Ignored local review record path")
+    parser.add_argument("--max-new-calls",type=int,help="Maximum new transport calls; resume exact private batch responses")
     args=parser.parse_args()
-    code,status=run_public_codex_primary(args.slug,root=args.root,model=args.model,evidence_dir=args.evidence_dir,output_path=args.output)
+    code,status=run_public_codex_primary(args.slug,root=args.root,model=args.model,evidence_dir=args.evidence_dir,output_path=args.output,max_new_calls=args.max_new_calls)
     print(json.dumps(status,ensure_ascii=False))
     return code
 

@@ -72,3 +72,87 @@ class TestPrimaryContinuesAfterBatchFailure(unittest.TestCase):
         self.assertIn("attempt-1:CODEX_CLI_FAILED:exit=1:upstream", result.batches[0].errors)
         self.assertNotIn("arbitrary-plaintext", str(result.batches[0].to_dict()))
         self.assertEqual(result.batches[1].wrapper_status, "CODEX_SUCCESS")
+
+class TestExactPrimaryCheckpoint(unittest.TestCase):
+    def test_budget_resume_and_invalidate(self):
+        import json, subprocess, tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from .codex_review import run_codex_review
+        scope = {"sectionIds": [], "sourceIds": [], "collections": []}
+        specs = [SimpleNamespace(batch_id=f"batch-{i:03}", batch_index=i,
+                    total_batches=3, scope=scope, prompt=f"TEST-BATCH-{i}") for i in (1,2,3)]
+        calls=[]
+        def fake(args,**kwargs):
+            if "--version" in args:
+                return subprocess.CompletedProcess(args,0,"codex-cli synthetic test","" )
+            idx=int(kwargs['input'][-1]);calls.append(idx)
+            Path(args[args.index('--output-last-message')+1]).write_text(json.dumps({
+                "schemaVersion":"1.0.0", "batchId":f"batch-{idx:03}","reviewedScope":scope,
+                "summary":"test", "findings":[]}),encoding='utf-8')
+            return subprocess.CompletedProcess(args,0,"","model: gpt-6-luna\nreasoning effort: max\n")
+        with tempfile.TemporaryDirectory() as tmp, patch('verification.codex_review.split_review_context_into_batches',return_value=specs):
+            root=Path(tmp)
+            ctx={'package':{'test':1},'reportText':'exact-html-1'}
+            first=run_codex_review(ctx,primary=True,runner=fake,checkpoint_dir=root,max_new_calls=2)
+            self.assertEqual(first.status,'BLOCKED'); self.assertEqual(calls,[1,2])
+            self.assertEqual(first.summary['completedBatches'],2)
+            self.assertEqual(first.metadata['errorCode'],'CODEX_REVIEW_BUDGET_STOP')
+            second=run_codex_review(ctx,primary=True,runner=fake,checkpoint_dir=root,max_new_calls=1)
+            self.assertEqual(second.status,'PASS'); self.assertEqual(calls,[1,2,3])
+            self.assertEqual(second.summary['replayedExactBatches'],2)
+            self.assertEqual(second.batches[0].started_at_utc,first.batches[0].started_at_utc)
+            self.assertEqual(second.batches[0].response_sha256,first.batches[0].response_sha256)
+            # Any context change (including HTML alone) requires a new real review.
+            changed=run_codex_review(dict(ctx,reportText='exact-html-2'),primary=True,runner=fake,checkpoint_dir=root,max_new_calls=1)
+            self.assertEqual(changed.status,'BLOCKED'); self.assertEqual(calls,[1,2,3,1])
+            self.assertEqual(changed.summary['replayedExactBatches'],0)
+            # Checkpoint corruption is fail-closed, not silently reissued or passed.
+            for path in root.glob('batch-*.json'):
+                doc=json.loads(path.read_text(encoding='utf-8'))
+                if doc['identity']['batchId']=='batch-001':
+                    doc['payload']['response']='tampered'
+                    path.write_text(json.dumps(doc),encoding='utf-8')
+            bad=run_codex_review(ctx,primary=True,runner=fake,checkpoint_dir=root,max_new_calls=3)
+            self.assertEqual(bad.status,'BLOCKED'); self.assertEqual(calls,[1,2,3,1])
+            self.assertTrue(any('CODEX_CHECKPOINT_INVALID' in x for x in bad.blocked_reasons))
+
+    def test_budget_counts_transport_retries_and_never_saves_failure(self):
+        import subprocess,tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from .codex_review import run_codex_review
+        scope={"sectionIds":[],"sourceIds":[],"collections":[]}
+        spec=SimpleNamespace(batch_id='batch-001',batch_index=1,total_batches=1,scope=scope,prompt='TEST')
+        calls=[]
+        def fake(args,**kwargs):
+            if '--version' in args:return subprocess.CompletedProcess(args,0,'codex-cli test','')
+            calls.append(1);return subprocess.CompletedProcess(args,1,'','HTTP 503')
+        with tempfile.TemporaryDirectory() as tmp,patch('verification.codex_review.split_review_context_into_batches',return_value=[spec]):
+            result=run_codex_review({},primary=True,runner=fake,checkpoint_dir=Path(tmp),max_new_calls=1)
+            self.assertEqual(result.status,'BLOCKED');self.assertEqual(calls,[1]);self.assertEqual(list(Path(tmp).glob('*.json')),[])
+            self.assertEqual(result.metadata['errorCode'],'CODEX_REVIEW_BUDGET_STOP')
+
+    def test_replay_preserves_blocking_finding_and_original_timestamps(self):
+        import json,subprocess,tempfile
+        from pathlib import Path
+        from .test_gemini_review import _make_synthetic_context, _make_valid_finding_dict
+        from .gemini_review import split_review_context_into_batches
+        from .codex_review import run_codex_review
+        ctx=_make_synthetic_context(); scopes={s.batch_id:s.scope for s in split_review_context_into_batches(ctx,couple_claims_to_sources=True,max_prompt_chars=24000-256)}
+        calls=[]
+        def fake(args,**kwargs):
+            if '--version' in args:return subprocess.CompletedProcess(args,0,'test-cli','')
+            calls.append(1); batch=json.loads(kwargs['input'].split('CONTEXT_JSON:\n',1)[1])['batch']['batchId']
+            response={'schemaVersion':'1.0.0','batchId':batch,'reviewedScope':{k:list(scopes[batch].get(k,[])) for k in ('sectionIds','collections','sourceIds')},'summary':'test','findings':[_make_valid_finding_dict(severity='P1',disclosureLocation='/dashboard/estimateNote')]}
+            Path(args[args.index('--output-last-message')+1]).write_text(json.dumps(response),encoding='utf-8')
+            return subprocess.CompletedProcess(args,0,'','model: gpt-6-luna\nreasoning effort: max\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            first=run_codex_review(ctx,primary=True,runner=fake,checkpoint_dir=Path(tmp)); n=len(calls)
+            second=run_codex_review(ctx,primary=True,runner=fake,checkpoint_dir=Path(tmp))
+            self.assertEqual(first.status,'BLOCKED'); self.assertEqual(second.status,'BLOCKED'); self.assertEqual(len(calls),n)
+            self.assertGreater(first.summary['severityCounts']['P1'],0)
+            self.assertEqual(second.summary['severityCounts'],first.summary['severityCounts'])
+            self.assertEqual(second.batches[0].completed_at_utc,first.batches[0].completed_at_utc)

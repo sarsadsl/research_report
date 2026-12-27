@@ -13,9 +13,9 @@ const repo = "sarsadsl/research_report";
 const production = "https://research-report.sarsadsl.workers.dev";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
-function command(bin, args, { allowBlocked = false, quiet = false } = {}) {
+function command(bin, args, { allowBlocked = false, quiet = false, timeout = 45 * 60_000 } = {}) {
   const result = spawnSync(bin, args, {
-    encoding: "utf8", shell: false, windowsHide: true, timeout: 45 * 60_000,
+    encoding: "utf8", shell: false, windowsHide: true, timeout,
     maxBuffer: 16 * 1024 * 1024,
     env: { ...process.env, PYTHONUTF8: "1", GH_PROMPT_DISABLED: "1", GIT_TERMINAL_PROMPT: "0" },
   });
@@ -165,9 +165,12 @@ export async function loadVerifiedRelease(root, slug, runId) {
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    publish: { type: "boolean" }, "from-verified-run": { type: "string" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" },
+    publish: { type: "boolean" }, "from-verified-run": { type: "string" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" }, "max-review-calls": { type: "string" },
   } });
   const [slug] = positionals;
+  const maxCalls = values["max-review-calls"];
+  if (maxCalls !== undefined && (!/^[1-9][0-9]?$/.test(maxCalls) || Number(maxCalls) > 20 || values.publish))
+    throw new Error("--max-review-calls requires a dry-run and 1..20 new transport calls");
   if (values["from-verified-run"] && (!values.publish || values["codex-model"]))
     throw new Error("--from-verified-run requires --publish and uses the recorded model");
   if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish [--from-verified-run UUID]]");
@@ -180,6 +183,7 @@ async function main() {
   const save = () => writeFile(`${auditDir}/release.json`, JSON.stringify(record, null, 2) + "\n");
   const validationArgs = values["evidence-dir"] ? ["--evidence-dir", values["evidence-dir"]] : [];
   const modelArgs = values["codex-model"] ? ["--model", values["codex-model"]] : [];
+  const budgetArgs = maxCalls ? ["--max-new-calls", maxCalls] : [];
   try {
     let generated;
     if (values["from-verified-run"]) {
@@ -195,10 +199,19 @@ async function main() {
       generated = JSON.parse(node("research-generate", [slug]));
       node("materialize-reports", [slug]);
       record.review = JSON.parse(command("python", ["-m", "verification.codex_primary", slug,
-        "--output", `${attemptDir}/codex-primary-review.json`, ...validationArgs, ...modelArgs], { allowBlocked: true }));
+        "--output", `${attemptDir}/codex-primary-review.json`, ...validationArgs, ...modelArgs, ...budgetArgs], { allowBlocked: true, timeout: maxCalls ? (Number(maxCalls)*5+5)*60_000 : 180*60_000 }));
       record.reviews.push(record.review);
       await save();
+      // A bounded review may stop with incomplete coverage. Never repair based
+      // on partial findings or discard exact receipts by changing the package.
+      if (["CODEX_REVIEW_BUDGET_STOP", "CODEX_QUOTA_EXHAUSTED"].includes(record.review.reviewFailureCode)) {
+        record.status = "REVIEW_PAUSED";
+        record.reason = record.review.reviewFailureCode;
+        return;
+      }
       const severities = record.review.findingSummary?.severityCounts ?? {};
+      if (maxCalls) break; // explicit budget applies to the entire invocation, including retries
+
       if (record.review.ok || severities.P0 > 0 || round === 2) break;
       if (!(severities.P1 > 0 || severities.P2 > 0 || record.review.deterministicStatus !== "PASS")) break;
       const repair = await applyRepair(dir, auditDir, round + 1, slug);

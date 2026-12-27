@@ -12,6 +12,7 @@ import tempfile
 import time
 from typing import Any, Callable, Mapping, Sequence
 
+from .hashing import sha256_canonical, compute_verifier_code_hash
 from .gemini_review import (
     GeminiReviewError, GeminiReviewResult, ReviewBatchTrace, MAX_PROMPT_CHARS,
     REVIEW_STATUS_BLOCKED, build_safe_env,
@@ -143,6 +144,41 @@ def _strict_response(text: str, batch_id: str, scope: Mapping[str, Any]) -> dict
     return doc
 
 
+def _checkpoint_read(file: Path, identity: Mapping[str, Any]) -> dict[str, Any] | None:
+    if not file.exists():
+        return None
+    try:
+        if file.is_symlink() or not file.is_file() or file.stat().st_size > 8 * 1024 * 1024:
+            raise ValueError("invalid file")
+        envelope = json.loads(file.read_text(encoding="utf-8"))
+        payload = envelope["payload"]
+        if (envelope["identity"] != identity or sha256_canonical(payload) != envelope["payloadHash"] or
+            payload["actualModel"] != CODEX_MODEL or payload["actualReasoningEffort"] != CODEX_REASONING_EFFORT or
+            sha256_text(payload["response"]) != payload["responseHash"] or
+            not all(isinstance(payload[k], str) and payload[k] for k in ("startedAt", "completedAt")) or
+            not isinstance(payload["transportErrors"], list) or
+            not all(isinstance(x, str) for x in payload["transportErrors"])):
+            raise ValueError("invalid receipt")
+        return payload
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise _codex_error("CODEX_CHECKPOINT_INVALID", "Exact review checkpoint failed integrity check") from exc
+
+
+def _checkpoint_write(file: Path, identity: Mapping[str, Any], payload: Mapping[str, Any]) -> None:
+    # Store genuine completed transport responses ONLY, atomically. Never store
+    # a PASS boolean or use checkpoint existence as a finding decision.
+    envelope = {"identity": dict(identity), "payload": dict(payload), "payloadHash": sha256_canonical(payload)}
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=file.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(envelope, stream, ensure_ascii=False)
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        os.replace(temporary, file)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def run_codex_review(
     review_context: Mapping[str, Any],
     *,
@@ -154,6 +190,8 @@ def run_codex_review(
     fallback_reason: str = "",
     primary: bool = False,
     primary_transport_attempts: int = 2,
+    checkpoint_dir: Path | None = None,
+    max_new_calls: int | None = None,
 ) -> GeminiReviewResult:
     """Review complete context in a fresh Codex process, without repo write access.
 
@@ -174,6 +212,20 @@ def run_codex_review(
             raise _codex_error("CODEX_TIMEOUT_INVALID", "Timeout must be 1..1800 seconds")
         if type(primary_transport_attempts) is not int or not 2 <= primary_transport_attempts <= 4:
             raise _codex_error("CODEX_RETRY_POLICY_INVALID", "Primary attempts must be between 2 and 4")
+        if checkpoint_dir is not None and not primary:
+            raise _codex_error("CODEX_CHECKPOINT_POLICY", "Only primary review can resume exact checkpoints")
+        if max_new_calls is not None and (checkpoint_dir is None or type(max_new_calls) is not int or max_new_calls <= 0):
+            raise _codex_error("CODEX_BUDGET_INVALID", "Review budget requires an exact checkpoint directory and positive transport call count")
+        checkpoint_dir = Path(checkpoint_dir).resolve() if checkpoint_dir is not None else None
+        checkpoint_binding = None
+        new_calls = 0
+        replayed_batches = 0
+        if checkpoint_dir is not None:
+            checkpoint_binding = {"contextHash": sha256_canonical(review_context),
+                "verifierCodeHash": compute_verifier_code_hash(Path(__file__).parent.parent),
+                "schemaHash": sha256_canonical(_RESPONSE_SCHEMA), "requestedModel": model_id,
+                "requestedReasoningEffort": CODEX_REASONING_EFFORT, "provider": provider}
+            checkpoint_dir.mkdir(parents=True, exist_ok=True)
         attempts_allowed = primary_transport_attempts if primary else 1
         batch_specs = split_review_context_into_batches(review_context, couple_claims_to_sources=primary,
                                                        max_prompt_chars=MAX_PROMPT_CHARS - 256)
@@ -188,6 +240,7 @@ def run_codex_review(
             cli_version = version.stdout.strip().splitlines()[0][:100]
             # Each job uses a completely new process/session and does not inherit repository instructions.
             def run_one_batch(spec):
+                nonlocal new_calls, replayed_batches
                 traces, all_findings, unfinished = [], [], []
                 actual_model = None
                 started_trace_count = len(traces)
@@ -220,46 +273,64 @@ def run_codex_review(
                         ]
                         # Always pin the independent reviewer profile; ignore desktop defaults.
                         command[4:4] = ["--model", model_id, "-c", 'model_reasoning_effort="max"']
-                        batch_started = utc_now_iso()
-                        for attempt in range(attempts_allowed):
-                            try:
-                                proc = _exec(command, cwd=batch_dir, env=env,
-                                             timeout_seconds=timeout_seconds, input_text=prompt, runner=runner)
-                                if proc.returncode != 0:
-                                    # Persist only allowlisted categories, never subprocess stderr.
-                                    detail = proc.stderr or ""
-                                    category = next((name for name, pattern in (
-                                        ("quota", r"usage limit|quota exceeded|insufficient_quota"),
-                                        ("rate_limit", r"rate.limit|(?:status|HTTP)\s*429"),
-                                        ("authentication", r"unauthorized|authentication failed|(?:status|HTTP)\s*401"),
-                                        ("upstream", r"(?:status|HTTP)\s*50[0234]|overloaded"),
-                                        ("network", r"connection|stream disconnected|network|timed out"),
-                                    ) if re.search(pattern, detail, re.I)), "unclassified")
-                                    attempt_errors.append(f"attempt-{attempt+1}:CODEX_CLI_FAILED:exit={proc.returncode}:{category}")
-                                    raise _codex_error("CODEX_CLI_FAILED", "Codex CLI exited unsuccessfully")
-                                break
-                            except GeminiReviewError as exc:
-                                if exc.code != "CODEX_CLI_FAILED":
-                                    attempt_errors.append(f"attempt-{attempt+1}:{exc.code}")
-                                if (not primary or attempt + 1 >= attempts_allowed or answer_path.exists() or
-                                    exc.code not in {"CODEX_CLI_FAILED", "CODEX_TIMEOUT", "CODEX_OS_ERROR"} or
-                                    attempt_errors[-1].endswith((":quota", ":authentication"))):
-                                    raise
-                                if runner is None:
-                                    time.sleep((2, 7, 18)[attempt])
-                        batch_ended = utc_now_iso()
-                        header = re.search(r"^model: (gpt-[a-z0-9.-]+)\s*$", proc.stderr, re.MULTILINE)
-                        if not header or header[1] != model_id:
-                            raise _codex_error("CODEX_MODEL_UNCONFIRMED", "Codex CLI model identity is missing or mismatched")
-                        if actual_model is not None and actual_model != header[1]:
-                            raise _codex_error("CODEX_MODEL_CHANGED", "Codex CLI model changed between batches")
-                        actual_model = header[1]
-                        effort = re.search(r"^reasoning effort:\s*(\w+)\s*$", proc.stderr, re.MULTILINE | re.IGNORECASE)
-                        if not effort or effort[1].lower() != CODEX_REASONING_EFFORT:
-                            raise _codex_error("CODEX_REASONING_UNCONFIRMED", "Codex CLI reasoning effort is missing or mismatched")
-                        if not answer_path.is_file():
-                            raise _codex_error("CODEX_RESPONSE_MISSING", "Codex did not write a result file")
-                        result_text = answer_path.read_text(encoding="utf-8")
+                        identity = receipt_file = saved = None
+                        if checkpoint_dir is not None:
+                            identity = {**checkpoint_binding, "cliVersion": cli_version,
+                                "batchId": spec.batch_id, "batchIndex": spec.batch_index,
+                                "scopeHash": sha256_canonical(spec.scope), "promptHash": sha256_text(prompt)}
+                            receipt_file = checkpoint_dir / ("batch-" + sha256_canonical(identity) + ".json")
+                            saved = _checkpoint_read(receipt_file, identity)
+                        if saved is not None:
+                            result_text = saved["response"]
+                            actual_model = saved["actualModel"]
+                            actual_effort = saved["actualReasoningEffort"]
+                            batch_started, batch_ended = saved["startedAt"], saved["completedAt"]
+                            attempt_errors = list(saved["transportErrors"])
+                        else:
+                            batch_started = utc_now_iso()
+                            for attempt in range(attempts_allowed):
+                                if max_new_calls is not None and new_calls >= max_new_calls:
+                                    raise _codex_error("CODEX_REVIEW_BUDGET_STOP", "Review transport budget reached; resume exact receipts")
+                                new_calls += 1
+                                try:
+                                    proc = _exec(command, cwd=batch_dir, env=env,
+                                                 timeout_seconds=timeout_seconds, input_text=prompt, runner=runner)
+                                    if proc.returncode != 0:
+                                        # Persist only allowlisted categories, never subprocess stderr.
+                                        detail = proc.stderr or ""
+                                        category = next((name for name, pattern in (
+                                            ("quota", r"usage limit|quota exceeded|insufficient_quota"),
+                                            ("rate_limit", r"rate.limit|(?:status|HTTP)\s*429"),
+                                            ("authentication", r"unauthorized|authentication failed|(?:status|HTTP)\s*401"),
+                                            ("upstream", r"(?:status|HTTP)\s*50[0234]|overloaded"),
+                                            ("network", r"connection|stream disconnected|network|timed out"),
+                                        ) if re.search(pattern, detail, re.I)), "unclassified")
+                                        attempt_errors.append(f"attempt-{attempt+1}:CODEX_CLI_FAILED:exit={proc.returncode}:{category}")
+                                        raise _codex_error("CODEX_CLI_FAILED", "Codex CLI exited unsuccessfully")
+                                    break
+                                except GeminiReviewError as exc:
+                                    if exc.code != "CODEX_CLI_FAILED":
+                                        attempt_errors.append(f"attempt-{attempt+1}:{exc.code}")
+                                    if (not primary or attempt + 1 >= attempts_allowed or answer_path.exists() or
+                                        exc.code not in {"CODEX_CLI_FAILED", "CODEX_TIMEOUT", "CODEX_OS_ERROR"} or
+                                        attempt_errors[-1].endswith((":quota", ":authentication"))):
+                                        raise
+                                    if runner is None:
+                                        time.sleep((2, 7, 18)[attempt])
+                            batch_ended = utc_now_iso()
+                            header = re.search(r"^model: (gpt-[a-z0-9.-]+)\s*$", proc.stderr, re.MULTILINE)
+                            if not header or header[1] != model_id:
+                                raise _codex_error("CODEX_MODEL_UNCONFIRMED", "Codex CLI model identity is missing or mismatched")
+                            if actual_model is not None and actual_model != header[1]:
+                                raise _codex_error("CODEX_MODEL_CHANGED", "Codex CLI model changed between batches")
+                            actual_model = header[1]
+                            effort = re.search(r"^reasoning effort:\s*(\w+)\s*$", proc.stderr, re.MULTILINE | re.IGNORECASE)
+                            if not effort or effort[1].lower() != CODEX_REASONING_EFFORT:
+                                raise _codex_error("CODEX_REASONING_UNCONFIRMED", "Codex CLI reasoning effort is missing or mismatched")
+                            if not answer_path.is_file():
+                                raise _codex_error("CODEX_RESPONSE_MISSING", "Codex did not write a result file")
+                            result_text = answer_path.read_text(encoding="utf-8")
+                            actual_effort = effort[1].lower()
                         response_hash = sha256_text(result_text)
                         try:
                             parsed = _strict_response(result_text, spec.batch_id, spec.scope)
@@ -273,7 +344,7 @@ def run_codex_review(
                                 started_at_utc=batch_started, completed_at_utc=batch_ended,
                                 prompt=prompt, prompt_char_length=len(prompt),
                                 prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                                raw_stderr=f"model: {actual_model}\nreasoning effort: {effort[1].lower()}", response_sha256=response_hash,
+                                raw_stderr=f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
                                 wrapper_status="CODEX_REJECTED", parsed_response=None,
                                 findings=[], errors=[*attempt_errors, exc.code],
                             ))
@@ -287,6 +358,14 @@ def run_codex_review(
                             )
                             for item in parsed["findings"]
                         ]
+                        if receipt_file is not None:
+                            if saved is None:
+                                _checkpoint_write(receipt_file, identity, {"response": result_text,
+                                    "responseHash": response_hash, "actualModel": actual_model,
+                                    "actualReasoningEffort": actual_effort, "startedAt": batch_started,
+                                    "completedAt": batch_ended, "transportErrors": attempt_errors})
+                            else:
+                                replayed_batches += 1
                         all_findings.extend(normalized)
                         traces.append(ReviewBatchTrace(
                             batch_id=spec.batch_id, batch_index=spec.batch_index,
@@ -295,7 +374,7 @@ def run_codex_review(
                             started_at_utc=batch_started, completed_at_utc=batch_ended,
                             prompt=prompt, prompt_char_length=len(prompt),
                             prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                            raw_stderr=f"model: {actual_model}\nreasoning effort: {effort[1].lower()}", response_sha256=response_hash,
+                            raw_stderr=f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
                             wrapper_status="CODEX_SUCCESS", parsed_response=parsed,
                             findings=normalized, errors=attempt_errors,
                         ))
@@ -321,6 +400,7 @@ def run_codex_review(
             unfinished = []
             ordered = map(run_one_batch, batch_specs)
             quota_stopped = False
+            budget_stopped = False
             for replies, checked_findings, failures, observed in ordered:
                 traces.extend(replies)
                 all_findings.extend(checked_findings)
@@ -328,7 +408,10 @@ def run_codex_review(
                 if any(e.endswith(":quota") for t in replies for e in t.errors):
                     quota_stopped = True
                     break
-                if any(e in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED") for t in replies for e in t.errors):
+                if any(e == "CODEX_REVIEW_BUDGET_STOP" for t in replies for e in t.errors):
+                    budget_stopped = True
+                    break
+                if any(e in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED","CODEX_CHECKPOINT_INVALID") for t in replies for e in t.errors):
                     break  # Do not burn quota under an unconfirmed profile.
                 if observed:
                     if actual_model and observed!=actual_model:
@@ -341,6 +424,8 @@ def run_codex_review(
             blocked = [*blocked, *unfinished]
             if quota_stopped:
                 blocked.append("CODEX_QUOTA_EXHAUSTED: remaining batches not attempted")
+            if budget_stopped:
+                blocked.append("CODEX_REVIEW_BUDGET_STOP: remaining batches not attempted")
         counts = {sev: sum(f.severity == sev for f in findings) for sev in ("P0", "P1", "P2", "P3")}
         return GeminiReviewResult(
             status=status, model=actual_model, agy_version=cli_version,
@@ -354,11 +439,12 @@ def run_codex_review(
                      "plannedBatches":len(batch_specs),
                      "unattemptedBatches":len(batch_specs)-len(traces),
                      "incompleteBatches":len(batch_specs)-sum(t.wrapper_status=="CODEX_SUCCESS" for t in traces),
-                     "severityCounts":counts, "p3Count":len(p3)},
+                     "severityCounts":counts, "p3Count":len(p3),
+                     "newTransportCalls":new_calls, "replayedExactBatches":replayed_batches},
             metadata={"provider":provider, "model":actual_model, "requestedReasoningEffort":CODEX_REASONING_EFFORT,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),
-                      **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
+                      **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_REVIEW_BUDGET_STOP" if budget_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
         )
     except (GeminiReviewError, ValueError, OSError) as exc:
         code = exc.code if isinstance(exc, GeminiReviewError) else "CODEX_RUNTIME_ERROR"
