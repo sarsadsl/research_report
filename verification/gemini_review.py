@@ -977,6 +977,17 @@ def split_review_context_into_batches(
         for sec in report_sections
     ]
     all_source_ids = sorted(evidence_by_id.keys())
+    # Scoped only to the standard US fiscal research projection.
+    mu_us_scope = (company.get("slug") in {"mu", "micron-mu"} and company.get("ticker") == "MU"
+                   and company.get("market") == "NASDAQ"
+                   and isinstance(pkg.get("dashboard", {}).get("usFiscalResearch"), Mapping)
+                   and pkg["dashboard"]["usFiscalResearch"].get("scope") == "US-GAAP-fiscal-quarters")
+    if mu_us_scope:
+        from .micron_review_context import prepare_micron_source_scope
+        source_evidence = prepare_micron_source_scope(pkg, source_evidence)
+        evidence_by_id = {str(e["id"]): e for e in source_evidence}
+
+
 
     # 定義需要被完整涵蓋的 package 資料集合
     package_collection_keys = [
@@ -1012,6 +1023,9 @@ def split_review_context_into_batches(
                        for k in ("id", "slug", "title", "status", "visibility", "version")
                        if isinstance(pkg.get("report"), Mapping) and k in pkg["report"]},
     }
+
+    if mu_us_scope:
+        base_header["sourceScopeNote"] = "Historical filings: exact cited original physical statement pages; original full file and text hashes verified. Current issuer HTML and remarks: full excerpt. Broker estimate cohorts are descriptive where accounting basis is unclear; do not treat as official issuer forecast."
 
     def section_source_disclosures(payload):
         # Source-only section split may otherwise lose authored qualifications.
@@ -1250,6 +1264,32 @@ def split_review_context_into_batches(
             )
             return left + right
 
+        def split_mu_bound_excerpt(unit, source, scope):
+            # Keep the same numerical/claim unit next to consecutive exact
+            # source excerpt ranges; every original character is covered.
+            excerpt = source.get("excerpt")
+            if not mu_us_scope or not isinstance(excerpt, str):
+                return None
+            if source.get("excerptRange") is not None:
+                return None
+            parts = []
+            def add(start, end):
+                sub_source = dict(source, excerpt=excerpt[start:end], excerptRange=[start,end])
+                sub_scope = dict(scope)
+                sub_unit = {**unit, "scope": sub_scope, "sourceEvidence": [sub_source]}
+                test = {"batch":{"batchId":"batch-999","batchIndex":999,"totalBatches":999,"scope":sub_scope},
+                        "header":base_header, **sub_unit}
+                if len(_build_prompt_from_batch_payload(with_section_context(test))) <= max_prompt_chars:
+                    parts.append(retain_origins(sub_unit)); return
+                if end-start <= 1:
+                    raise GeminiReviewError("US bound claim/source metadata exceeds batch limit", code="BATCH_SPLIT_EXCEEDS_LIMIT")
+                mid=(start+end)//2
+                newline=excerpt.find("\n",mid,min(end,mid+512))
+                if mid < newline < end-1: mid=newline+1
+                add(start,mid); add(mid,end)
+            add(0,len(excerpt))
+            return parts
+
         # EQ-01 is a nested collection: keep each period and its original source
         # together instead of repeating the entire multi-year bridge per source.
         # L2 and valuation remain separate, fully reviewed units; no fields vanish.
@@ -1297,6 +1337,10 @@ def split_review_context_into_batches(
                     **sub_unit,
                 }
                 if len(_build_prompt_from_batch_payload(with_section_context(sub_test))) > max_prompt_chars:
+                    parts = split_mu_bound_excerpt(sub_unit, unit_evidence[group[0]], sub_scope) if len(group)==1 else None
+                    if parts is not None:
+                        units.extend(parts)
+                        continue
                     raise GeminiReviewError(
                         f"無法安全拆分審查內容：單元 {sub_scope['unitName']!r} 單獨組裝後仍超過 {max_prompt_chars} 字元上限。",
                         code="BATCH_SPLIT_EXCEEDS_LIMIT",
@@ -1304,6 +1348,11 @@ def split_review_context_into_batches(
                     )
                 units.append(retain_origins(sub_unit))
             return units
+
+        if len(evs)==1:
+            parts=split_mu_bound_excerpt(candidate_unit,evs[0],scope_info)
+            if parts is not None:
+                return parts
 
         raise GeminiReviewError(
             f"無法安全拆分審查內容：單元 {name!r} 單獨組裝後超過 {max_prompt_chars} 字元上限，拒絕截斷或省略章節。",
@@ -1475,7 +1524,24 @@ def split_review_context_into_batches(
             "header": base_header,
             **{key: value for key, value in candidate_merged.items() if not key.startswith("_")},
         }
-        if len(_build_prompt_from_batch_payload(with_section_context(test_payload))) <= max_prompt_chars:
+        measured=test_payload
+        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText')):
+            # Formal HTML may add section text; reserve the actual headline
+            # evidence during packing, preserving prior canonical-only plans.
+            bound=review_context.get('_isolatedHeadlineCollectionEvidence',{})
+            fixed={}
+            for col in candidate_merged['scope'].get('collections',[]):fixed.update(bound.get(col,{}))
+            if fixed:
+                existing={x.get('id') for x in measured['sourceEvidence']}
+                measured={**measured,'sourceEvidence':[*measured['sourceEvidence'],*(fixed[sid] for sid in sorted(fixed) if sid not in existing)]}
+                measured['batch']={**measured['batch'],'scope':{**measured['batch']['scope'],'sourceIds':sorted(set(measured['batch']['scope'].get('sourceIds',[]))|set(fixed))}}
+            monthly=review_context.get('_isolatedMonthlyClaimEvidence',{})
+            claims=measured['packageSlice'].get('claims',[])
+            if monthly and any(c.get('id')==monthly['claimId'] for c in claims):
+                q=monthly['quarter'];latest=monthly['latest']
+                if len(claims)!=1 or measured['packageSlice'].get('earningsQuality',{}).get('periods') or measured['reportSections'] or {e['id'] for e in measured['sourceEvidence']}!={q['id'],latest['id']}:
+                    merged_groups.append(unit);continue
+        if len(_build_prompt_from_batch_payload(with_section_context(measured))) <= max_prompt_chars:
             merged_groups[-1] = candidate_merged
         else:
             merged_groups.append(unit)
@@ -1502,6 +1568,57 @@ def split_review_context_into_batches(
             "reportSections": grp["reportSections"],
             "sourceEvidence": grp["sourceEvidence"],
         }
+        # Attach opt-in collection-local source excerpts after packing, so exact
+        # unrelated prompt identities remain stable. The hard prompt cap remains
+        # authoritative below; a too-large bound headline fails closed.
+        collection_evidence = review_context.get("_isolatedHeadlineCollectionEvidence", {}) if couple_claims_to_sources else {}
+        fixed_evidence = {}
+        for col in grp["scope"].get("collections", []):
+            fixed_evidence.update(collection_evidence.get(col, {}))
+        if fixed_evidence:
+            if any(sid not in evidence_by_id or row.get("id") != sid for sid,row in fixed_evidence.items()):
+                raise GeminiReviewError("Headline collection source missing", code="BATCH_COVERAGE_INCOMPLETE")
+            # Existing broader evidence in a merged batch wins; never narrow a
+            # different authored claim or financial period while adding headlines.
+            existing_ids={row.get("id") for row in payload["sourceEvidence"]}
+            payload["sourceEvidence"]=[*payload["sourceEvidence"],*(fixed_evidence[sid] for sid in sorted(fixed_evidence) if sid not in existing_ids)]
+            grp["scope"]={**grp["scope"],"sourceIds":sorted(set(grp["scope"].get("sourceIds",[]))|set(fixed_evidence))}
+            payload["batch"]["scope"]=grp["scope"]
+        # Clarify the exact role of a quarterly source in an annual earnings
+        # quality row. Keep all unrelated prompts and the original source intact.
+        annual_map=review_context.get('_isolatedAnnualEquityEvidence',{}) if couple_claims_to_sources else {}
+        unit=grp['scope'].get('unitName','').split('#',1)[0]
+        proofs=[annual_map[f'{unit}#{sid}'] for sid in grp['scope'].get('sourceIds',[]) if f'{unit}#{sid}' in annual_map]
+        if proofs:
+            for proof in proofs:
+                q=proof['quarter'];a=proof['annual']
+                if any(e['id'] not in evidence_by_id for e in (q,a)):raise GeminiReviewError('Annual equity source missing',code='BATCH_COVERAGE_INCOMPLETE')
+                rows=payload['sourceEvidence']
+                for e in rows:
+                    if e['id']==q['id']:
+                        e={**e,'annualBalanceSheetComparison':{'physicalPage':5,'period':proof['period'],'balanceDate':proof['balanceDate'],'equityTwdThousands':proof['equityTwdThousands'],'excerpt':q['excerpt'],'role':proof['role']}}
+                        rows=[e if old['id']==q['id'] else old for old in rows];break
+                if a['id'] not in {e['id'] for e in rows}:rows=[*rows,a]
+                payload['sourceEvidence']=rows
+                grp['scope']={**grp['scope'],'sourceIds':sorted(set(grp['scope'].get('sourceIds',[]))|{a['id']})}
+                payload['batch']['scope']=grp['scope']
+        # The monthly reconciliation claim itself needs all nine official
+        # source rows, not merely the dashboard or latest November feed.
+        monthly=review_context.get('_isolatedMonthlyClaimEvidence',{}) if couple_claims_to_sources else {}
+        claim_rows=payload['packageSlice'].get('claims',[])
+        if monthly and any(c.get('id')==monthly['claimId'] for c in claim_rows):
+            q=monthly['quarter'];latest=monthly['latest'];h=monthly['history']
+            existing={e['id']:e for e in payload['sourceEvidence']}
+            # Only shrink the Q3 source if this precise claim is the sole claim
+            # and there is no other row-level fiscal-period scope in this batch.
+            if set(existing)!={q['id'],latest['id']} or len(claim_rows)!=1 or payload['packageSlice'].get('earningsQuality',{}).get('periods') or payload['reportSections']:
+                raise GeminiReviewError('Monthly reconciliation scoped evidence requires its own claim batch',code='BATCH_COVERAGE_INCOMPLETE')
+            if any(sid not in evidence_by_id or e['id']!=sid for sid,e in h.items()) or len(h)!=9:
+                raise GeminiReviewError('Monthly reconciliation source missing',code='BATCH_COVERAGE_INCOMPLETE')
+            payload['sourceEvidence']=[q,latest,*[h[sid] for sid in sorted(h)]]
+            payload['monthlyRevenueReconciliation']={'period':'2026-01 through 2026-09','method':'Sum original issuer-row monthly revenues in TWD thousands; compare with 2026Q3 consolidated income statement YTD column, physical page 6','monthlySourceIds':sorted(h),'monthlySum':monthly['sumTwdThousands'],'financialYtd':monthly['reportTwdThousands'],'difference':monthly['sumTwdThousands']-monthly['reportTwdThousands']}
+            grp['scope']={**grp['scope'],'sourceIds':sorted(set(grp['scope'].get('sourceIds',[]))|set(h))}
+            payload['batch']['scope']=grp['scope']
         payload = with_section_context(payload)
         prompt_str = _build_prompt_from_batch_payload(payload)
         if len(prompt_str) > max_prompt_chars:

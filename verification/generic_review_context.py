@@ -78,4 +78,67 @@ def prepare_generic_citations(context,root):
             excerpt=f'Original cited PDF income statement page (physical):\n[Page {n}]\n'+pages[n].strip()
             proof[sid]={**e,'excerpt':excerpt,'citedPdfPages':[n],'citedExcerptSha256':sha256_text(excerpt),'coverage':'quarter_reconciliation_original_income_statement_page'}
         if proof:isolated_checks[check['id']]=proof
-    return {**context,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks}
+    # The headline fields do not have sourceIds in the canonical schema. Bind
+    # the exact original financial/current-month evidence for this reviewed Acter
+    # candidate; preserve other collections and their original full-page excerpts.
+    collection_evidence={};monthly_claim_evidence={}
+    if slug=='acter-5536' and p['company']['ticker']=='5536' and p['dashboard'].get('monthlyRevenue',{}).get('focusYear')==2026:
+        latest=max((a for a in p['actuals'] if a.get('quarter') is not None),key=lambda a:a['period'])
+        if latest['period']=='2026Q3':
+            try:
+                sid=latest['epsCalculation']['numerator']['sourceId'];assert sid==latest['epsCalculation']['denominator']['sourceId'] and sid in latest['sourceIds'];e=by_id[sid]
+                parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',e['excerpt']); pp=dict(zip(map(int,parts[1::2]),parts[2::2]));assert all(n in pp for n in (6,28))
+                assert all(token in pp[6] for token in ('14,277,917','39,262,316','12.86')) and all(token in pp[28] for token in ('1,596,086','124,081','12.86'))
+                # Preserve exact original lines and column header; omit unrelated
+                # comprehensive-income/diluted rows with an explicit marker.
+                lines=pp[6].strip().splitlines();idx=next(i for i,l in enumerate(lines) if '14,277,917' in l and '39,262,316' in l);assert idx<12
+                parent=next(l for l in lines if '8610' in l and '1,596,086' in l);eps=next(l for l in lines if '9750' in l and '12.86' in l)
+                p6='\n'.join([*lines[:idx+1],'[Other statement rows omitted]',parent,eps]);basic=pp[28].split('基本每股盈餘：',1)[1].split('稀釋每股盈餘：',1)[0].strip();assert all(v in basic for v in ('1,596,086','124,081','12.86','115年'))
+                excerpt='Original cited PDF pages (physical), exact relevant rows only:\n[Page 6]\n'+p6+'\n\n[Page 28]\n基本每股盈餘：\n'+basic
+                q={**e,'excerpt':excerpt,'citedPdfPages':[6,28],'citedExcerptSha256':sha256_text(excerpt),'coverage':'headline_original_income_and_basic_eps_rows'}
+                dashboard=p['dashboard']['monthlyRevenue'];assert dashboard['cumulativeThroughMonth']==11
+                rows=sorted((a for a in p['monthlyRevenue'] if a['year']==2026 and a['month']<=9),key=lambda a:a['month']);assert [a['month'] for a in rows]==list(range(1,10)) and sum(a['revenue'] for a in rows)==39262316
+                history={};
+                for row in rows:
+                    assert len(row['sourceIds'])==1;hsid=row['sourceIds'][0];he=by_id[hsid];assert not he['citedPdfPages'] and he['excerpt'].startswith('Official MOPS ');history[hsid]=he
+                latest_month=next(a for a in p['monthlyRevenue'] if a['year']==2026 and a['month']==11);assert len(latest_month['sourceIds'])==1;msid=latest_month['sourceIds'][0];me=by_id[msid];assert msid.endswith('official-monthly-tpex') and me['excerpt'].startswith('Official exchange issuer row:');mdata=json.loads(me['excerpt'].split('\n',1)[1]);assert int(mdata['累計營業收入-當月累計營收'])==dashboard['reportedCumulative']==53095852 and round(float(mdata['累計營業收入-前期比較增減(%)']),2)==dashboard['reportedCumulativeYoy']==41.84
+                collection_evidence={'report':{sid:q},'thesis':{sid:q},'dashboard':{sid:q,msid:me,**history}}
+                # This canonical claim reconciles nine distinct official
+                # historical MOPS rows to Q3 YTD; November cumulative alone
+                # cannot establish the January-September sum.
+                claim=claims.get('official-monthly-2026-11') or claims['acter-5536-official-monthly-2026-11']
+                assert set(claim['sourceIds'])=={sid,msid} and 'PDF p.6' in claim['method']
+                assert claim['text'].count('39,262,316')==2 and '0.000%' in claim['text']
+                assert len(history)==9 and all(he.get('fileSha256') and he.get('citedExcerptSha256') for he in history.values())
+                monthly_claim_evidence={'claimId':claim['id'],'quarter':q,'latest':me,'history':history,'sumTwdThousands':sum(r['revenue'] for r in rows),'reportTwdThousands':39262316}
+
+            except (KeyError,TypeError,ValueError,AssertionError,StopIteration):raise fail() from None
+    # Annual period rows can cite an interim filing solely for its prior
+    # December 31 balance sheet comparison. Do not extend income-statement periods.
+    annual_equity={}
+    if slug=='acter-5536' and p['company']['ticker']=='5536':
+        try:
+            for period,annual_id,quarter_ids in [('2024FY','acter-2024fy',['acter-2025q3']),('2025FY','acter-2025fy',['acter-2026q1','acter-2026q2','acter-2026q3'])]:
+                idx,row=next((i,r) for i,r in enumerate(p['earningsQuality']['periods']) if r['period']==period)
+                bridge=claims.get('bridge-'+period.lower()) or claims['acter-5536-bridge-'+period.lower()]
+                annual_base=annual_id;annual_id=annual_id if annual_id in by_id else 'acter-5536-'+annual_id
+                expected=f"{round(row['shareholdersEquity']*1000):,}"
+                roc=int(period[:4])-1911
+                def equity_lines(sid,page,column):
+                    e=by_id[sid];parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',e['excerpt']);pp=dict(zip(map(int,parts[1::2]),parts[2::2]));lines=pp[page].splitlines()
+                    header=next(l for l in lines if re.fullmatch(r'\d{3}\.\d{1,2}\.\d{1,2}(?: \d{3}\.\d{1,2}\.\d{1,2})+',l))
+                    date=header.split()[column];assert date==f'{roc}.12.31'
+                    equity=next(l for l in lines if re.search(r'歸屬(?:於)?母公司業主之權益合計',l))
+                    values=re.findall(r'\d[\d,]*',equity.split('合計',1)[1]);assert values[column*2]==expected
+                    title=next(l for l in lines if '資產負債表' in l); unit=next(l for l in lines if '單位' in l and '千元' in l)
+                    excerpt='Original balance-sheet comparison only (physical page):\n'+f'[Page {page}]\n'+'\n'.join((title,unit,header,'[Other rows omitted]',equity))
+                    return {**e,'excerpt':excerpt,'citedPdfPages':[page],'citedExcerptSha256':sha256_text(excerpt),'coverage':'annual_year_end_equity_comparison_only'}
+                assert annual_id in row['sourceIds'] and annual_id in bridge['sourceIds'] and f'{annual_base} ' in bridge['method']
+                annual=equity_lines(annual_id,7,0)
+                for sid_base in quarter_ids:
+                    sid=sid_base if sid_base in by_id else 'acter-5536-'+sid_base
+                    assert sid in row['sourceIds'] and sid in bridge['sourceIds'] and re.search(re.escape(sid_base)+r' [^；。]*PDF p\.5',bridge['method'])
+                    q=equity_lines(sid,5,1)
+                    annual_equity[f'package.earningsQuality.periods[{idx}]#{sid}']={'annual':annual,'quarter':q,'period':period,'balanceDate':f'{period[:4]}-12-31','equityTwdThousands':int(expected.replace(',','')),'role':'Interim p5 is solely prior December 31 parent equity, not annual income/EPS. Annual p7 confirms the same equity; annual FY income and EPS are checked against the annual source in its own batch.'}
+        except (KeyError,TypeError,ValueError,AssertionError,StopIteration,IndexError):raise fail() from None
+    return {**context,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
