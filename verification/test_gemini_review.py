@@ -704,6 +704,22 @@ class GeminiReviewTestCase(unittest.TestCase):
                 covered.add(key)
         self.assertEqual(covered, {row["jsonPointer"] for row in checks[1:]})
 
+    def test_source_only_section_keeps_authored_caveat_separate_from_original(self):
+        ctx = _make_synthetic_context()
+        source = ctx["package"]["sources"][0]
+        source["notes"] = "Original SHA; 報告原表差異揭露：原表備註矛盾，不採備註。"
+        original = ctx["sourceEvidence"][0]["excerpt"]
+        # Ensure this section exceeds the shared collection batch but remains
+        # deliverable as a source-only section, with authored caveat in scope.
+        ctx["reportSections"][0]["content"] = "Section context. " * 80
+        specs = split_review_context_into_batches(ctx, max_prompt_chars=5200, couple_claims_to_sources=True)
+        source_only = [s for s in specs if "sec-overview" in s.scope["sectionIds"] and not s.context_payload["packageSlice"]]
+        self.assertTrue(source_only)
+        for spec in source_only:
+            self.assertEqual(spec.context_payload["authoredReportDisclosures"], {"/sources/0/notes": "原表備註矛盾，不採備註。"})
+            self.assertEqual(next(e for e in spec.context_payload["sourceEvidence"] if e["id"] == source["id"])["excerpt"], original)
+        self.assertTrue(all("authoredReportDisclosures" not in s.context_payload for s in specs if s.context_payload["packageSlice"]))
+
     def test_primary_chart_batches_keep_rows_and_original_evidence_together(self) -> None:
         ctx = _make_synthetic_context()
         source = ctx["sourceEvidence"][0]["id"]
