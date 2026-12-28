@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
 import { expectedReportPages, hashFiles, parseDeployment, treeFiles } from "./research-publish.mjs";
-import { isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
+import { assertSingleReportPaths, classifyPush, isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
 
 const candidate = { reportHash: "report-sha", expectedPages: 14, buildHash: "build-sha" };
 const qcResult = () => ({
@@ -212,8 +212,9 @@ test("CI scope uses the whole push range and catches renames out of runtime path
   await writeFile(event, JSON.stringify({ before, after: git(["rev-parse", "HEAD"]) }));
   const script = fileURLToPath(new URL("./ci-scope.mjs", import.meta.url));
   const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(output, "utf8"), "publish=true\nslug=vpec-2455\nwithdraw=false\n");
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /No explicit changed research slug/);
+  await assert.rejects(readFile(output, "utf8"), {code:"ENOENT"});
 });
 
 test("withdrawals cannot carry a package or unrelated app changes", () => {
@@ -222,4 +223,115 @@ test("withdrawals cannot carry a package or unrelated app changes", () => {
   assert.equal(isWithdrawalOnly([list,"research/saa-6438/manifest.json"]),false);
   assert.equal(isWithdrawalOnly([list,"app/page.tsx"]),false);
   assert.equal(isWithdrawalOnly(["public/research/reports/saa-6438.html"]),false);
+});
+
+// Exact path sets from the three successful PR merges whose DEPLOY jobs failed.
+const compatibilityHistory = {
+  "380391547ae151b77cb3aa5d9ba8608143f68287": [
+    "lib/research/types.ts", "research_system/schemas/research-package-v1.schema.json", "scripts/broker-study-display.mjs",
+    "scripts/public-evidence-guard.mjs", "scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs", "scripts/research-lib.mjs",
+    "scripts/research-lib.test.mjs", "verification/broker_study.py", "verification/gemini_review.py", "verification/generic_review_context.py", "verification/test_gemini_review.py",
+  ],
+  "9165923753473698db908c90c936bc5d7b2edb09": ["scripts/historical-broker-eps.test.mjs", "scripts/public-evidence-guard.mjs"],
+  "e808a2b74ce6fe524de6d595bb116254e615b1ff": [
+    "app/research/[slug]/page.tsx", "lib/research/dashboard.ts", "lib/research/types.ts", "package.json", "research_system/schemas/research-package-v1.schema.json",
+    "scripts/fixtures/micron-public-fy27q1-details.json", "scripts/fixtures/micron-public-issuer-facts.json", "scripts/fixtures/micron-raw-history-pins.json",
+    "scripts/micron-history-precision.mjs", "scripts/micron-history-precision.test.mjs", "scripts/micron-issuer-adapter.test.mjs", "scripts/micron-issuer-precision.mjs",
+    "scripts/public-evidence-guard.mjs", "scripts/report-renderer.mjs", "scripts/research-eps-lib.mjs", "scripts/research-lib.mjs", "verification/recompute.py",
+    "verification/test_micron_history_precision.py", "verification/test_micron_precision.py",
+  ],
+};
+
+test("all three previously failed push ranges stage compatibility without any publish slug", () => {
+  for (const [merge, files] of Object.entries(compatibilityHistory)) {
+    // Verify fixtures against actual merge history when available; source-only worker copies
+    // still test the same immutable path list rather than depend on Git history being present.
+    const available = spawnSync("git", ["cat-file", "-e", merge+"^1"], {encoding:"utf8"});
+    if (available.status === 0) {
+      const diff = spawnSync("git", ["diff", "--name-only", "--no-renames", "-z", merge+"^1", merge], {encoding:"utf8"});
+      assert.equal(diff.status, 0, diff.stderr);
+      assert.deepEqual(diff.stdout.split("\0").filter(Boolean).sort(), [...files].sort());
+    }
+    assert.deepEqual(classifyPush(files), {kind:"staging", slug:""});
+  }
+});
+
+test("compatibility plus unknown paths, seed, generated data or report assets without canonical slug fails closed", () => {
+  const code = compatibilityHistory["e808a2b74ce6fe524de6d595bb116254e615b1ff"];
+  for (const path of ["app/page.tsx", "app/api/research/route.ts", "scripts/fixtures/private.json", "db/schema.sql", "db/seed/2404.sql", "lib/research/generated/uis-2404.json", "public/research/reports/uis-2404.html"]) {
+    assert.throws(()=>classifyPush([...code,path]), /No explicit changed research slug/);
+  }
+  assert.throws(()=>classifyPush(["research/uis-2404/research-package.json", "research/mu/manifest.json"]), /only one research slug/);
+  assert.throws(()=>classifyPush(["research/uis-2404/notes.md"]), /No changed canonical report artifact/);
+  assert.throws(()=>classifyPush([]), /Empty push range/);
+});
+
+test("signed release paths are limited to the single selected report and known compatibility code", () => {
+  const release = ["research/uis-2404/research-package.json", "research/uis-2404/manifest.json", "research/uis-2404/report-profiles.json", "research/uis-2404/verification-certificate.json", "db/seed/2404.sql", "lib/research/generated/uis-2404.json", "public/research/reports/uis-2404.html"];
+  const pkg = {company:{slug:"uis-2404", ticker:"2404"}};
+  const profiles = {profiles:{"full-research":{output:"public/research/reports/uis-2404.html"}}};
+  assert.deepEqual(classifyPush(release), {kind:"publish", slug:"uis-2404"});
+  assert.doesNotThrow(()=>assertSingleReportPaths([...release,"scripts/report-renderer.mjs"], "uis-2404", pkg, profiles));
+  for (const path of ["db/seed/MU.sql", "lib/research/generated/avc-3017.json", "public/research/reports/mu.html", "lib/research/withdrawn-reports.json", "app/page.tsx", "db/schema.sql", "research/uis-2404/source-secret.json"]) {
+    assert.throws(()=>assertSingleReportPaths([...release,path],"uis-2404",pkg,profiles), /Unrelated\/unknown paths/);
+  }
+  assert.throws(()=>assertSingleReportPaths(release,"uis-2404",pkg,{profiles:{...profiles.profiles,other:{output:"public/research/reports/mu.html"}}}), /outside the release slug/);
+  assert.throws(()=>assertSingleReportPaths(release,"uis-2404",{company:{slug:"mu",ticker:"MU"}},profiles), /identity mismatch/);
+  assert.throws(()=>assertSingleReportPaths(release,"uis-2404",pkg,{profiles:{...profiles.profiles,other:{output:"public/research/reports/uis-2404-unrelated.html"}}}), /outside the release slug/);
+});
+
+test("CI entrypoint stages compatibility, gates explicit report and rejects missing range/manual slug", async t => {
+  const root=await mkdtemp(join(tmpdir(),"research-explicit-scope-"));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const git=args=>{
+    const result=spawnSync("git",args,{cwd:root,encoding:"utf8"});
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout.trim();
+  };
+  const commit=()=>{git(["add","."]);git(["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","fixture"]);return git(["rev-parse","HEAD"]);};
+  const file=async(path,contents)=>{await mkdir(join(root,...path.split("/").slice(0,-1)),{recursive:true});await writeFile(join(root,path),contents);};
+  git(["init"]);await file("README.md","fixture");const base=commit();
+  for (const path of compatibilityHistory["e808a2b74ce6fe524de6d595bb116254e615b1ff"]) await file(path,"staged change");
+  const staged=commit();
+  const event=join(root,"../",`scope-event-${root.split(/[\\/]/).at(-1)}.json`), output=event+".out";
+  t.after(async()=>{await rm(event,{force:true});await rm(output,{force:true});});
+  const run=async(eventName, slug, before, after)=>{
+    await rm(output,{force:true});await writeFile(event,JSON.stringify({before,after}));
+    return spawnSync(process.execPath,[fileURLToPath(new URL("./ci-scope.mjs",import.meta.url))],{cwd:root,encoding:"utf8",env:{...process.env,GITHUB_EVENT_NAME:eventName,GITHUB_EVENT_PATH:event,GITHUB_OUTPUT:output,RESEARCH_SLUG:slug}});
+  };
+  let result=await run("push","vpec-2455",base,staged);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(await readFile(output,"utf8"),"publish=false\nslug=\nwithdraw=false\n");
+  await file("research/mu/research-package.json",JSON.stringify({company:{slug:"mu",ticker:"MU"}}));
+  await file("research/mu/report-profiles.json",JSON.stringify({profiles:{"full-research":{output:"public/research/reports/mu.html"}}}));
+  await file("public/research/reports/mu.html","signed release candidate");
+  await file("db/seed/MU.sql","-- seed");
+  await file("lib/research/generated/mu.json","{}");
+  const release=commit();
+  result=await run("push","vpec-2455",staged,release);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(await readFile(output,"utf8"),"publish=true\nslug=mu\nwithdraw=false\n");
+  result=await run("push","vpec-2455","0".repeat(40),release);
+  assert.notEqual(result.status,0);assert.match(result.stderr,/Invalid push range/);await assert.rejects(readFile(output,"utf8"),{code:"ENOENT"});
+  result=await run("push","vpec-2455",base,staged);
+  assert.notEqual(result.status,0);assert.match(result.stderr,/Checkout does not match/);
+  for (const slug of ["", "../vpec-2455", "mu\nwithdraw=true"]) {
+    result=await run("workflow_dispatch",slug,undefined,undefined);
+    assert.notEqual(result.status,0);assert.match(result.stderr,/explicit research slug/);
+    await assert.rejects(readFile(output,"utf8"),{code:"ENOENT"});
+  }
+  result=await run("workflow_dispatch","mu",undefined,undefined);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(await readFile(output,"utf8"),"publish=true\nslug=mu\nwithdraw=false\n");
+});
+
+// The classifier's staging/no-op output cannot reach a credentialed build or import step.
+test("Cloudflare workflow keeps signature and remote steps gated by classifier outputs", async () => {
+  const workflow=(await readFile(new URL("../.github/workflows/deploy-cloudflare.yml",import.meta.url),"utf8")).replaceAll("\r\n","\n");
+  assert.doesNotMatch(workflow,/default:\s*vpec-2455/);
+  const byStep=name=>workflow.split(`      - name: ${name}\n`)[1]?.split("      - name:")[0] ?? "";
+  assert.match(byStep("Verify signed research certificate before Cloudflare configuration"),/if: steps\.scope\.outputs\.publish == 'true'/);
+  assert.match(byStep("Validate, build, QC, import and deploy"),/if: steps\.scope\.outputs\.publish == 'true'/);
+  assert.match(byStep("Deploy withdrawal without touching D1"),/if: steps\.scope\.outputs\.withdraw == 'true'/);
+  assert.match(byStep("Generate Wrangler config"),/if: steps\.scope\.outputs\.publish == 'true' \|\| steps\.scope\.outputs\.withdraw == 'true'/);
 });

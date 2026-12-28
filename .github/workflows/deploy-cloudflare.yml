@@ -6,7 +6,6 @@ on:
       slug:
         description: Research slug to publish
         required: true
-        default: vpec-2455
         type: string
   push:
     branches: [main]
