@@ -45,7 +45,7 @@ def source_docs(base,record,declared):
 
 def recompute_study(root,pkg):
     base=Path(root)/'.research-verification'/pkg['company']['slug']/'broker-study';bundle=json.loads((base/'bundle.json').read_bytes());require(bundle['schema']=='private-broker-study-bundle-v1','BROKER_BUNDLE_SCHEMA')
-    task_raw,_=safe_file(base,bundle['taskPath'],bundle['taskHashBytes']);task=json.loads(task_raw);require(sha256_canonical({k:v for k,v in task.items() if k not in ('taskSha256','run_id')})==task['taskSha256'],'BROKER_BUNDLE_TASK_HASH_MISMATCH');require(task['slug']==pkg['company']['slug'] and task['company']['ticker']==pkg['company']['ticker'] and task['asOfDate']==pkg['asOfDate'],'BROKER_BUNDLE_TASK_IDENTITY')
+    task_raw,_=safe_file(base,bundle['taskPath'],bundle['taskHashBytes']);task=json.loads(task_raw);require(sha256_canonical({k:v for k,v in task.items() if k not in ('taskSha256','run_id')})==task['taskSha256'],'BROKER_BUNDLE_TASK_HASH_MISMATCH');require(task['slug']==pkg['company']['slug'] and task['company']['ticker']==pkg['company']['ticker'] and task['asOfDate']==pkg['dashboard']['brokerStudy']['asOf'] and task['asOfDate']<=pkg['asOfDate'],'BROKER_BUNDLE_TASK_IDENTITY')
     manifest_raw,_=safe_file(base,bundle['sourceManifestPath'],bundle['sourceManifestHash']);sm=json.loads(manifest_raw);require(sm['taskHash']==task['taskSha256'] and sm['run_id']==task['run_id'] and sm['status']=='SOURCES_READY','BROKER_BUNDLE_MANIFEST_MISMATCH')
     decl={x['id']:x for x in task['sources'] if x['evidenceClass']=='third-party/broker'};acquired={x['sourceId']:x for x in sm['sources']};rec={x['sourceId']:x for x in bundle['sourceRecords']};require(len(rec)==len(bundle['sourceRecords']) and set(rec)==set(decl),'BROKER_BUNDLE_SOURCE_COVERAGE')
     pages={}
@@ -59,9 +59,9 @@ def recompute_study(root,pkg):
         require(p['releaseEligible'] is False and q['releaseEligible'] is False and q['schema']=='private-broker-independent-v1' and q['proposalSha256']==digest(json.dumps(proposal,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()),'BROKER_BUNDLE_REVIEW_UNBOUND');pairs.append((proposal,q['review']))
     excluded=set(bundle['excludedDocumentHashes']);require(len(excluded)==len(bundle['excludedDocumentHashes']) and not seen&excluded and seen|excluded==set(pages),'BROKER_BUNDLE_DOCUMENT_COVERAGE')
     # Current comparison must start at the latest company filing, not arbitrary broker dates.
-    quarterly=[r['period'] for r in pkg['actuals'] if re.fullmatch(r'\d{4}Q[1-4]',r['period'])]; latest=max(quarterly,default=None);dates=[s['publishedDate'] for s in pkg['sources'] if s.get('evidenceClass')=='official' and s.get('publishedDate') and latest in s.get('coveredPeriods',[])];cutoff=max(dates,default=None)
-    summary=aggregate(inventory,pages,pairs,task['company']['ticker'],task['company']['name'],pkg['asOfDate'],cutoff)
-    study,sensitivity=project_broker_study(summary,pkg['asOfDate']);require(pkg['dashboard']['brokerStudy']==study and pkg['dashboard']['brokerEpsSensitivity']==sensitivity,'BROKER_PUBLIC_PROJECTION_MISMATCH')
+    quarterly=[r['period'] for r in pkg['actuals'] if re.fullmatch(r'\d{4}Q[1-4]',r['period'])]; latest=max(quarterly,default=None);dates=[s['publishedDate'] for s in pkg['sources'] if s.get('evidenceClass')=='official' and s.get('publishedDate') and s['publishedDate']<=task['asOfDate'] and latest in s.get('coveredPeriods',[])];cutoff=max(dates,default=None)
+    summary=aggregate(inventory,pages,pairs,task['company']['ticker'],task['company']['name'],task['asOfDate'],cutoff)
+    study,sensitivity=project_broker_study(summary,task['asOfDate']);require(pkg['dashboard']['brokerStudy']==study and pkg['dashboard']['brokerEpsSensitivity']==sensitivity,'BROKER_PUBLIC_PROJECTION_MISMATCH')
     return study,sensitivity
 
 def check(pkg,root,file,make_check):

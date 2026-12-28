@@ -213,7 +213,10 @@
             },
             "unitLabel": {
               "type": "string"
-            }
+            },
+            "historyStartYear": {"type":"integer","minimum":1900},
+            "reportedCumulative": {"type":"number"},
+            "reportedCumulativeYoy": {"type":"number"}
           }
         },
         "cagrCards": {

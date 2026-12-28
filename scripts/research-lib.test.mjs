@@ -101,3 +101,10 @@ test("anonymous EPS refuses single-sample disclosure and raw source fields", asy
   rows.push(clone(rows[1]));
   assert.equal(validateResearch(input).ok, false);
 });
+
+test("declared historical coverage rejects a missing official month",async()=>{
+ const input=await load();const cfg=input.researchPackage.dashboard.monthlyRevenue;cfg.historyStartYear=cfg.focusYear;
+ const row=input.researchPackage.monthlyRevenue.find(r=>r.year===cfg.focusYear&&r.month===2);assert.ok(row);
+ input.researchPackage.monthlyRevenue=input.researchPackage.monthlyRevenue.filter(r=>r!==row);
+ const result=validateResearch(input);assert.ok(result.errors.some(e=>e.includes("missing official historical periods")&&e.includes(`${cfg.focusYear}-2`)));
+});

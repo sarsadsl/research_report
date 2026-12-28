@@ -1013,6 +1013,22 @@ def split_review_context_into_batches(
                        if isinstance(pkg.get("report"), Mapping) and k in pkg["report"]},
     }
 
+    def with_section_context(payload):
+        # Measure the same complete payload that will be sent, including
+        # canonical table/source anchors. Otherwise a merge can fit the
+        # provisional prompt but exceed the actual hard limit.
+        if not couple_claims_to_sources or not payload.get("reportSections"):
+            return payload
+        out = dict(payload)
+        section_sources = set(out["batch"]["scope"].get("sourceIds", []))
+        if "sources" in out["packageSlice"]:
+            out["canonicalSourceIdsForSectionScope"] = sorted(section_sources & {row["id"] for row in pkg.get("sources", []) if "id" in row})
+        if any(sec.get("type") == "financial-table" and "actuals" in sec.get("payloadRefs", []) for sec in out["reportSections"]) and "actuals" not in out["packageSlice"]:
+            fields = ("period", "revenue", "grossProfit", "grossMargin", "operatingIncome", "operatingMargin", "netIncome", "netMargin", "eps", "currency", "scale", "netIncomeBasis")
+            rows = [[f"/actuals/{i}", *[row.get(k) for k in fields]] for i,row in enumerate(pkg.get("actuals", [])) if set(row.get("sourceIds", [])) & section_sources]
+            out["sectionCanonicalActualRows"] = {"columns":["canonicalPointer", *fields],"rows":rows}
+        return out
+
     # 先嘗試單一批次是否可容納全部內容
     if couple_claims_to_sources and review_context.get("_mandatoryCollectionEvidence"):
         risks = pkg.get("risks")
@@ -1075,7 +1091,10 @@ def split_review_context_into_batches(
     check_summary = {key: value for key, value in deterministic_checks.items() if key != "checks"}
     for check in check_rows:
         ids = []
-        if couple_claims_to_sources and isinstance(check.get("corroboration"), Mapping):
+        # Monthly percentage checks and quarterly reconciliation must carry
+        # the exact original MOPS rows and financial source identifiers used
+        # in their arithmetic. No source-less numerical review batches.
+        if couple_claims_to_sources and (isinstance(check.get("corroboration"), Mapping) or check.get("category") in {"monthly_revenue_mom","monthly_revenue_yoy","quarterly_revenue_reconciliation"}):
             ids = _referenced_source_ids(check, set(all_source_ids))
         check_scope = {"kind": "deterministic-check", "sectionIds": [], "collections": [], "sourceIds": ids}
         work_units.append({
@@ -1083,7 +1102,7 @@ def split_review_context_into_batches(
             "deterministicChecks": {**check_summary, "checks": [check]},
             "packageSlice": {},
             "reportSections": [],
-            "sourceEvidence": [evidence_by_id[sid] for sid in ids],
+            "sourceEvidence": [review_context.get("_isolatedCheckEvidence", {}).get(check.get("id"), {}).get(sid, evidence_by_id[sid]) for sid in ids],
         })
 
     # A chart referencing a single collection belongs in the same batch as
@@ -1185,7 +1204,7 @@ def split_review_context_into_batches(
             "header": base_header,
             **candidate_unit,
         }
-        if len(_build_prompt_from_batch_payload(test_payload)) <= max_prompt_chars:
+        if len(_build_prompt_from_batch_payload(with_section_context(test_payload))) <= max_prompt_chars:
             return [retain_origins(candidate_unit)]
 
         if evs and not couple_claims_to_sources:
@@ -1256,7 +1275,7 @@ def split_review_context_into_batches(
                     "header": base_header,
                     **sub_unit,
                 }
-                if len(_build_prompt_from_batch_payload(sub_test)) > max_prompt_chars:
+                if len(_build_prompt_from_batch_payload(with_section_context(sub_test))) > max_prompt_chars:
                     raise GeminiReviewError(
                         f"無法安全拆分審查內容：單元 {sub_scope['unitName']!r} 單獨組裝後仍超過 {max_prompt_chars} 字元上限。",
                         code="BATCH_SPLIT_EXCEEDS_LIMIT",
@@ -1435,7 +1454,7 @@ def split_review_context_into_batches(
             "header": base_header,
             **{key: value for key, value in candidate_merged.items() if not key.startswith("_")},
         }
-        if len(_build_prompt_from_batch_payload(test_payload)) <= max_prompt_chars:
+        if len(_build_prompt_from_batch_payload(with_section_context(test_payload))) <= max_prompt_chars:
             merged_groups[-1] = candidate_merged
         else:
             merged_groups.append(unit)
