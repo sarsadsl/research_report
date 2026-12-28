@@ -146,7 +146,16 @@ const renderers={
 const standardSection=(id,title,payloadRefs,showSources=true)=>({id,type:"composite",title,sortOrder:0,payloadRefs,showSources});
 const module=(eyebrow,title,content,extra="")=>`<section class="module ${extra}"><div class="module-head"><em>${esc(eyebrow)}</em><h3>${esc(title)}</h3></div>${content}</section>`;
 const bullets=items=>`<ul class="analysis-list">${items.filter(Boolean).map(item=>`<li>${esc(item)}</li>`).join("")}</ul>`;
-const compactBars=vm=>renderers["bar-chart"](vm);
+export function monthlyHistoryChart(vm){
+  const rows=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month);
+  if(rows.length<=12)return renderers["bar-chart"](vm);
+  const years=[...new Set(rows.map(r=>r.year))],cfg=vm.dashboard.monthlyRevenue, colors=["#60768e","#c28b32","#1b917e","#2463a0","#93488c"];
+  const max=Math.max(1,...rows.map(r=>r.revenue)), x=m=>36+(m-1)*23, y=v=>154-v/max*130;
+  const grid=[0,.5,1].map(f=>`<g><line x1="36" x2="289" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#dfe6ee"/><text x="32" y="${y(max*f)+3}" text-anchor="end" font-size="8">${num(max*f/cfg.unitDivisor,0)}</text></g>`).join("");
+  const series=years.map((yr,i)=>{const rr=rows.filter(r=>r.year===yr),color=colors[i%colors.length];return rr.map((r,j)=>{const prev=rr[j-1];return `${prev&&prev.month===r.month-1?`<line x1="${x(prev.month)}" y1="${y(prev.revenue)}" x2="${x(r.month)}" y2="${y(r.revenue)}" stroke="${color}" stroke-width="2"/>`:""}<circle data-month="${r.year}-${String(r.month).padStart(2,"0")}" cx="${x(r.month)}" cy="${y(r.revenue)}" r="2.6" fill="${color}"><title>${r.year}/${r.month}：${num(r.revenue/cfg.unitDivisor,1)} ${esc(cfg.unitLabel)}</title></circle>`}).join("")}).join("");
+  return ResearchChart(`<svg viewBox="0 0 305 177" style="display:block;width:100%;height:auto" role="img" aria-label="${years[0]}–${years.at(-1)} 年逐月營收（${esc(cfg.unitLabel)}）">${grid}${series}${Array.from({length:12},(_,i)=>`<text x="${x(i+1)}" y="168" text-anchor="middle" font-size="8">${i+1}</text>`).join("")}</svg><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:9px">${years.map((yr,i)=>`<span style="color:${colors[i%colors.length]};font-weight:700">${yr}</span>`).join("")}</div>`,"Monthly revenue history");
+}
+const compactBars=monthlyHistoryChart;
 const actualTable=vm=>renderers["financial-table"](vm,{payloadRefs:["actuals"]});
 const segmentTable=vm=>renderers["financial-table"](vm,{payloadRefs:["segments"]});
 const scenarioTable=vm=>renderers["scenario-table"](vm);
@@ -297,6 +306,7 @@ function epsRangeLine(vm,year){
 export function monthlyAnnotation(vm){
   const rows=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month);
   const latest=rows.at(-1),previous=rows.at(-2),max=Math.max(...rows.map(row=>row.revenue));
+  if(rows.length<2)return "僅有單月營收，無法判斷歷史趨勢或高點。";
   if(latest&&previous&&latest.revenue<previous.revenue)return `${latest.month} 月較 ${previous.month} 月回落；下一步驗證能否維持高檔。`;
   if(latest&&previous&&latest.revenue===max&&previous.revenue>Math.max(0,...rows.slice(0,-2).map(row=>row.revenue)))return `${previous.month}–${latest.month} 月連續創高；下一步驗證能否維持高檔。`;
   if(latest?.revenue===max)return `${latest.month} 月為研究期高點；下一步驗證能否維持高檔。`;
@@ -361,8 +371,10 @@ function monthlyMetrics(vm){
   const latest=[...vm.monthlyRevenue].sort((a,b)=>a.year-b.year||a.month-b.month).at(-1);
   const complete=rows.length===config.cumulativeThroughMonth && new Set(rows.map(row=>row.month)).size===config.cumulativeThroughMonth && rows.every(row=>row.month>=1 && Number.isFinite(row.revenue));
   const cumulative=complete?rows.reduce((sum,row)=>sum+row.revenue,0)/(config.unitDivisor||1):null;
+  const published=Number.isFinite(config.reportedCumulative)?config.reportedCumulative/(config.unitDivisor||1):null;
+  const cumulativeNote=published!==null&&complete?`逐月公告加總 ${num(cumulative,1)}；差異 ${published?num(Math.abs((published-cumulative)/published)*100,3):"—"}%${Number.isFinite(config.reportedCumulativeYoy)?`；公告累計年增 ${pct(config.reportedCumulativeYoy)}`:""}`:(complete?"公開月營收加總":"月份未齊，不以部分月份估算");
   return metrics([
-    metric(`${config.focusYear} 1-${config.cumulativeThroughMonth}M 累計`,`${num(cumulative,1)} ${config.unitLabel}`,complete?"公開月營收加總":"月份未齊，不以部分月份估算"),
+    metric(`${config.focusYear} 1-${config.cumulativeThroughMonth}M ${published!==null?"公告累計":"累計"}`,`${num(published??cumulative,1)} ${config.unitLabel}`,cumulativeNote),
     metric("最新月營收",latest?`${num(latest.revenue/(config.unitDivisor||1),1)} ${config.unitLabel}`:"—","最新可得月份"),
     metric("最新月增率",latest?pct(latest.mom):"—","單月動能"),
     metric("最新年增率",latest?pct(latest.yoy):"—","需求方向"),
@@ -445,7 +457,11 @@ function conclusionPage(vm){
 
 function sourcePage(vm){
   const counts=Object.fromEntries(Object.keys(evidence).map(key=>[key,vm.sources.filter(source=>source.evidenceClass===key).length]));
-  const sourceCards=vm.sources.map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?"":`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
+  const monthSources=vm.sources.filter(source=>source.evidenceClass==="official"&&/^https:\/\/mopsov\.twse\.com\.tw\/nas\/t21\/(?:sii|otc)\/t21sc03_/.test(source.url??"")&&source.coveredPeriods?.length===1&&/^\d{4}-\d{2}$/.test(source.coveredPeriods[0]));
+  const monthIds=new Set(monthSources.map(x=>x.id));
+  const monthYears=[...new Set(monthSources.map(x=>x.coveredPeriods[0].slice(0,4)))].sort();
+  const monthCards=monthYears.map(year=>{const group=monthSources.filter(x=>x.coveredPeriods[0].startsWith(year));return `<article class="source-record"><b>月</b><div><strong>公開資訊觀測站｜${year} 月營收（${group.length} 份）</strong><small>${group.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.coveredPeriods[0].slice(5))}月</a>`).join(" · ")}</small></div></article>`}).join("");
+  const sourceCards=vm.sources.filter(source=>!monthIds.has(source.id)).map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?"":`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
   const legend=Object.entries(evidence).map(([key,label])=>`<article class="method-row ${key}"><div><b>${SourceLabel(key)} ${esc(label)}</b><span>${counts[key]??0} 筆來源</span></div><p>${key==="official"?"公司或主管機關直接揭露":key==="third_party_fact"?"可由公開資料交叉核對":key==="market_consensus"?"市場模型或共識，非公司承諾":"依公開資料推導並明確標示"}</p></article>`).join("");
   const evidencePriorities=vm.dashboard.verificationChain.slice(0,3);
   return `<div class="source-page">
@@ -456,7 +472,7 @@ function sourcePage(vm){
       <article><span>研究主張</span><strong>${vm.claims.length}</strong></article>
     </div>
     <div class="source-layout">
-      <section class="source-directory"><div class="closing-head"><h3>公開資料來源目錄</h3><span>可追溯至原始出處</span></div><div class="source-records">${sourceCards}</div></section>
+      <section class="source-directory"><div class="closing-head"><h3>公開資料來源目錄</h3><span>可追溯至原始出處</span></div><div class="source-records">${sourceCards}${monthCards}</div></section>
       <section class="evidence-method"><div class="closing-head"><h3>證據分級方法</h3><span>事實與推論分開</span></div>${legend}</section>
     </div>
     <section class="evidence-next">
@@ -609,10 +625,10 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     const p=[pages[0],
       {section:standardSection("generic-actuals","最新實績與財務變化",["actuals"],false),content:financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","最新七期實績",actualTable(recent),"wide")},pages[2],
       evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
-      {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","歷史實績",older.actuals.length?actualTable(older):actualBridge(recent),"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
+      {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","年度實績（完整年度）",actualTable({...vm,actuals:row.filter(r=>/^\d{4}FY$/.test(r.period))}),"wide")+module("QUARTERLY","各年度單季 EPS（元）",table(["年度","Q1","Q2","Q3","Q4"],[...new Set(row.filter(r=>officialActualPeriod(r).kind==="quarter").map(r=>officialActualPeriod(r).year))].map(year=>`<tr><td>${year}</td>${[1,2,3,4].map(q=>`<td>${num(row.find(r=>r.period===`${year}Q${q}`)?.eps,2)}</td>`).join("")}</tr>`).join(""))+`<small>— 未獨立列示單季法定EPS，不以全年EPS減累計EPS推算。</small>`,"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
       {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")},
       evidencePage("generic-audit","財報公開揭露與會計師意見","PUBLIC DISCLOSURE",["qualified-review-","official-disclosure-","accounting-","restatement-"],"會計師意見須查原始財報，不得假設無保留。"),
-      {section:standardSection("generic-broker-eps","券商EPS預估與樣本範圍",[],false),content:module("BROKER ESTIMATES","歷史參考（非最新共識）",charts.historyTable,"wide")+module("AFTER FINANCIAL RELEASE","最新財報公布後樣本",charts.currentTable,"wide")},
+      {section:standardSection("generic-broker-eps","券商EPS預估與樣本範圍",[],false),content:module("BROKER ESTIMATES",`歷史參考（非最新共識；截至 ${study.asOf}）`,charts.historyTable,"wide")+module("AFTER FINANCIAL RELEASE","最新財報公布後樣本",charts.currentTable,"wide")},
       {section:standardSection("generic-eps-chart","EPS預估圖及情境區間",[],false),content:module("EPS SCENARIOS",`${scenario.year}F EPS 圖表`,charts.chart+charts.range,"wide")},
       {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY","九格估值敏感度（新台幣元）",charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenario.note),"note")},
       evidencePage("generic-nonop","業外收入來源與穿透範圍","NON-OPERATING",["l2-","nonop-","bridge-"],"業外逐項稅額與歸母分攤尚未完整核實，不計算正常化EPS。"),

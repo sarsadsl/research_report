@@ -1,13 +1,13 @@
 export function validateBrokerStudy(study,sensitivity,asOf,errors){
   const fail=m=>errors.push('dashboard.brokerStudy: '+m);
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-  const s=study;if(!s||s.asOf!==asOf||!day(asOf)||s.basis!=='ordinary'){fail('report cutoff or basis invalid');return;}
+  const s=study;if(!s||!day(s.asOf)||!day(asOf)||s.asOf>asOf||s.basis!=='ordinary'){fail('report cutoff or basis invalid');return;}
   const count=s.allCandidateDocuments,reviewed=s.independentlyReviewedDocuments,valid=s.validBrokerReports;
   if(![count,reviewed,valid,s.excludedOrUnverifiedDocuments].every(Number.isInteger)||valid<5||valid>reviewed||reviewed>count||s.excludedOrUnverifiedDocuments!==count-valid)fail('overall valid report threshold or coverage invalid');
-  if(s.latestFinancialRelease!==null&&(!day(s.latestFinancialRelease)||s.latestFinancialRelease>asOf))fail('invalid financial release date');
+  if(s.latestFinancialRelease!==null&&(!day(s.latestFinancialRelease)||s.latestFinancialRelease>s.asOf))fail('invalid financial release date');
   const fields=['historicalReference','latestComparable'];
   for(const field of fields){const rows=s[field];if(!Array.isArray(rows)||rows.length>8){fail('invalid cohort');continue;}
-    const seen=new Set();for(const r of rows){if(!Number.isInteger(r.fiscalYear)||seen.has(r.fiscalYear)||!Number.isInteger(r.sampleCount)||r.sampleCount<1||r.sampleCount>valid||!day(r.sampleDateFrom)||!day(r.sampleDateTo)||r.sampleDateFrom>r.sampleDateTo||r.sampleDateTo>asOf||(field==='latestComparable'&&(!s.latestFinancialRelease||r.sampleDateFrom<s.latestFinancialRelease)))fail('invalid sample identity/date/count');seen.add(r.fiscalYear);
+    const seen=new Set();for(const r of rows){if(!Number.isInteger(r.fiscalYear)||seen.has(r.fiscalYear)||!Number.isInteger(r.sampleCount)||r.sampleCount<1||r.sampleCount>valid||!day(r.sampleDateFrom)||!day(r.sampleDateTo)||r.sampleDateFrom>r.sampleDateTo||r.sampleDateTo>s.asOf||(field==='latestComparable'&&(!s.latestFinancialRelease||r.sampleDateFrom<s.latestFinancialRelease)))fail('invalid sample identity/date/count');seen.add(r.fiscalYear);
       if(r.sampleCount===1){if(r.median!==null||r.min!==null||r.max!==null||!Number.isFinite(r.singleEstimate))fail('single estimate cannot be consensus');}
       else if(r.singleEstimate!==null||![r.min,r.median,r.max].every(Number.isFinite)||r.min>r.median||r.median>r.max)fail('invalid range');
     }

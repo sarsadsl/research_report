@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { buildReportViewModel, injectFullReportMetadata, monthlyAnnotation, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
+import { buildReportViewModel, injectFullReportMetadata, monthlyAnnotation, monthlyHistoryChart, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
 
 test("monthly annotation distinguishes a pullback from consecutive research highs", () => {
   const vm = revenues => ({ monthlyRevenue: revenues.map((revenue,index) => ({year:2026,month:7+index,revenue})) });
@@ -446,4 +446,12 @@ test("dense UIS source page uses scoped CSS without changing other report layout
   assert.ok(compact.includes(cssMarker));
   assert.ok(!normal.includes(cssMarker));
   assert.equal((compact.match(/<section class="page slide/g)||[]).length,(normal.match(/<section class="page slide/g)||[]).length);
+});
+
+test("historical chart retains every reported month; a one-month sample is not a peak",()=>{
+ const rows=Array.from({length:47},(_,i)=>({year:2023+Math.floor(i/12),month:1+i%12,revenue:100+i}));
+ const html=monthlyHistoryChart({monthlyRevenue:rows,dashboard:{monthlyRevenue:{unitDivisor:1,unitLabel:"TWD"}}});
+ assert.equal((html.match(/data-month=/g)||[]).length,47);
+ assert.match(html,/data-month="2023-01"/);assert.match(html,/data-month="2026-11"/);assert.doesNotMatch(html,/data-month="2026-12"/);
+ assert.doesNotMatch(monthlyAnnotation({monthlyRevenue:[rows[0]]}),/為研究期高點/);
 });

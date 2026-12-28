@@ -908,3 +908,17 @@ class TestSectionCrossReferenceEvidence(unittest.TestCase):
             actual=p['sectionCanonicalActualRows'];self.assertEqual(actual['columns'][0],'canonicalPointer')
             self.assertEqual(actual['rows'][0][0],'/actuals/0');self.assertEqual(actual['rows'][0][actual['columns'].index('revenue')],100)
             if 'sources' in p['packageSlice']:self.assertIn(sid,p['canonicalSourceIdsForSectionScope'])
+
+class TestMonthlyDeterministicEvidenceCoupling(unittest.TestCase):
+    def test_monthly_numerical_checks_keep_original_sources_in_every_batch(self):
+        ctx=_make_synthetic_context()
+        ctx['deterministicChecks']['checks']=[{'id':f'monthly_revenue.mom.fixture{i}','category':'monthly_revenue_mom','status':'PASS','sourceIds':['src-q3-fs','src-ir-deck'],'jsonPointer':'/monthlyRevenue','message':'Month '+str(i)+' verified '+('x'*200)} for i in range(12)]
+        specs=split_review_context_into_batches(ctx,max_prompt_chars=5500,couple_claims_to_sources=True)
+        seen=set()
+        for spec in specs:
+            evs={v['id'] for v in spec.context_payload['sourceEvidence']}
+            for check in spec.context_payload['deterministicChecks'].get('checks',[]):
+                if check.get('category')=='monthly_revenue_mom':
+                    self.assertTrue(set(check['sourceIds'])<=evs)
+                    seen.add(check['id'])
+        self.assertEqual(len(seen),12)

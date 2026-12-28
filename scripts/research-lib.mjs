@@ -248,6 +248,18 @@ function validateDomain(manifest, pkg, errors) {
       errors.push(`dashboard: missing ${year} ${dashboard.forecastScenario} forecast`);
     }
   }
+  const monthlyConfig = dashboard.monthlyRevenue;
+  if (monthlyConfig.historyStartYear !== undefined) {
+    const start = monthlyConfig.historyStartYear, end = monthlyConfig.focusYear;
+    if (!Number.isInteger(start) || start > end || end - start > 20) errors.push("monthlyRevenue: invalid historical start year");
+    else {
+      const expected = new Set();
+      for (let y=start;y<=end;y++) for(let m=1;m<=(y===end?monthlyConfig.cumulativeThroughMonth:12);m++) expected.add(`${y}-${m}`);
+      const present = new Set(pkg.monthlyRevenue.filter(row=>row.evidenceClass==="official"&&row.sourceIds?.length&&Number.isFinite(row.revenue)).map(row=>`${row.year}-${row.month}`));
+      const missing = [...expected].filter(key=>!present.has(key));
+      if (missing.length) errors.push(`monthlyRevenue: missing official historical periods ${missing.join(", ")}`);
+    }
+  }
   if (!pkg.monthlyRevenue.some((row) => row.year === dashboard.monthlyRevenue.focusYear)) {
     errors.push(`dashboard: missing monthly revenue for ${dashboard.monthlyRevenue.focusYear}`);
   }
