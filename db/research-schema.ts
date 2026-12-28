@@ -199,3 +199,12 @@ export const researchRuns = sqliteTable("research_runs", {
   uniqueIndex("research_runs_company_package_uq").on(t.companyId, t.packageHash),
   index("research_runs_company_version_idx").on(t.companyId, t.researchVersion, t.importedAt),
 ]);
+
+export const researchEpsSummaries = sqliteTable("research_eps_summaries", {
+  reportId: text("report_id").notNull().references(() => researchReports.id, { onDelete: "cascade" }),
+  companyId: text("company_id").notNull().references(() => researchCompanies.id, { onDelete: "cascade" }),
+  reportVersion: text("report_version").notNull(),
+  packageHash: text("package_hash").notNull(),
+  reportHash: text("report_hash").notNull(),
+  payloadJson: text("payload_json").notNull(),
+}, (t) => [uniqueIndex("research_eps_summary_report_hash_uq").on(t.reportId,t.reportHash)]);

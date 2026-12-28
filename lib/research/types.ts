@@ -42,5 +42,6 @@ export type ResearchDetail = {
   catalysts:{title:string;impact:string;status:string;notes?:string|null}[];
   risks:{title:string;impact:string;probability:string;status:string;notes?:string|null}[]; reports:Report[];
 };
-export type ResearchListItem = { company:Company; report:Report; latestActual?:FinancialActual; headlineForecast?:Forecast; signals:SignalSnapshot[] };
+export type EpsSummary = { actual:{ period:string;eps:number }|null; forecasts:Array<{year:number;group:string;basis:"median"|"single-historical";sampleCount:number;eps:number;estimateDate?:string}>; headlineYear:number|null; asPublished:string };
+export type ResearchListItem = { company:Company; report:Report; latestActual?:FinancialActual; headlineForecast?:Forecast; epsSummary?:EpsSummary; signals:SignalSnapshot[] };
 export interface ResearchRepository { listPublishedCompanies():Promise<ResearchListItem[]>; getBySlug(slug:string):Promise<ResearchDetail|null> }

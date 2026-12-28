@@ -5,7 +5,7 @@ import * as schema from "@/db/research-schema";
 import { gogolookSeed, jinguSeed, stlSeed, vpecSeed } from "./seed";
 import withdrawnReports from "./withdrawn-reports.json";
 import { latestActual } from "./calculations";
-import type { DashboardConfig, EarningsQualityAudit, ResearchDetail, ResearchListItem, ResearchRepository, SignalStatus } from "./types";
+import type { DashboardConfig, EarningsQualityAudit, EpsSummary, ResearchDetail, ResearchListItem, ResearchRepository, SignalStatus } from "./types";
 
 function parseDashboardConfig(value: string | null | undefined): DashboardConfig | null {
   if (!value) return null;
@@ -45,10 +45,16 @@ function createD1Repository(db: DrizzleD1Database<typeof schema>): ResearchRepos
         const dashboard=parseDashboardConfig(dashboardRows[0]?.contentJson);
         if(!dashboard)throw new Error(`Missing dashboard-config for published report ${reports[0].id}`);
         const headlineYear=Math.max(...dashboard.headlineForecastYears);
-        const forecasts=await db.select().from(schema.researchForecasts).where(and(eq(schema.researchForecasts.companyId,company.id),eq(schema.researchForecasts.fiscalYear,headlineYear),eq(schema.researchForecasts.scenario,dashboard.forecastScenario)));
+        const forecasts=Number.isFinite(headlineYear)?await db.select().from(schema.researchForecasts).where(and(eq(schema.researchForecasts.companyId,company.id),eq(schema.researchForecasts.fiscalYear,headlineYear),eq(schema.researchForecasts.scenario,dashboard.forecastScenario))):[];
         const dates=await db.select({asOfDate:schema.researchSignalSnapshots.asOfDate}).from(schema.researchSignalSnapshots).where(eq(schema.researchSignalSnapshots.companyId,company.id)).orderBy(desc(schema.researchSignalSnapshots.asOfDate)).limit(1);
         const signals=dates[0]?await db.select().from(schema.researchSignalSnapshots).where(and(eq(schema.researchSignalSnapshots.companyId,company.id),eq(schema.researchSignalSnapshots.asOfDate,dates[0].asOfDate))):[];
-        results.push({company,report:reports[0],latestActual:actuals[0],headlineForecast:forecasts[0],signals:signals.map(s=>({...s,status:s.status as SignalStatus}))});
+        const run=(await db.select().from(schema.researchRuns).where(and(eq(schema.researchRuns.companyId,company.id),eq(schema.researchRuns.researchVersion,reports[0].version),eq(schema.researchRuns.status,"imported"))).orderBy(desc(schema.researchRuns.importedAt),desc(schema.researchRuns.id)).limit(1))[0];
+        let epsSummary:EpsSummary|undefined;
+        if(run?.reportHash){
+          const stored=(await db.select().from(schema.researchEpsSummaries).where(and(eq(schema.researchEpsSummaries.reportId,reports[0].id),eq(schema.researchEpsSummaries.companyId,company.id),eq(schema.researchEpsSummaries.reportVersion,reports[0].version),eq(schema.researchEpsSummaries.packageHash,run.packageHash),eq(schema.researchEpsSummaries.reportHash,run.reportHash))).limit(1))[0];
+          if(stored)epsSummary=JSON.parse(stored.payloadJson) as EpsSummary;
+        }
+        results.push({company,report:reports[0],latestActual:actuals[0],headlineForecast:forecasts[0],epsSummary,signals:signals.map(s=>({...s,status:s.status as SignalStatus}))});
       }
       return results;
     },
