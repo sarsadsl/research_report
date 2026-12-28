@@ -18,7 +18,8 @@ export type DashboardConfig = {
   forecastScenario:string;
   headlineForecastYears:number[];
   focusMetric:{ field:"revenue"|"grossMargin"|"netIncome"|"eps"|"optoShare"; label:string };
-  monthlyRevenue:{ focusYear:number; cumulativeThroughMonth:number; unitDivisor:number; unitLabel:string; historyStartYear?:number; reportedCumulative?:number; reportedCumulativeYoy?:number };
+  monthlyRevenue:{ focusYear:number; cumulativeThroughMonth:number; unitDivisor:number; unitLabel:string; historyStartYear?:number; reportedCumulative?:number; reportedCumulativeYoy?:number }|null;
+  quarterlyRevenue?: { reason:string; sourceIds:string[]; unitLabel:"USD million" };
   cagrCards:Array<{ field:"revenue"|"grossMargin"|"netIncome"|"eps"|"optoShare"; label:string; baseYear:number; targetYear:number; baseValue:number; years:number }>;
   estimateNote:string;
   capexSensitivity?:{

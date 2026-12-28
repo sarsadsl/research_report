@@ -190,7 +190,7 @@
           }
         },
         "monthlyRevenue": {
-          "type": "object",
+          "type": ["object", "null"],
           "additionalProperties": false,
           "required": [
             "focusYear",
@@ -217,6 +217,18 @@
             "historyStartYear": {"type":"integer","minimum":1900},
             "reportedCumulative": {"type":"number"},
             "reportedCumulativeYoy": {"type":"number"}
+          }
+        },
+        "usFiscalResearch": {"type":"object","additionalProperties":false,"required":["scope","brokerCoverage","cohorts","sourceIds","issuerFacts"],"properties":{"scope":{"const":"US-GAAP-fiscal-quarters"},"issuerFacts":{"type":"object","additionalProperties":false,"properties":{"period":{"type":"string"},"fiscalPeriodEnd":{"type":"string"},"currency":{"type":"string"},"amountScale":{"type":"string"},"nonGaapDilutedEps":{"type":"number"},"nonGaapNetIncome":{"type":"number"},"segments":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["name","revenue","grossMargin","operatingMargin"],"properties":{"name":{"type":"string"},"revenue":{"type":"number"},"grossMargin":{"type":"number"},"operatingMargin":{"type":"number"}}}},"productMix":{"type":"object","additionalProperties":false,"required":["dramRevenueApprox","nandRevenueApprox"],"properties":{"dramRevenueApprox":{"type":"number"},"nandRevenueApprox":{"type":"number"}}},"cashFlow":{"type":"object","additionalProperties":false,"required":["cashFromOperations","grossCapex","netCapex","adjustedFreeCashFlow","customerDepositsFinancingApprox"],"properties":{"cashFromOperations":{"type":"number"},"grossCapex":{"type":"number"},"netCapex":{"type":"number"},"adjustedFreeCashFlow":{"type":"number"},"customerDepositsFinancingApprox":{"type":"number"}}},"balance":{"type":"object","additionalProperties":false,"required":["cash","shortTermInvestments","assets","liabilities","equity","currentAssets","currentLiabilities"],"properties":{"cash":{"type":"number"},"shortTermInvestments":{"type":"number"},"assets":{"type":"number"},"liabilities":{"type":"number"},"equity":{"type":"number"},"currentAssets":{"type":"number"},"currentLiabilities":{"type":"number"}}},"guidance":{"type":"object","additionalProperties":false,"required":["period","revenueLow","revenueHigh","gaapDilutedEpsLow","gaapDilutedEpsHigh","nonGaapDilutedEpsLow","nonGaapDilutedEpsHigh"],"properties":{"period":{"type":"string"},"revenueLow":{"type":"number"},"revenueHigh":{"type":"number"},"gaapDilutedEpsLow":{"type":"number"},"gaapDilutedEpsHigh":{"type":"number"},"nonGaapDilutedEpsLow":{"type":"number"},"nonGaapDilutedEpsHigh":{"type":"number"}}},"nonOperating":{"type":"object","additionalProperties":false,"required":["interestIncome","otherNonOperatingNet","pretaxIncome","equityInvestmentAdjustment","shareBasedCompensationAdjustment","estimatedTaxAdjustment","status"],"properties":{"interestIncome":{"type":"number"},"otherNonOperatingNet":{"type":"number"},"pretaxIncome":{"type":"number"},"equityInvestmentAdjustment":{"type":"number"},"shareBasedCompensationAdjustment":{"type":"number"},"estimatedTaxAdjustment":{"type":"number"},"status":{"type":"string"}}},"sca":{"type":"object","additionalProperties":false,"required":["signed","priorQuarterEnd","previousCall","remainingPerformanceObligationsApprox","cashCommitmentsApprox","fy27H1CapexGuidanceApprox"],"properties":{"signed":{"type":"number"},"priorQuarterEnd":{"type":"number"},"previousCall":{"type":"number"},"remainingPerformanceObligationsApprox":{"type":"number"},"cashCommitmentsApprox":{"type":"number"},"fy27H1CapexGuidanceApprox":{"type":"number"}}},"locators":{"type":"object","additionalProperties":false,"required":["segments","guidance","cashBalance","productMixAndSca","capexAndProcess","nonOperating"],"properties":{"segments":{"type":"string"},"guidance":{"type":"string"},"cashBalance":{"type":"string"},"productMixAndSca":{"type":"string"},"capexAndProcess":{"type":"string"},"nonOperating":{"type":"string"}}}},"required":["period", "fiscalPeriodEnd", "currency", "amountScale", "nonGaapDilutedEps", "nonGaapNetIncome", "segments", "productMix", "cashFlow", "balance", "guidance", "nonOperating", "sca", "locators"]},"brokerCoverage":{"type":"object","additionalProperties":false,"required":["taskSources","independentlyReviewed","validBrokerReports","directReports","latestFinancialRelease"],"properties":{"taskSources":{"type":"integer","minimum":5},"independentlyReviewed":{"type":"integer","minimum":5},"validBrokerReports":{"type":"integer","minimum":5},"directReports":{"type":"integer","minimum":1},"latestFinancialRelease":{"type":"string","format":"date"}}},"cohorts":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["fiscalYear","periodScope","currency","accountingBasis","shareBasis","sampleCount","sampleDateFrom","sampleDateTo","median","descriptiveMedian","singleEstimate","min","max","strictComparable","interpretation"],"properties":{"fiscalYear":{"type":"integer"},"periodScope":{"enum":["FY","CY","unclear"]},"currency":{"enum":["USD","unclear"]},"accountingBasis":{"enum":["GAAP","issuer-non-GAAP","broker-adjusted","unclear"]},"shareBasis":{"enum":["diluted","basic","latest-share","unclear"]},"sampleCount":{"type":"integer","minimum":1},"sampleDateFrom":{"type":"string"},"sampleDateTo":{"type":"string"},"median":{"type":["number","null"]},"descriptiveMedian":{"type":["number","null"]},"singleEstimate":{"type":["number","null"]},"min":{"type":"number"},"max":{"type":"number"},"strictComparable":{"type":"boolean"},"interpretation":{"enum":["single_broker_reference","comparable_cohort","descriptive_not_consensus"]}}}},"sourceIds":{"type":"array","minItems":1,"items":{"type":"string"}}}},
+      "micronPrivatePreview": {"type":"object","additionalProperties":false,"required":["status","sections","matrix"],"properties":{"status":{"const":"NOT_REVIEWED"},"sections":{"type":"array","minItems":17,"maxItems":17,"items":{"type":"object","additionalProperties":false,"required":["n","title","body"],"properties":{"n":{"type":"integer","minimum":1,"maximum":17},"title":{"type":"string"},"body":{"type":"string"}}}},"matrix":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["scenario","eps","multiples","illustrativePrices"],"properties":{"scenario":{"type":"string"},"eps":{"type":"number"},"multiples":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3},"illustrativePrices":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3}}}}}},
+      "quarterlyRevenue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "sourceIds", "unitLabel"],
+          "properties": {
+            "reason": {"type": "string", "minLength": 10},
+            "sourceIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+            "unitLabel": {"const": "USD million"}
           }
         },
         "cagrCards": {
@@ -1356,6 +1368,10 @@
               "minLength": 1
             }
           }
+        },
+        "sourcePrecision": {
+          "enum": ["issuer-rounded-millions-v1", "micron-historical-rounded-millions-v1"],
+          "description": "Issuer source presents both numerator and shares rounded to integer millions. Reviewed source catalog required."
         },
         "roundingDecimals": {
           "type": "integer",

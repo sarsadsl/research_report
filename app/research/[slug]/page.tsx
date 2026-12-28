@@ -59,7 +59,7 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
   return (
     <main id="main-content" className="notebookPage dossierPage">
       <div className="notebookShell dossierLayout">
-        <ResearchNavigation items={navigation} />
+        <ResearchNavigation items={focus?navigation:navigation.map(item=>item.id==="revenue"?{...item,label:"財年季營收"}:item)} />
 
         <div className="dossierContent">
           <section id="summary" className="dossierHero">
@@ -70,7 +70,7 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
                 <p className="dossierSubtitle">{report?.title ?? "個股研究檔案"}</p>
                 <div className="dossierMeta">
                   <span><strong>{industryLabel}</strong></span>
-                  <span>as of <strong>{data.dashboard.monthlyRevenue.focusYear}.{String(data.dashboard.monthlyRevenue.cumulativeThroughMonth).padStart(2, "0")}</strong></span>
+                  <span>as of <strong>{focus?`${focus.focusYear}.${String(focus.cumulativeThroughMonth).padStart(2,"0")}`:`FY ${latest?.period??"—"}`}</strong></span>
                   <span>report <strong>v{report?.version ?? "—"}</strong></span>
                 </div>
                 <ResearchNote label="WORKING THESIS" tone="yellow" className="heroThesisNote">{data.dashboard.currentView}</ResearchNote>
@@ -92,18 +92,18 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
               {data.dashboard.headlineForecastYears.map((year) => <ResearchMetric key={year} label={`${year}F EPS`} value={fmt(vm.forecasts[year]?.eps, 2)} note={scenarioLabel[vm.config.forecastScenario] ?? vm.config.forecastScenario} />)}
               <ResearchMetric label="Overall signal" value={formatSignalLabel(vm.overallSignal)} note={`as of ${data.signals[0]?.asOfDate ?? "—"}`} />
             </div>
-            <ResearchTable caption="Financial statements · TWD million unless noted">
+            <ResearchTable caption={`Financial statements · ${data.company.currency} million unless noted`}>
               <thead><tr><th>Period</th><th>Revenue</th><th>Gross profit</th><th>GM</th><th>OP margin</th><th>Net income</th><th>EPS</th></tr></thead>
               <tbody>{data.actuals.map((actual) => <tr key={actual.id}><td>{actual.period}</td><td>{fmt(actual.revenue)}</td><td>{fmt(actual.grossProfit)}</td><td className={actual.id === latest?.id ? "tableHighlight" : ""}>{fmt(actual.grossMargin, 2)}%</td><td>{fmt(actual.operatingMargin, 2)}%</td><td>{fmt(actual.netIncome)}</td><td className={actual.id === latest?.id ? "tableHighlight" : ""}>{fmt(actual.eps, 2)}</td></tr>)}</tbody>
             </ResearchTable>
           </PaperSection>
 
-          <PaperSection id="revenue" index="02" eyebrow="MONTHLY EVIDENCE" title="月營收：放量要看連續性" note="monthly revenue as proxy">
-            <ResearchChart points={vm.monthlyRevenue} unitDivisor={focus.unitDivisor} unitLabel={focus.unitLabel} focusYear={focus.focusYear} />
+          <PaperSection id="revenue" index="02" eyebrow={focus?"MONTHLY EVIDENCE":"OFFICIAL FISCAL QUARTER"} title={focus?"月營收：放量要看連續性":"官方財年季營收"} note={focus?"monthly revenue as proxy":"USD million; no monthly estimates"}>
+            {focus?<><ResearchChart points={vm.monthlyRevenue} unitDivisor={focus.unitDivisor} unitLabel={focus.unitLabel} focusYear={focus.focusYear} />
             <ResearchTable caption="Official monthly revenue series">
               <thead><tr><th>Month</th><th>Revenue (million)</th><th>MoM</th><th>YoY</th></tr></thead>
               <tbody>{vm.monthlyRevenue.map((point, index) => <tr key={`${point.year}-${point.month}`}><td>{point.year}/{String(point.month).padStart(2, "0")}</td><td className={index === vm.monthlyRevenue.length - 1 ? "tableHighlight" : ""}>{fmt(point.revenue)}</td><td>{point.mom == null ? "—" : `${fmt(point.mom, 2)}%`}</td><td>{point.yoy == null ? "—" : `${fmt(point.yoy, 2)}%`}</td></tr>)}</tbody>
-            </ResearchTable>
+            </ResearchTable></>:<><ResearchNote label="OFFICIAL DISCLOSURE">{vm.config.quarterlyRevenue?.reason}</ResearchNote><ResearchTable caption="Official fiscal quarter revenue · USD million"><thead><tr><th>Fiscal quarter</th><th>Revenue</th></tr></thead><tbody>{data.actuals.filter(row=>row.quarter!=null&&row.revenue!=null).map(row=><tr key={row.id}><td>FY{row.fiscalYear} Q{row.quarter}</td><td>{fmt(row.revenue)}</td></tr>)}</tbody></ResearchTable></>}
           </PaperSection>
 
           <PaperSection id="business" index="03" eyebrow="COMPANY / CAPABILITY" title="業務與能力：把規格和資格分開" note="evidence boundary">

@@ -7,9 +7,9 @@ export function buildResearchDashboard(data: ResearchDetail) {
   const monthlyRevenue = [...data.monthlyRevenue].sort((a,b) => a.year-b.year || a.month-b.month);
   const forecasts = Object.fromEntries(config.headlineForecastYears.map((year) => [year, findForecast(data.forecasts, year, config.forecastScenario)]));
   const focus = config.monthlyRevenue;
-  const cumulativeRevenue = monthlyRevenue
+  const cumulativeRevenue = focus ? monthlyRevenue
     .filter((row) => row.year === focus.focusYear && row.month <= focus.cumulativeThroughMonth)
-    .reduce((sum,row) => sum + row.revenue, 0);
+    .reduce((sum,row) => sum + row.revenue, 0) : null;
   const cagrCards = config.cagrCards.map((card) => {
     const forecast = findForecast(data.forecasts, card.targetYear, config.forecastScenario);
     const value = forecast?.[card.field] as number|null|undefined;
@@ -25,7 +25,7 @@ export function buildResearchDashboard(data: ResearchDetail) {
     latestMonthlyRevenue: monthlyRevenue.at(-1),
     maxMonthlyRevenue: Math.max(1, ...monthlyRevenue.map((row) => row.revenue)),
     cumulativeRevenue,
-    cumulativeLabel: `${focus.focusYear}/01–${String(focus.cumulativeThroughMonth).padStart(2,"0")} 累計`,
+    cumulativeLabel: focus ? `${focus.focusYear}/01–${String(focus.cumulativeThroughMonth).padStart(2,"0")} 累計` : "未取得官方月營收",
     cagrCards,
   };
 }
