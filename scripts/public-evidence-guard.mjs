@@ -203,6 +203,37 @@ const uisDisclosures = new Map([["uis-2025q3","https://cdn.financialreports.eu/f
 uisDisclosures.set("official-113-1", "https://www.uisco.com.tw/113-1.pdf");
 uisDisclosures.set("official-113-2", "https://www.uisco.com.tw/113-2.pdf");
 uisDisclosures.set("official-113-3", "https://www.uisco.com.tw/113-3.pdf");
+// Exact official Acter consolidated statements, ticker/slug-bound only.
+const acterDisclosures = new Map([
+  [
+    "acter-2025q3",
+    "https://www.acter.com.tw/investors/financial-report/report/download/nZR/%E8%81%96%E6%9A%89114Q3_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1.pdf"
+  ],
+  [
+    "acter-2026q1",
+    "https://www.acter.com.tw/investors/financial-report/report/download/qj2/%E8%81%96%E6%9A%89115Q1%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf"
+  ],
+  [
+    "acter-2026q2",
+    "https://www.acter.com.tw/investors/financial-report/report/download/r0E/%E8%81%96%E6%9A%89115Q2%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf"
+  ],
+  [
+    "acter-2026q3",
+    "https://www.acter.com.tw/investors/financial-report/report/download/vgm/%E8%81%96%E6%9A%89115Q3%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL%28KP%E5%8E%9F%E6%AA%94%E7%84%A1%E6%B3%95%E8%A4%87%E8%A3%BD%E5%85%A7%E5%AE%B9%29.pdf"
+  ],
+  [
+    "acter-2023fy",
+    "https://www.acter.com.tw/investors/financial-report/report/download/73j/%E8%81%96%E6%9A%89112%E5%B9%B4%E5%BA%A6%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-%E4%B8%8A%E5%82%B3%E7%89%88.pdf"
+  ],
+  [
+    "acter-2024fy",
+    "https://www.acter.com.tw/investors/financial-report/report/download/k55/%E8%81%96%E6%9A%89113Q4%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1-%E7%94%A8%E5%8D%B0.pdf"
+  ],
+  [
+    "acter-2025fy",
+    "https://www.acter.com.tw/investors/financial-report/report/download/pg2/%E8%81%96%E6%9A%89114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf"
+  ]
+]);
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
@@ -227,6 +258,7 @@ export function assertPublicResearch(pkg) {
           (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "liteon-2301" && pkg.company?.ticker === "2301" && liteonDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "lk-6139" && pkg.company?.ticker === "6139" && lkDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "acter-5536" && pkg.company?.ticker === "5536" && (acterDisclosures.get(s.id) === s.url || (s.id.startsWith("acter-5536-") && acterDisclosures.get(s.id.slice("acter-5536-".length)) === s.url))) ||
           (pkg.company?.slug === "uis-2404" && pkg.company?.ticker === "2404" && (uisDisclosures.get(s.id) === s.url || (s.id.startsWith("uis-2404-") && uisDisclosures.get(s.id.slice("uis-2404-".length)) === s.url)))) || s.evidenceClass!=="official" || s.attachment ||
         s.visibility==="private" || s.visibility==="verifier-only") {
       throw new Error("Public release blocked: a source is not on the public evidence allowlist");
