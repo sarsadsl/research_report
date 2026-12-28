@@ -67,25 +67,35 @@ async function waitForWorkflow(workflow, sha, event) {
   throw new Error(`Timed out waiting for ${workflow} for ${sha}`);
 }
 
-async function checkProduction(slug, expectedHash) {
+export async function checkProduction(slug, expectedHash, {
+  fetchImpl = fetch, now = Date.now, sleep = pause, timeoutSignal = milliseconds => AbortSignal.timeout(milliseconds),
+} = {}) {
+  assertSafeSlug(slug);
+  if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new Error("Invalid production report SHA-256");
   const reportUrl = `${production}/research/reports/${slug}`;
   const indexUrl = `${production}/research`;
-  const deadline = Date.now() + 120_000;
+  const deadline = now() + 120_000;
   do {
     try {
-      const get = url => fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
+      // The archive index may take longer than the static report to render.
+      // Preserve the total readback deadline and exact hash/listing checks.
+      const remaining = deadline - now();
+      if (remaining <= 0) break;
+      const get = url => fetchImpl(url, { signal: timeoutSignal(Math.min(45_000, remaining)), cache: "no-store" });
       const [report, index] = await Promise.all([get(reportUrl), get(indexUrl)]);
       if (report.ok && index.ok) {
         const [bytes, html] = await Promise.all([report.arrayBuffer(), index.text()]);
-        if (sha256(Buffer.from(bytes)) === expectedHash && html.includes(`href="/research/${slug}"`)) {
+        if (now() <= deadline && sha256(Buffer.from(bytes)) === expectedHash && html.includes(`href="/research/${slug}"`)) {
           return { reportUrl, indexUrl, reportHash: expectedHash };
         }
       }
     } catch (error) {
       if (!(error instanceof TypeError || error instanceof DOMException)) throw error;
     }
-    await pause(5_000);
-  } while (Date.now() < deadline);
+    const remaining = deadline - now();
+    if (remaining <= 0) break;
+    await sleep(Math.min(5_000, remaining));
+  } while (now() < deadline);
   throw new Error(`Production report hash or archive listing could not be verified: ${reportUrl}`);
 }
 
