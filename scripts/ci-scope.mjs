@@ -32,14 +32,69 @@ export function isVerificationToolingOnly(files) {
     ].includes(file));
 }
 
-// Staging render/sign compatibility must not republish the default report.
+// Stage compatibility for the next signed report instead of building/deploying
+// the whole site: its normal build materializes all reports, including signed HTML.
+// Exact file names cover the history/Acter/MU adapters, not arbitrary app or data changes.
+const compatibility = new Set([
+  "scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
+  "scripts/public-evidence-guard.mjs", "scripts/public-evidence-guard.test.mjs",
+  "scripts/broker-study-display.mjs", "scripts/broker-study-display.test.mjs",
+  "scripts/research-lib.mjs", "scripts/research-lib.test.mjs",
+  "scripts/research-eps-lib.mjs", "scripts/historical-broker-eps.test.mjs",
+  "scripts/earnings-quality.mjs", "scripts/earnings-quality-display.mjs", "scripts/earnings-quality.test.mjs",
+  "lib/research/types.ts", "lib/research/dashboard.ts", "app/research/[slug]/page.tsx",
+  "scripts/micron-history-precision.mjs", "scripts/micron-history-precision.test.mjs",
+  "scripts/micron-issuer-adapter.test.mjs", "scripts/micron-issuer-precision.mjs",
+  "scripts/fixtures/micron-public-fy27q1-details.json", "scripts/fixtures/micron-public-issuer-facts.json",
+  "scripts/fixtures/micron-raw-history-pins.json",
+]);
+const isStagingPath = file => compatibility.has(file) || isVerificationToolingOnly([file]);
 export function isResearchCompatibilityOnly(files) {
-  const tools = new Set(["scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
-    "scripts/public-evidence-guard.mjs", "scripts/public-evidence-guard.test.mjs",
-    "scripts/broker-study-display.mjs", "scripts/broker-study-display.test.mjs", "scripts/research-lib.mjs",
-    "scripts/earnings-quality.mjs", "scripts/earnings-quality-display.mjs", "scripts/earnings-quality.test.mjs"]);
-  return files.some(file=>tools.has(file)) &&
-    files.every(file=>tools.has(file)||isVerificationToolingOnly([file]));
+  return files.some(file=>compatibility.has(file)) && files.every(isStagingPath);
+}
+
+const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const reportArtifacts = ["manifest.json", "research-package.json", "report-profiles.json", "verification-certificate.json"];
+
+export function classifyPush(files) {
+  if (!files.length) throw new Error("Empty push range; refusing to guess deployment scope");
+  if (isWithdrawalOnly(files)) return { kind:"withdraw", slug:"" };
+  if (isDocumentationOnly(files) || isVerificationToolingOnly(files) || isResearchCompatibilityOnly(files))
+    return { kind:"staging", slug:"" };
+  const slugs = researchSlugs(files);
+  if (slugs.length !== 1)
+    throw new Error(slugs.length > 1 ? "One release may publish only one research slug: " + slugs.join(", ") : "No explicit changed research slug; refusing to guess a deployment target");
+  const slug = slugs[0];
+  if (!reportArtifacts.some(name=>files.includes(`research/${slug}/${name}`)))
+    throw new Error("No changed canonical report artifact for " + slug);
+  return { kind:"publish", slug };
+}
+
+// A signed release must not carry unrelated report assets, seed rows or unknown
+// runtime paths. It still runs the complete existing signature/QC/D1 gate.
+export function assertSingleReportPaths(files, slug, pkg, profileDocument) {
+  if (!safeSlug.test(slug) || pkg?.company?.slug !== slug ||
+      typeof pkg.company.ticker !== "string" || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(pkg.company.ticker))
+    throw new Error("Changed report package identity mismatch: " + slug);
+  const expected = new Set(reportArtifacts.map(name=>`research/${slug}/${name}`));
+  expected.add(`db/seed/${pkg.company.ticker}.sql`);
+  expected.add(`lib/research/generated/${slug}.json`);
+  const profileOutputs = {
+    "full-research": `public/research/reports/${slug}.html`,
+    "full-research-original": `public/research/reports/${slug}-original.html`,
+    "experiment-summary": `public/research/reports/${slug}-experiment.html`,
+    "template-comparison": `public/research/reports/${slug}-template.html`,
+  };
+  if (profileDocument?.profiles?.["full-research"]?.output !== profileOutputs["full-research"])
+    throw new Error("Missing full report path for " + slug);
+  for (const [profileName, profile] of Object.entries(profileDocument.profiles)) {
+    // The legacy VPEC variants are known; all unfamiliar output placements must be reviewed.
+    if (!Object.hasOwn(profileOutputs, profileName) || profile?.output !== profileOutputs[profileName])
+      throw new Error("Report profile output is outside the release slug: " + profile?.output);
+    expected.add(profile.output);
+  }
+  const unrelated = files.filter(file=>!expected.has(file) && !isStagingPath(file));
+  if (unrelated.length) throw new Error("Unrelated/unknown paths in signed report release: " + unrelated.join(", "));
 }
 
 export function isWithdrawalOnly(files) {
@@ -49,19 +104,22 @@ export function isWithdrawalOnly(files) {
 }
 
 async function main() {
-  let withdraw = false;
-  let publish = true; // Unknown ranges and manual dispatches must not silently skip release checks.
-  let slug = process.env.RESEARCH_SLUG || "vpec-2455";
-  if (process.env.GITHUB_EVENT_NAME === "push") {
+  let scope;
+  if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    const slug = process.env.RESEARCH_SLUG;
+    if (typeof slug !== "string" || !safeSlug.test(slug)) throw new Error("Manual publish requires an explicit research slug");
+    scope = { kind:"publish", slug }; // Still requires a verified signature before Cloudflare configuration.
+  } else if (process.env.GITHUB_EVENT_NAME === "push") {
     const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
-    if (/^[a-f0-9]{40}$/.test(event.before) && !/^0+$/.test(event.before) && /^[a-f0-9]{40}$/.test(event.after)) {
-      const result = spawnSync("git", ["diff", "--name-only", "--no-renames", "-z", event.before, event.after], { encoding: "utf8" });
-      if (result.status !== 0) throw new Error("Cannot determine changed paths; refusing to guess deployment scope");
-      const files = result.stdout.split("\0").filter(Boolean);
-      const slugs = researchSlugs(files);
-      if (slugs.length > 1) throw new Error("One release may publish only one research slug: " + slugs.join(", "));
-      if (slugs.length === 1) slug = slugs[0];
-      if (isWithdrawalOnly(files)) {
+    if (!/^[a-f0-9]{40}$/.test(event.before) || /^0+$/.test(event.before) || !/^[a-f0-9]{40}$/.test(event.after) || /^0+$/.test(event.after))
+      throw new Error("Invalid push range; refusing to guess deployment scope");
+    const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding:"utf8" });
+    if (head.status !== 0 || head.stdout.trim() !== event.after) throw new Error("Checkout does not match deployment event");
+    const result = spawnSync("git", ["diff", "--name-only", "--no-renames", "-z", event.before, event.after], { encoding:"utf8" });
+    if (result.status !== 0) throw new Error("Cannot determine changed paths; refusing to guess deployment scope");
+    const files = result.stdout.split("\0").filter(Boolean);
+    scope = classifyPush(files);
+    if (scope.kind === "withdraw") {
         const list="lib/research/withdrawn-reports.json";
         const existed=spawnSync("git",["ls-tree","--name-only",event.before,"--",list],{encoding:"utf8"});
         if(existed.status!==0) throw new Error("Cannot inspect earlier withdrawal list");
@@ -81,14 +139,17 @@ async function main() {
           !assetChanges.every(file=>deletions.has(file)&&added.has(file.slice("public/research/reports/".length,-5)))) {
           throw new Error("Withdrawal-only changes must add holds and may only remove newly withdrawn assets");
         }
-        withdraw=true;
-      }
-      publish = !withdraw && !isDocumentationOnly(files) && !isVerificationToolingOnly(files) && !isResearchCompatibilityOnly(files);
+    } else if (scope.kind === "publish") {
+      const pkg = JSON.parse(await readFile(`research/${scope.slug}/research-package.json`, "utf8"));
+      const profiles = JSON.parse(await readFile(`research/${scope.slug}/report-profiles.json`, "utf8"));
+      assertSingleReportPaths(files, scope.slug, pkg, profiles);
     }
+  } else {
+    throw new Error("Unsupported deployment event; refusing to guess deployment scope");
   }
   if (!process.env.GITHUB_OUTPUT) throw new Error("GITHUB_OUTPUT is required");
-  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + publish + "\nslug=" + slug + "\nwithdraw=" + withdraw + "\n");
-  console.log(withdraw ? "Withdrawal-only build: no D1 writes" : publish ? "Release validation required for " + slug : "Documentation-only: no remote import or deployment");
+  await appendFile(process.env.GITHUB_OUTPUT, "publish=" + (scope.kind === "publish") + "\nslug=" + scope.slug + "\nwithdraw=" + (scope.kind === "withdraw") + "\n");
+  console.log(scope.kind === "withdraw" ? "Withdrawal-only build: no D1 writes" : scope.kind === "publish" ? "Release validation required for " + scope.slug : "Compatibility/documentation only: stage for the next signed release; no remote import or deployment");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
