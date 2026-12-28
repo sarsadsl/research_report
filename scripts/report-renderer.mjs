@@ -464,13 +464,17 @@ function conclusionPage(vm){
   </div>`;
 }
 
+export const ACTER_CROSS_TABLE_DISCLOSURE_NOTE='【跨表差異揭露】2025年合併財報實體頁8銷貨收入為2025年1,057,442、2024年534,247千元；實體頁51主要產品/服務線「高科技設備材料銷售及服務業務」為1,057,443、534,190千元，差+1、-57千元，兩表分類不直接視為一對一，原因未確認；兩表總營收一致。本報告未引用該分項為營收或預估依據。';
+export function officialCrossTableDisclosure(company,source){return company.slug==="acter-5536" && source.evidenceClass==="official" && ["acter-2025fy","acter-5536-acter-2025fy"].includes(source.id) && source.url==="https://www.acter.com.tw/investors/financial-report/report/download/pg2/%E8%81%96%E6%9A%89114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf" && typeof source.notes==="string" && source.notes.includes("bb896160e9f72349b9e03b4b5d44291d198ed87ee5fc60503acec0d2812ad036") && source.notes.slice(source.notes.indexOf("【跨表差異揭露】"))===ACTER_CROSS_TABLE_DISCLOSURE_NOTE ? ACTER_CROSS_TABLE_DISCLOSURE_NOTE : "";}
+
 function sourcePage(vm){
   const counts=Object.fromEntries(Object.keys(evidence).map(key=>[key,vm.sources.filter(source=>source.evidenceClass===key).length]));
   const monthSources=vm.sources.filter(source=>source.evidenceClass==="official"&&/^https:\/\/mopsov\.twse\.com\.tw\/nas\/t21\/(?:sii|otc)\/t21sc03_/.test(source.url??"")&&source.coveredPeriods?.length===1&&/^\d{4}-\d{2}$/.test(source.coveredPeriods[0]));
   const monthIds=new Set(monthSources.map(x=>x.id));
   const monthYears=[...new Set(monthSources.map(x=>x.coveredPeriods[0].slice(0,4)))].sort();
   const monthCards=monthYears.map(year=>{const group=monthSources.filter(x=>x.coveredPeriods[0].startsWith(year));return `<article class="source-record"><b>月</b><div><strong>公開資訊觀測站｜${year} 月營收（${group.length} 份）</strong><small>${group.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.coveredPeriods[0].slice(5))}月</a>`).join(" · ")}</small></div></article>`}).join("");
-  const sourceCards=vm.sources.filter(source=>!monthIds.has(source.id)).map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?"":`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
+  const sourceDisclosure=source=>officialCrossTableDisclosure(vm.company,source);
+  const sourceCards=vm.sources.filter(source=>!monthIds.has(source.id)).map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?(sourceDisclosure(source)?`<p class="source-cross-table-disclosure">${esc(sourceDisclosure(source))}</p>`:""):`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
   const legend=Object.entries(evidence).map(([key,label])=>`<article class="method-row ${key}"><div><b>${SourceLabel(key)} ${esc(label)}</b><span>${counts[key]??0} 筆來源</span></div><p>${key==="official"?"公司或主管機關直接揭露":key==="third_party_fact"?"可由公開資料交叉核對":key==="market_consensus"?"市場模型或共識，非公司承諾":"依公開資料推導並明確標示"}</p></article>`).join("");
   const evidencePriorities=vm.dashboard.verificationChain.slice(0,3);
   return `<div class="source-page">
@@ -1023,7 +1027,7 @@ function micronFormalPages(vm){
  const cf=f.cashFlow,bal=f.balance,g=f.guidance,op=f.nonOperating,sca=f.sca;
  const ref=u.cohorts.find(c=>c.fiscalYear===q.fiscalYear&&c.periodScope==='FY'&&c.currency==='USD'&&c.accountingBasis==='issuer-non-GAAP'&&c.shareBasis==='diluted'&&c.strictComparable),center=ref?(ref.sampleCount===1?ref.singleEstimate:ref.median):null;
  const epsScenarios=center?[center*.9,center,center*1.1].map(x=>Math.round(x*100)/100):[];
- const matrix=center?t(['EPS USD','4×','5×','6×'],epsScenarios.map(x=>[n(x,2),...([4,5,6].map(m=>n(x*m,2)))])):para('無明確可比非GAAP稀釋FY參考，估值矩陣暫不推算。');
+ const matrix=center?t(['EPS USD','4×','5×','6×'],epsScenarios.map(x=>[n(x,2),...([4,5,6].map(m=>n(x*m,2)))])):para('目前券商年度估計的會計基礎未能核實，不能與法定GAAP EPS勾稽，也沒有已獨立查核的同口徑P/E基準。僅保留具日期的單一家券商EPS參考；不推算本益比估值矩陣、目標價或預估CAGR。');
  const pages=[
  ['研究摘要',metrics([metric('FY'+q.period+' 營收',n(q.revenue)+' USDm','官方GAAP'),metric('GAAP 稀釋EPS',n(q.eps,2),'官方 USD'),metric('非GAAP 稀釋EPS',n(f.nonGaapDilutedEps,2),'公司調整 USD')])+para('本期營收季增 '+change(q.revenue,prior.revenue)+'、年增 '+change(q.revenue,yearAgo.revenue)+'。財季、曆年及會計基礎分開；研究資料來源已独立逐件查核，正式上架仍依簽章與驗證閘門。')],
  ['公司定位與產業結構',para('Micron 的主要產品為 DRAM、NAND 及高頻寬記憶體；產品競爭涉及容量、價格、製程與先進封裝。公司披露1γ量產、1δ與G11預期於CY2027下半年爬坡（法說pp2、10），不當作已完成產能。')],
@@ -1032,7 +1036,7 @@ function micronFormalPages(vm){
  ['完整歷史財季',micronActualChart(vm,'revenue','Official fiscal-quarter revenue (USD million)')+t(histHeads,flowRows(quarters))+para('官方財年季度，USD million；公司未披露逐月營收，不以季度除三或造值。')],
  ['年度與稀釋EPS',t(histHeads,flowRows(annual))+micronActualChart(vm,'eps','US GAAP diluted EPS (USD)')+para('GAAP稀釋 EPS 21 個期間原件回讀；FY2023–25 Q4基本EPS尚無原件，故不展示。年度與單季EPS不相加。')],
  ['現金流與資產負債',t(['項目','USDm'],[['營業現金流',n(cf.cashFromOperations)],['淨Capex',n(cf.netCapex)],['調整後FCF',n(cf.adjustedFreeCashFlow)],['現金',n(bal.cash)],['總資產',n(bal.assets)],['總負債',n(bal.liabilities)],['總權益',n(bal.equity)]])+para('客戶現金存款約 '+n(cf.customerDepositsFinancingApprox)+' 百萬美元列融資活動，不列FCF。發稿表7、10及法說p8。')],
- ['券商預估口徑',t(['年度','財／曆年','會計基礎','股數基礎','樣本','中位／單筆 USD'],u.cohorts.map(c=>[String(c.fiscalYear),c.periodScope,c.accountingBasis,c.shareBasis,String(c.sampleCount),c.singleEstimate!==null?n(c.singleEstimate,2):c.median!==null?n(c.median,2):c.descriptiveMedian!==null?n(c.descriptiveMedian,2)+'（描述）':'—']))+para('任務 '+b.taskSources+' 份文件全部獨立查核，合格券商研究 '+b.validBrokerReports+' 份，直接研究 '+b.directReports+' 份；樣本1只是單一券商參考。')],
+ ['券商預估口徑',t(['年度','財／曆年','會計基礎','股數基礎','樣本','中位／單筆 USD'],u.cohorts.map(c=>[String(c.fiscalYear),c.periodScope,c.accountingBasis==='unclear'?'未明確揭露':c.accountingBasis,c.shareBasis==='unclear'?'未明確揭露':c.shareBasis,String(c.sampleCount),c.singleEstimate!==null?n(c.singleEstimate,2):c.median!==null?n(c.median,2):c.descriptiveMedian!==null?n(c.descriptiveMedian,2)+'（描述）':'—']))+para('任務 '+b.taskSources+' 份文件全部獨立查核，合格券商研究 '+b.validBrokerReports+' 份，直接研究 '+b.directReports+' 份；樣本1只是單一券商參考，不代表市場共識。')+para('估計來源日期：'+[...new Set(u.cohorts.map(c=>c.sampleDateFrom===c.sampleDateTo?c.sampleDateFrom:c.sampleDateFrom+' 至 '+c.sampleDateTo))].join('、')+'；會計基礎未能核實者不與GAAP或Non-GAAP混算。')],
  ['獲利情境與公司展望',t(['公司FY27Q2指引','低','高'],[['營收 USDm',n(g.revenueLow),n(g.revenueHigh)],['GAAP 稀釋EPS',n(g.gaapDilutedEpsLow,2),n(g.gaapDilutedEpsHigh,2)],['非GAAP 稀釋EPS',n(g.nonGaapDilutedEpsLow,2),n(g.nonGaapDilutedEpsHigh,2)]])+ (center?metrics(epsScenarios.map((x,i)=>metric(['保守敏感度 -10%','參考','樂觀敏感度 +10%'][i],n(x,2),'USD，非GAAP稀釋FY'))):para('沒有同口徑年度參考，不製造情境。'))+para('±10%為示意敏感度；不是三家券商、公司預估或機率分布。')],
  ['EPS × P/E 情境矩陣',matrix+para('以相同財年、非GAAP稀釋美元數據作參考；4/5/6倍為示意敏感度而非目標價。')],
  ['設備、資本支出與產能',para('公司FY27上半年淨Capex指引約 '+n(sca.fy27H1CapexGuidanceApprox)+' USDm，下半年預期更高。區分已發生支出、管理層指引、良率與實際量產。法說p10。')],

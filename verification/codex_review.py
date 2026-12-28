@@ -263,6 +263,7 @@ def run_codex_review(
     checkpoint_dir: Path | None = None,
     max_new_calls: int | None = None,
     prior_exact_manifest: Path | None = None,
+    prior_canonical_manifest: Path | None = None,
 ) -> GeminiReviewResult:
     """Review complete context in a fresh Codex process, without repo write access.
 
@@ -294,9 +295,16 @@ def run_codex_review(
         prior_replayed = 0
         prior_manifest = None
         prior_index = {}
+        if prior_exact_manifest is not None and prior_canonical_manifest is not None:
+            raise _codex_error("CODEX_PRIOR_REVIEW_POLICY", "Formal and canonical prior receipts cannot be mixed")
         if prior_exact_manifest is not None:
             if not primary or checkpoint_dir is None:raise _codex_error("CODEX_PRIOR_REVIEW_POLICY", "Only explicit primary checkpoint reuse is allowed")
             prior_manifest, prior_index = _load_prior_exact_review(Path(prior_exact_manifest))
+        if prior_canonical_manifest is not None:
+            if not primary or checkpoint_dir is None or any(review_context.get(k) for k in ('fullReport','reportText','reportHtml')):
+                raise _codex_error("CODEX_CANONICAL_PRIOR_POLICY", "Package-only prior receipts may never be used for formal HTML review")
+            from .canonical_prior import load_canonical_prior_review
+            prior_manifest,prior_index=load_canonical_prior_review(Path(prior_canonical_manifest),expected_package_hash=sha256_canonical(review_context['package']))
         if checkpoint_dir is not None:
             checkpoint_binding = {"contextHash": sha256_canonical(review_context),
                 "verifierCodeHash": compute_verifier_code_hash(Path(__file__).parent.parent),

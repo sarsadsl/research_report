@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { buildReportViewModel, injectFullReportMetadata, monthlyAnnotation, monthlyHistoryChart, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
+import { buildReportViewModel, injectFullReportMetadata, ACTER_CROSS_TABLE_DISCLOSURE_NOTE, officialCrossTableDisclosure, monthlyAnnotation, monthlyHistoryChart, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
 
 test("monthly annotation distinguishes a pullback from consecutive research highs", () => {
   const vm = revenues => ({ monthlyRevenue: revenues.map((revenue,index) => ({year:2026,month:7+index,revenue})) });
@@ -454,4 +454,13 @@ test("historical chart retains every reported month; a one-month sample is not a
  assert.equal((html.match(/data-month=/g)||[]).length,47);
  assert.match(html,/data-month="2023-01"/);assert.match(html,/data-month="2026-11"/);assert.doesNotMatch(html,/data-month="2026-12"/);
  assert.doesNotMatch(monthlyAnnotation({monthlyRevenue:[rows[0]]}),/為研究期高點/);
+});
+
+test("compact source cards only expose the specifically allowed official issuer disclosure",()=>{
+  const company={slug:"acter-5536"};
+  const source={id:"acter-2025fy",evidenceClass:"official",url:"https://www.acter.com.tw/investors/financial-report/report/download/pg2/%E8%81%96%E6%9A%89114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf",notes:"bb896160e9f72349b9e03b4b5d44291d198ed87ee5fc60503acec0d2812ad036 original source memo "+ACTER_CROSS_TABLE_DISCLOSURE_NOTE};
+  assert.equal(officialCrossTableDisclosure(company,source),ACTER_CROSS_TABLE_DISCLOSURE_NOTE);
+  assert.equal(officialCrossTableDisclosure(company,{...source,id:"acter-5536-acter-2025fy"}),ACTER_CROSS_TABLE_DISCLOSURE_NOTE);
+  for(const wrong of [{id:"other"},{url:"https://example.invalid"},{evidenceClass:"third_party_fact"},{notes:"【跨表差異揭露】wrong SHA"},{notes:source.notes+" unrelated suffix"}])assert.equal(officialCrossTableDisclosure(company,{...source,...wrong}),"");
+  assert.equal(officialCrossTableDisclosure({slug:"other"},source),"");
 });

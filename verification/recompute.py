@@ -1360,6 +1360,114 @@ def _is_explicit_public_actuals_only(pkg: dict[str, Any]) -> bool:
             and bool(sources) and all(s.get("evidenceClass") == "official" for s in sources))
 
 
+def _us_no_comparable_forward_claim(pkg: dict[str, Any]) -> list[str] | None:
+    """Verify deliberate absence of unsupported forward CAGR/valuation claims.
+
+    This scope is deliberately limited to the existing source-bound MU v1
+    formal projection. Private worker separately recomputes this projection
+    from every genuine broker review receipt before publication; this check
+    does not turn absent receipts or unverified numbers into approvals.
+    """
+    from datetime import date
+    dash = pkg.get("dashboard") or {}
+    company = pkg.get("company") or {}
+    u = dash.get("usFiscalResearch")
+    if not isinstance(u, dict) or u.get("scope") != "US-GAAP-fiscal-quarters":
+        return None
+    if (company.get("slug") not in {"mu", "micron-mu"} or company.get("ticker") != "MU"
+            or company.get("market") != "NASDAQ" or company.get("currency") != "USD"
+            or dash.get("micronPrivatePreview") is not None
+            or dash.get("forecastScenario") != "public-disclosures-only"
+            or pkg.get("forecasts") != [] or dash.get("headlineForecastYears") != []
+            or dash.get("cagrCards") != [] or pkg.get("valuation") is not None
+            or dash.get("valuation") is not None
+            or (pkg.get("earningsQuality") or {}).get("valuation") is not None):
+        return None
+    b = u.get("brokerCoverage")
+    if not isinstance(b, dict) or any(type(b.get(k)) is not int for k in
+            ("taskSources", "independentlyReviewed", "validBrokerReports", "directReports")):
+        return None
+    if not (b["taskSources"] == b["independentlyReviewed"] == 38
+            and 5 <= b["validBrokerReports"] <= 38
+            and 0 <= b["directReports"] <= b["validBrokerReports"]):
+        return None
+    try:
+        cutoff = date.fromisoformat(b["latestFinancialRelease"])
+        asof = date.fromisoformat(pkg["asOfDate"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if cutoff > asof:
+        return None
+    cohorts = u.get("cohorts")
+    if not isinstance(cohorts, list) or not cohorts:
+        return None
+    seen = set()
+    for c in cohorts:
+        if not isinstance(c, dict):
+            return None
+        year, scope, currency, account, share = (c.get(k) for k in
+            ("fiscalYear", "periodScope", "currency", "accountingBasis", "shareBasis"))
+        key = (year, scope, currency, account, share)
+        if (type(year) is not int or not asof.year <= year <= asof.year + 5
+                or scope not in {"FY", "CY", "unclear"}
+                or currency not in {"USD", "unclear"}
+                or account not in {"GAAP", "issuer-non-GAAP", "broker-adjusted", "unclear"}
+                or share not in {"basic", "diluted", "latest-share", "unclear"}
+                or key in seen):
+            return None
+        seen.add(key)
+        strict = (scope == "FY" and currency == "USD" and account in {"GAAP", "issuer-non-GAAP"}
+                  and share in {"basic", "diluted"})
+        # A supported strict cohort must not be hidden just to skip valuation.
+        if strict or c.get("strictComparable") is not False or c.get("median") is not None:
+            return None
+        count = c.get("sampleCount")
+        lo, hi = c.get("min"), c.get("max")
+        if (type(count) is not int or not 1 <= count <= b["validBrokerReports"]
+                or not _is_finite_number(lo) or not _is_finite_number(hi) or lo > hi):
+            return None
+        try:
+            first = date.fromisoformat(c["sampleDateFrom"])
+            last = date.fromisoformat(c["sampleDateTo"])
+        except (KeyError, TypeError, ValueError):
+            return None
+        if not cutoff <= first <= last <= asof:
+            return None
+        if count == 1:
+            if (not _is_finite_number(c.get("singleEstimate")) or c["singleEstimate"] != lo
+                    or lo != hi or c.get("descriptiveMedian") is not None
+                    or c.get("interpretation") != "single_broker_reference"):
+                return None
+        elif (c.get("singleEstimate") is not None
+                or not _is_finite_number(c.get("descriptiveMedian"))
+                or not lo <= c["descriptiveMedian"] <= hi
+                or c.get("interpretation") != "descriptive_not_consensus"):
+            return None
+    sources = pkg.get("sources") or []
+    if not sources or any(s.get("evidenceClass") != "official" for s in sources):
+        return None
+    source_by_id = {s.get("id"): s for s in sources}
+    ids = u.get("sourceIds")
+    if not isinstance(ids, list) or set(ids) != {_MICRON_EPS_SOURCE, "micron-fy27q1-remarks"}:
+        return None
+    if len(ids) != 2 or not all(i in source_by_id for i in ids):
+        return None
+    issuer, remarks = source_by_id[_MICRON_EPS_SOURCE], source_by_id["micron-fy27q1-remarks"]
+    if (issuer.get("url") != _MICRON_EPS_URL or _MICRON_EPS_HASH not in issuer.get("notes", "")
+            or remarks.get("url") != "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf"
+            or "73dabf49c126aa2dccb37d1441842459bfb6eb35c16f2aba2e898d3da7f0c32e" not in remarks.get("notes", "")):
+        return None
+    actuals = pkg.get("actuals") or []
+    if len(actuals) != 21 or len({r.get("period") for r in actuals}) != 21:
+        return None
+    if (sum(bool(r.get("quarter")) for r in actuals) != 17
+            or any(r.get("currency") != "USD" or r.get("evidenceClass") != "official"
+                or (r.get("epsCalculation") or {}).get("accountingBasis") != "US GAAP consolidated"
+                or (r.get("epsCalculation") or {}).get("basis") != "diluted" for r in actuals)):
+        return None
+    return ids
+
+
 def recompute_cagr_checks(
     pkg: dict[str, Any],
     evidence_availability: Any = None,
@@ -1389,6 +1497,16 @@ def recompute_cagr_checks(
             expected=[], actual=cards_list, status="PASS",
             message="No CAGR or forecasts are claimed in this explicit official-actuals-only candidate.",
             source_ids=[], tolerance=cagr_tol, node_for_hash=dashboard)]
+    us_no_forward = _us_no_comparable_forward_claim(pkg)
+    if us_no_forward is not None:
+        status, message = _finalize_pass_or_not_verified(us_no_forward, evidence_availability,
+            "Verified absence of same-basis annual forecast CAGR; dated broker estimates remain descriptive, not a comparable series.")
+        return [_build_check(check_id="cagr.us_no_comparable_forecast.not_applicable",
+            category="cagr_recompute", file_path=file_path,
+            json_pointer=make_json_pointer("dashboard", "usFiscalResearch"),
+            expected="no comparable annual forecast CAGR claimed", actual="not_applicable",
+            status=status, message=message, source_ids=us_no_forward, tolerance=cagr_tol,
+            node_for_hash=dashboard["usFiscalResearch"])]
     checks: list[dict[str, Any]] = []
     if not cards_list:
         checks.append(
@@ -1796,6 +1914,16 @@ def recompute_pe_valuation_checks(
             ("valuation.pe.dashboard", make_json_pointer("dashboard", "valuation"), dashboard["valuation"])
         )
 
+    us_no_forward = _us_no_comparable_forward_claim(pkg)
+    if us_no_forward is not None:
+        status, message = _finalize_pass_or_not_verified(us_no_forward, evidence_availability,
+            "Verified absence of comparable EPS-based P/E valuation; descriptive broker forecasts are not target-price inputs.")
+        return [_build_check(check_id="valuation.us_no_comparable_forecast.not_applicable",
+            category="pe_valuation", file_path=file_path,
+            json_pointer=make_json_pointer("dashboard", "usFiscalResearch"),
+            expected="no comparable EPS-based valuation claimed", actual="not_applicable",
+            status=status, message=message, source_ids=us_no_forward, tolerance=val_tol,
+            node_for_hash=dashboard["usFiscalResearch"])]
     checks: list[dict[str, Any]] = []
     if not candidate_locations:
         checks.append(
