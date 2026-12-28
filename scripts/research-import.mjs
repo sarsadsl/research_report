@@ -7,6 +7,8 @@ import { runVerifyCommand } from "./research-certificate.mjs";
 import {
   buildRunMetadata,
   extractWranglerRows,
+  micronSourceCollisionSql,
+  assertMicronSourceCollisionReadback,
   parseImportArgs,
   requireRemoteCertificate,
   runRecordSql,
@@ -71,6 +73,13 @@ function runWrangler(args, spawnOptions = {}) {
 if (options.applyMigrations) {
   console.log(`Applying pending D1 migrations (${options.target})`);
   runWrangler(["d1", "migrations", "apply", database, mode], { stdio: "inherit", encoding: undefined });
+}
+
+const micronCollisionQuery=micronSourceCollisionSql(pkg);
+if (micronCollisionQuery) {
+  const readback=runWrangler(["d1","execute",database,mode,"--json",`--command=${micronCollisionQuery}`]);
+  assertMicronSourceCollisionReadback(extractWranglerRows(readback.stdout));
+  console.log("MU stable official source ID ownership verified: 20 exact IDs, zero cross-company collisions.");
 }
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "research-import-"));

@@ -71,3 +71,55 @@ class USCitedPageScopeTests(unittest.TestCase):
    if mutation=='page':
     r=next(x for x in a['actuals'] if x['period']=='2023Q1');r['epsCalculation']['numerator']['location']='PDF p99, fake'
    with self.assertRaises(GeminiReviewError):f(a,b)
+
+ def test_exact_q4_redundant_corroboration_only(self):
+  import copy
+  p,e,f=self.fixture()
+  method='Primary additive Q4 GAAP flows = fiscal-year 10-K amounts less the Q3 10-Q reported nine-month amounts; independently corroborated by the sum of Q1, Q2 and Q3 standalone 10-Q quarter flows. The Q4 issuer deck directly reports GAAP diluted EPS and weighted-average diluted shares.'
+  p['claims']=[]
+  for y in (2023,2024,2025):
+   row=next(x for x in p['actuals'] if x['period']==f'{y}Q4');yy=str(y)[2:]
+   ids=row['sourceIds']+[f'micron-fy{yy}q1-filing',f'micron-fy{yy}q2-filing']
+   claim=f'mu-{y}q4-issuer';row['sourceIds']=ids;row['claimIds']=[claim]
+   p['claims'].append(dict(id=claim,evidenceClass='official',sourceIds=ids,method=method))
+  result=f(p,e);self.assertEqual(len(result),20)
+  for mutation in ('one_extra','unknown','unrelated','claim_scope','claim_method','raw_hash','actual_page'):
+   a,b=copy.deepcopy(p),copy.deepcopy(e)
+   row=next(x for x in a['actuals'] if x['period']=='2025Q4')
+   claim=next(x for x in a['claims'] if x['id']=='mu-2025q4-issuer')
+   if mutation=='one_extra':row['sourceIds'].pop();claim['sourceIds']=row['sourceIds']
+   if mutation=='unknown':row['sourceIds'].append('micron-fy26q2-filing');claim['sourceIds']=row['sourceIds']
+   if mutation=='unrelated':next(x for x in a['actuals'] if x['period']=='2025Q2')['sourceIds'].append('micron-fy25q1-filing')
+   if mutation=='claim_scope':claim['sourceIds']=[]
+   if mutation=='claim_method':claim['method']='unsupported'
+   if mutation=='raw_hash':next(x for x in b if x['id']=='micron-fy25q1-filing')['fileSha256']='0'*64
+   if mutation=='actual_page':next(x for x in a['actuals'] if x['period']=='2025Q1')['epsCalculation']['numerator']['location']='PDF p99, fake'
+   with self.assertRaises(GeminiReviewError,msg=mutation):f(a,b)
+
+ def test_q4_compaction_only_exact_claim_slot_and_verified_literal_ranges(self):
+  import copy,hashlib
+  from verification.micron_review_context import compact_micron_q4_claim_group
+  h=lambda x:hashlib.sha256(x.encode()).hexdigest()
+  method='Primary additive Q4 GAAP flows = fiscal-year 10-K amounts less the Q3 10-Q reported nine-month amounts; independently corroborated by the sum of Q1, Q2 and Q3 standalone 10-Q quarter flows. The Q4 issuer deck directly reports GAAP diluted EPS and weighted-average diluted shares.'
+  ids=['mu-2024q4-issuer','mu-2025q1-issuer','mu-2025q2-issuer','mu-2025q3-issuer','mu-2025q4-issuer']
+  raw='[Page 5]\nExact period\nOriginal row A\nOmitted line\nOriginal row B\n'
+  ranges=[[0,raw.index('Omitted')],[raw.index('Original row B'),len(raw)]]
+  compact=''.join(raw[a:b] for a,b in ranges)
+  pin={'fileSha256':'a'*64,'citedExcerptSha256':h(raw),'ranges':ranges,'compactSha256':h(compact)}
+  source={'id':'component-source','fileSha256':'a'*64,'citedExcerptSha256':h(raw),'excerpt':raw}
+  direct={'id':'direct-source','excerpt':'full evidence unchanged'}
+  unit={'scope':{'collections':['claims']},'packageSlice':{'claims':[{'id':i,'method':method if i.endswith('q4-issuer') else 'direct','sourceIds':['component-source'] if i.endswith('q4-issuer') else ['direct-source']} for i in ids]},'reportSections':[],'sourceEvidence':[source,direct]}
+  with patch('verification.micron_review_context._Q4_CORROBORATION_COMPACT_PINS',{'component-source':pin}):
+   result=compact_micron_q4_claim_group(unit)
+   self.assertEqual(result['sourceEvidence'][0]['excerpt'],compact)
+   self.assertEqual(result['sourceEvidence'][0]['originalCitedExcerptSha256'],h(raw))
+   self.assertEqual(result['sourceEvidence'][1],direct)
+   self.assertEqual(unit['sourceEvidence'][0]['excerpt'],raw)
+   bad=copy.deepcopy(unit);bad['packageSlice']['claims'].pop()
+   self.assertIsNone(compact_micron_q4_claim_group(bad))
+   bad=copy.deepcopy(unit);bad['sourceEvidence'][0]['fileSha256']='b'*64
+   with self.assertRaises(GeminiReviewError):compact_micron_q4_claim_group(bad)
+   bad=copy.deepcopy(unit);bad['sourceEvidence'][0]['excerpt']+='tamper'
+   with self.assertRaises(GeminiReviewError):compact_micron_q4_claim_group(bad)
+   bad=copy.deepcopy(unit);bad['packageSlice']['claims'][1]['sourceIds'].append('component-source')
+   with self.assertRaises(GeminiReviewError):compact_micron_q4_claim_group(bad)

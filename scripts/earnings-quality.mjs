@@ -177,11 +177,33 @@ export function canReleasePartialEarningsQuality(pkg, outcome) {
     l2.claimIds?.includes(claim.id) && row.claimIds?.includes(claim.id);
 }
 
+// US-specific source-bound earnings-quality disclosure, not a synthetic TW
+// EQ-01 audit or a normalized-EPS claim. research-lib independently enforces
+// exact issuer fact/source pins and full US fiscal profile validation.
+function hasMicronUsPartialEarningsQuality(pkg) {
+  const u=pkg.dashboard?.usFiscalResearch, f=u?.issuerFacts, n=f?.nonOperating;
+  const issuer=pkg.sources?.find(s=>s.id==="micron-fy27q1-issuer" && s.evidenceClass==="official");
+  const remarks=pkg.sources?.find(s=>s.id==="micron-fy27q1-remarks" && s.evidenceClass==="official");
+  return pkg.company?.slug==="mu" && pkg.company?.ticker==="MU" &&
+    pkg.company?.market==="NASDAQ" && pkg.company?.currency==="USD" &&
+    !pkg.dashboard?.micronPrivatePreview && u?.scope==="US-GAAP-fiscal-quarters" &&
+    f?.period==="2027Q1" && f?.currency==="USD" && f?.amountScale==="million" &&
+    n?.status==="PARTIAL_NO_NORMALIZED_EPS" &&
+    ["interestIncome","otherNonOperatingNet","pretaxIncome","equityInvestmentAdjustment",
+      "shareBasedCompensationAdjustment","estimatedTaxAdjustment"].every(k=>isNumber(n[k])) &&
+    Object.keys(n).length===7 && n.pretaxIncome!==0 &&
+    typeof f.locators?.nonOperating==="string" && f.locators.nonOperating.includes("not fully penetrated") &&
+    Array.isArray(u.sourceIds) && u.sourceIds.length===2 &&
+    u.sourceIds.includes(issuer?.id) && u.sourceIds.includes(remarks?.id) &&
+    issuer?.notes?.includes("1f811f2a246899eb6a9a7fc2d0f60391a08db22b806f681b33f73e516d43e52e") &&
+    remarks?.notes?.includes("73dabf49c126aa2dccb37d1441842459bfb6eb35c16f2aba2e898d3da7f0c32e");
+}
+
 export function validateEarningsQuality(pkg, manifest, errors) {
   const eq = pkg.earningsQuality;
   const mustReview = manifest.output.fullReport && pkg.report.status === "published" && (pkg.asOfDate >= EQ01_EFFECTIVE_DATE || (pkg.report.publishedAt ?? "") >= EQ01_EFFECTIVE_DATE);
   if (!eq) {
-    if (mustReview) errors.push("EQ-01: published full report requires earningsQuality for asOfDate >= " + EQ01_EFFECTIVE_DATE);
+    if (mustReview && !hasMicronUsPartialEarningsQuality(pkg)) errors.push("EQ-01: published full report requires earningsQuality for asOfDate >= " + EQ01_EFFECTIVE_DATE);
     return;
   }
   const prefix = "EQ-01";
