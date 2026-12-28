@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { checkProduction } from "./research-release.mjs";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
 import { expectedReportPages, hashFiles, parseDeployment, treeFiles } from "./research-publish.mjs";
 import { assertSingleReportPaths, classifyPush, isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
@@ -334,4 +336,67 @@ test("Cloudflare workflow keeps signature and remote steps gated by classifier o
   assert.match(byStep("Validate, build, QC, import and deploy"),/if: steps\.scope\.outputs\.publish == 'true'/);
   assert.match(byStep("Deploy withdrawal without touching D1"),/if: steps\.scope\.outputs\.withdraw == 'true'/);
   assert.match(byStep("Generate Wrangler config"),/if: steps\.scope\.outputs\.publish == 'true' \|\| steps\.scope\.outputs\.withdraw == 'true'/);
+});
+
+
+test("production readback tolerates slow archive index but keeps exact report hash and bounded deadline", async () => {
+  const body = "synthetic signed report";
+  const hash = createHash("sha256").update(body).digest("hex");
+  let time = 0;
+  const timeouts = [];
+  const result = await checkProduction("test-1234", hash, {
+    now: () => time, sleep: async ms => { time += ms; },
+    timeoutSignal: ms => { timeouts.push(ms); return { budget: ms }; },
+    fetchImpl: async (url, { signal, cache }) => {
+      assert.equal(cache,"no-store");
+      if (url.endsWith("/research")) {
+        assert.ok(signal.budget >= 16_638);
+        time += 16_638;
+        return new Response('<a href="/research/test-1234">Report</a>');
+      }
+      return new Response(body);
+    },
+  });
+  assert.equal(result.reportHash, hash);
+  assert.deepEqual(timeouts,[45_000,45_000]);
+});
+
+test("production readback exhausts its 120 second budget without accepting wrong HTML", async () => {
+  const hash = createHash("sha256").update("correct").digest("hex");
+  let time = 0;
+  const timeouts = [];
+  await assert.rejects(checkProduction("test-1234", hash, {
+    now: () => time, sleep: async ms => { time += ms; },
+    timeoutSignal: ms => { timeouts.push(ms); return { budget: ms }; },
+    fetchImpl: async (url, { signal }) => {
+      if (url.endsWith("/research")) {
+        time += signal.budget;
+        return new Response('<a href="/research/test-1234">Report</a>');
+      }
+      return new Response("wrong");
+    },
+  }), /Production report hash or archive listing could not be verified/);
+  assert.equal(time,120_000);
+  assert.deepEqual(timeouts,[45_000,45_000,45_000,45_000,20_000,20_000]);
+});
+
+test("production readback retries a timeout but never accepts an absent archive listing", async () => {
+  const body = "signed report";
+  const hash = createHash("sha256").update(body).digest("hex");
+  let time = 0, indexCalls = 0;
+  await assert.rejects(checkProduction("test-1234",hash,{
+    now: () => time, sleep: async ms => { time += ms; },
+    timeoutSignal: ms => ({budget: ms}),
+    fetchImpl: async (url,{signal}) => {
+      if (url.endsWith("/research")) {
+        indexCalls++;
+        time += signal.budget;
+        if (indexCalls === 1) throw new DOMException("synthetic timeout", "TimeoutError");
+        return new Response('<a href="/research/other-9999">Other report</a>');
+      }
+      return new Response(body);
+    },
+  }), /Production report hash or archive listing could not be verified/);
+  assert.equal(indexCalls,3);
+  assert.equal(time,120_000);
 });
