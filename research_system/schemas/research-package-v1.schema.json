@@ -190,7 +190,7 @@
           }
         },
         "monthlyRevenue": {
-          "type": "object",
+          "type": ["object", "null"],
           "additionalProperties": false,
           "required": [
             "focusYear",
@@ -217,6 +217,16 @@
             "historyStartYear": {"type":"integer","minimum":1900},
             "reportedCumulative": {"type":"number"},
             "reportedCumulativeYoy": {"type":"number"}
+          }
+        },
+        "quarterlyRevenue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "sourceIds", "unitLabel"],
+          "properties": {
+            "reason": {"type": "string", "minLength": 10},
+            "sourceIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+            "unitLabel": {"const": "USD million"}
           }
         },
         "cagrCards": {
@@ -1356,6 +1366,10 @@
               "minLength": 1
             }
           }
+        },
+        "sourcePrecision": {
+          "const": "issuer-rounded-millions-v1",
+          "description": "Issuer source presents both numerator and shares rounded to integer millions. Reviewed source catalog required."
         },
         "roundingDecimals": {
           "type": "integer",

@@ -1,5 +1,6 @@
 
 // Public outputs have no access to verifier-only evidence. New hosts require an explicit code review.
+import { MICRON_ISSUER_FY27Q1 } from "./micron-issuer-precision.mjs";
 const publicHosts = new Set([
   "mops.twse.com.tw", "mopsov.twse.com.tw", "openapi.twse.com.tw",
   "www.twse.com.tw", "doc.twse.com.tw", "www.saa-symtek.com", "saa-symtek.com",
@@ -218,7 +219,7 @@ export function assertPublicResearch(pkg) {
     let url;
     try { url=new URL(s.url); } catch {}
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
-        !(publicHosts.has(url.hostname.toLowerCase()) || s.url === "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O" ||
+        !((pkg.company?.slug === "micron-mu" && pkg.company?.ticker === "MU" && pkg.company?.market === "NASDAQ" && s.id === MICRON_ISSUER_FY27Q1.id && s.url === MICRON_ISSUER_FY27Q1.url) || publicHosts.has(url.hostname.toLowerCase()) || s.url === "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O" ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url) ||

@@ -1,4 +1,5 @@
 import {validateBrokerStudy} from "./broker-study-display.mjs";
+import { MICRON_ISSUER_FY27Q1 } from "./micron-issuer-precision.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -249,7 +250,7 @@ function validateDomain(manifest, pkg, errors) {
     }
   }
   const monthlyConfig = dashboard.monthlyRevenue;
-  if (monthlyConfig.historyStartYear !== undefined) {
+  if (monthlyConfig?.historyStartYear !== undefined) {
     const start = monthlyConfig.historyStartYear, end = monthlyConfig.focusYear;
     if (!Number.isInteger(start) || start > end || end - start > 20) errors.push("monthlyRevenue: invalid historical start year");
     else {
@@ -260,8 +261,12 @@ function validateDomain(manifest, pkg, errors) {
       if (missing.length) errors.push(`monthlyRevenue: missing official historical periods ${missing.join(", ")}`);
     }
   }
-  if (!pkg.monthlyRevenue.some((row) => row.year === dashboard.monthlyRevenue.focusYear)) {
-    errors.push(`dashboard: missing monthly revenue for ${dashboard.monthlyRevenue.focusYear}`);
+  if (dashboard.monthlyRevenue === null) {
+    const q = dashboard.quarterlyRevenue;
+    const official = pkg.sources.find(s => s.id === MICRON_ISSUER_FY27Q1.id);
+    if (pkg.company.slug !== "micron-mu" || pkg.company.market !== "NASDAQ" || pkg.company.ticker !== "MU" || pkg.company.currency !== "USD" || !q || q.unitLabel !== "USD million" || pkg.monthlyRevenue.length !== 0 || q.sourceIds.length !== 1 || q.sourceIds[0] !== MICRON_ISSUER_FY27Q1.id || official?.url !== MICRON_ISSUER_FY27Q1.url || official?.evidenceClass !== "official" || !official.notes?.includes(MICRON_ISSUER_FY27Q1.sha256) || !pkg.actuals.some(r => r.quarter && Number.isFinite(r.revenue) && r.evidenceClass === "official")) errors.push("dashboard: invalid source-bound quarterly-only revenue disclosure");
+  } else if (dashboard.quarterlyRevenue || !pkg.monthlyRevenue.some((row) => row.year === dashboard.monthlyRevenue.focusYear)) {
+    errors.push(`dashboard: missing monthly revenue for ${dashboard.monthlyRevenue.focusYear ?? "unknown"}`);
   }
   for (const card of dashboard.cagrCards) {
     const target = pkg.forecasts.find((row) => row.fiscalYear === card.targetYear && row.scenario === dashboard.forecastScenario);

@@ -1,0 +1,319 @@
+{
+  "manifest": {
+    "schemaVersion": "1.0.0",
+    "ticker": "MU",
+    "market": "NASDAQ",
+    "slug": "micron-mu",
+    "reportVersion": "1.0.0",
+    "output": {
+      "dashboard": true,
+      "fullReport": true,
+      "standalone": true
+    },
+    "quality": {
+      "checkOverflow": true,
+      "checkOverlap": true,
+      "checkSources": true,
+      "desktopTest": true,
+      "mobileTest": true,
+      "offlineStandaloneTest": true
+    }
+  },
+  "researchPackage": {
+    "schemaVersion": "1.0.0",
+    "packageVersion": "1.0.0",
+    "asOfDate": "2026-12-25",
+    "company": {
+      "id": "micron-mu",
+      "ticker": "MU",
+      "name": "Micron Technology",
+      "slug": "micron-mu",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "industry": "Semiconductors"
+    },
+    "report": {
+      "id": "micron-test-fixture",
+      "title": "Public issuer facts fixture",
+      "slug": "micron-mu",
+      "status": "draft",
+      "visibility": "unlisted",
+      "version": "1.0.0",
+      "summary": "Test-only. Not a research report.",
+      "thesis": "Quarterly disclosure precision fixture."
+    },
+    "thesis": {
+      "summary": "Test-only.",
+      "coreChain": [
+        "Public issuer facts"
+      ],
+      "claimIds": [
+        "fixture-2026q1-claim",
+        "fixture-2026q4-claim",
+        "fixture-2027q1-claim"
+      ]
+    },
+    "dashboard": {
+      "currentView": "Test fixture only.",
+      "verificationChain": [
+        "Source pin"
+      ],
+      "conclusion": "No investment conclusion.",
+      "forecastScenario": "public-disclosures-only",
+      "headlineForecastYears": [],
+      "focusMetric": {
+        "field": "eps",
+        "label": "Diluted EPS"
+      },
+      "monthlyRevenue": null,
+      "quarterlyRevenue": {
+        "reason": "Quarterly disclosure only.",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "unitLabel": "USD million"
+      },
+      "cagrCards": [],
+      "estimateNote": "No forecasts."
+    },
+    "actuals": [
+      {
+        "id": "fixture-2026q1",
+        "period": "2026Q1",
+        "fiscalYear": 2026,
+        "quarter": 1,
+        "currency": "USD",
+        "scale": "million",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "claimIds": [
+          "fixture-2026q1-claim"
+        ],
+        "revenue": 13643,
+        "grossProfit": 7646,
+        "grossMargin": 56.0434,
+        "operatingIncome": 6136,
+        "operatingMargin": 44.9754,
+        "netIncome": 5240,
+        "netMargin": 38.408,
+        "eps": 4.6,
+        "epsCalculation": {
+          "basis": "diluted",
+          "accountingBasis": "US GAAP consolidated",
+          "sourcePrecision": "issuer-rounded-millions-v1",
+          "numerator": {
+            "kind": "dilutedProfitForEPS",
+            "value": 5240,
+            "currency": "USD",
+            "scale": "million",
+            "label": "Net income",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "denominator": {
+            "kind": "weightedAverageDilutedShares",
+            "value": 1138,
+            "scale": "million",
+            "label": "Weighted diluted shares",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "roundingDecimals": 2,
+          "roundingMode": "half-up"
+        }
+      },
+      {
+        "id": "fixture-2026q4",
+        "period": "2026Q4",
+        "fiscalYear": 2026,
+        "quarter": 4,
+        "currency": "USD",
+        "scale": "million",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "claimIds": [
+          "fixture-2026q4-claim"
+        ],
+        "revenue": 54229,
+        "grossProfit": 47047,
+        "grossMargin": 86.7562,
+        "operatingIncome": 43751,
+        "operatingMargin": 80.6782,
+        "netIncome": 37701,
+        "netMargin": 69.5218,
+        "eps": 32.87,
+        "epsCalculation": {
+          "basis": "diluted",
+          "accountingBasis": "US GAAP consolidated",
+          "sourcePrecision": "issuer-rounded-millions-v1",
+          "numerator": {
+            "kind": "dilutedProfitForEPS",
+            "value": 37701,
+            "currency": "USD",
+            "scale": "million",
+            "label": "Net income",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "denominator": {
+            "kind": "weightedAverageDilutedShares",
+            "value": 1147,
+            "scale": "million",
+            "label": "Weighted diluted shares",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "roundingDecimals": 2,
+          "roundingMode": "half-up"
+        }
+      },
+      {
+        "id": "fixture-2027q1",
+        "period": "2027Q1",
+        "fiscalYear": 2027,
+        "quarter": 1,
+        "currency": "USD",
+        "scale": "million",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "claimIds": [
+          "fixture-2027q1-claim"
+        ],
+        "revenue": 63613,
+        "grossProfit": 55165,
+        "grossMargin": 86.7197,
+        "operatingIncome": 52763,
+        "operatingMargin": 82.9437,
+        "netIncome": 47211,
+        "netMargin": 74.216,
+        "eps": 41.19,
+        "epsCalculation": {
+          "basis": "diluted",
+          "accountingBasis": "US GAAP consolidated",
+          "sourcePrecision": "issuer-rounded-millions-v1",
+          "numerator": {
+            "kind": "dilutedProfitForEPS",
+            "value": 47211,
+            "currency": "USD",
+            "scale": "million",
+            "label": "Net income",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "denominator": {
+            "kind": "weightedAverageDilutedShares",
+            "value": 1146,
+            "scale": "million",
+            "label": "Weighted diluted shares",
+            "sourceId": "micron-fy27q1-issuer",
+            "location": "Public statement of operations"
+          },
+          "roundingDecimals": 2,
+          "roundingMode": "half-up"
+        }
+      }
+    ],
+    "monthlyRevenue": [],
+    "segments": [],
+    "forecasts": [],
+    "capacity": [],
+    "catalysts": [],
+    "risks": [],
+    "signalRules": [],
+    "signalSnapshots": [],
+    "sections": [
+      {
+        "id": "fixture-actual",
+        "type": "financial-table",
+        "title": "Quarterly issuer facts",
+        "sortOrder": 1,
+        "payloadRefs": [
+          "actuals"
+        ],
+        "showSources": true
+      },
+      {
+        "id": "fixture-chart",
+        "type": "bar-chart",
+        "title": "Fiscal quarters",
+        "sortOrder": 2,
+        "payloadRefs": [
+          "actuals"
+        ],
+        "showSources": true
+      }
+    ],
+    "sources": [
+      {
+        "id": "micron-fy27q1-issuer",
+        "evidenceClass": "official",
+        "provider": "Micron Technology, Inc.",
+        "title": "Public fiscal Q1 2027 issuer release",
+        "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+        "publishedDate": "2026-12-17",
+        "accessedDate": "2026-12-25",
+        "coveredPeriods": [
+          "2026Q1",
+          "2026Q4",
+          "2027Q1"
+        ],
+        "confidence": "high",
+        "notes": "Public original SHA-256 1f811f2a246899eb6a9a7fc2d0f60391a08db22b806f681b33f73e516d43e52e"
+      }
+    ],
+    "claims": [
+      {
+        "id": "fixture-2026q1-claim",
+        "text": "2026Q1: public issuer diluted EPS 4.6.",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "inputClaimIds": [],
+        "method": "Public issuer release",
+        "confidence": "high"
+      },
+      {
+        "id": "fixture-2026q4-claim",
+        "text": "2026Q4: public issuer diluted EPS 32.87.",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "inputClaimIds": [],
+        "method": "Public issuer release",
+        "confidence": "high"
+      },
+      {
+        "id": "fixture-2027q1-claim",
+        "text": "2027Q1: public issuer diluted EPS 41.19.",
+        "evidenceClass": "official",
+        "sourceIds": [
+          "micron-fy27q1-issuer"
+        ],
+        "inputClaimIds": [],
+        "method": "Public issuer release",
+        "confidence": "high"
+      }
+    ]
+  },
+  "profiles": {
+    "schemaVersion": "1.0.0",
+    "profiles": {
+      "full-research": {
+        "kind": "generated",
+        "output": "public/research/reports/micron-mu-fixture.html",
+        "sections": [
+          "package-sections"
+        ],
+        "expectedPages": 2
+      }
+    }
+  }
+}
