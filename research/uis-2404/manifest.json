@@ -3,7 +3,7 @@
   "ticker": "2404",
   "market": "TWSE",
   "slug": "uis-2404",
-  "reportVersion": "1.0.0",
+  "reportVersion": "1.0.1",
   "output": {
     "dashboard": true,
     "fullReport": true,

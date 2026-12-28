@@ -9,14 +9,14 @@
     "description": "公司主要承攬自來水、儀控、冷凍空調、無塵室及無菌室安裝工程，並從事相關設備買賣製造；另涵蓋交通控制、電腦監控、環境監測及電力工程。"
   },
   "dashboard": {
-    "currentView": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。2027F 歷史券商預估參見估值情境矩陣，非最新共識。",
+    "currentView": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。月報銜接差（千元）：9月累計＋10月收入83,639,100，公告83,682,996（＋43,896）；10月累計＋11月收入92,778,639，公告92,858,377（＋79,738）。原因未明，保留原列。 2023-10原表備註稱年減逾50%，與數值年減12.87%、累計年增54.81%矛盾；保留原表，不採備註定量或歸因。",
     "verificationChain": [
       "官方財報與同期間 EPS 重算",
       "券商來源獨立核對與匿名統計",
       "未核實資料明確揭露",
       "整體獨立審查及發布驗收另行進行"
     ],
-    "conclusion": "券商預估與情境矩陣僅供研究參考，並非目標價。",
+    "conclusion": "券商預估與情境矩陣僅供研究參考，並非目標價，不構成投資建議。",
     "forecastScenario": "public-disclosures-only",
     "headlineForecastYears": [],
     "focusMetric": {
@@ -27,10 +27,13 @@
       "focusYear": 2026,
       "cumulativeThroughMonth": 11,
       "unitDivisor": 1000,
-      "unitLabel": "新台幣百萬元"
+      "unitLabel": "新台幣百萬元",
+      "historyStartYear": 2023,
+      "reportedCumulative": 92858377,
+      "reportedCumulativeYoy": 57.92
     },
     "cagrCards": [],
-    "estimateNote": "2027F 歷史券商預估參見估值情境矩陣，非最新共識。 業外加分項未完整核實，未推算正常化EPS。 2026年前三季法定財報營收73,906,717千元（uis-2026q3 PDF p.6），十月公告9,776,280千元、十一月公告9,095,643千元（official-monthly-twse），跨來源直接加總為92,778,640千元；證交所前11月公告累計92,858,377千元，差79,737千元，為公告累計的0.086%（以前三季法定營收為分母則0.108%），原因未確認。在1%容許值內但兩來源分別保留，不強制配平，不直接用跨來源加總推算第四季營收。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 2026Q3分類表尾差（uis-2026q3 PDF p.26、p.42）：產品服務線建造工程27,505,238、勞務及設計5,890、銷貨26,641千元；營運部門工程及整合27,505,237、維護及設計5,891、其他26,641千元；前兩項各差1千元，總營收均27,537,769千元。兩分類各依原表計算占比，不混用。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2024FY營業利益率：兩份年度財報p.9原列15%，6,860,358÷47,421,600=14.4667%。",
+    "estimateNote": "2027F 歷史券商預估參見估值情境矩陣，非最新共識。 業外加分項未完整核實，未推算正常化EPS。 2026年前三季法定財報營收73,906,717千元（uis-2026q3 PDF p.6），十月公告9,776,280千元、十一月公告9,095,643千元（official-monthly-twse），跨來源直接加總為92,778,640千元；證交所前11月公告累計92,858,377千元，差79,737千元，為公告累計的0.086%（以前三季法定營收為分母則0.108%），原因未確認。在1%容許值內但兩來源分別保留，不強制配平，不直接用跨來源加總推算第四季營收。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 2026Q3分類表尾差（uis-2026q3 PDF p.26、p.42）：產品服務線建造工程27,505,238、勞務及設計5,890、銷貨26,641千元；營運部門工程及整合27,505,237、維護及設計5,891、其他26,641千元；前兩項各差1千元，總營收均27,537,769千元。兩分類各依原表計算占比，不混用。 營益率原列／重算：2023FY 9%／6,061,509÷68,889,680＝8.7989%（2023、2024FY p.9）；2024FY 15%／6,860,358÷47,421,600＝14.4667%（2024、2025FY p.9）。分析採金額重算，原列整數比率另保留。",
     "brokerStudy": {
       "asOf": "2026-12-23",
       "latestFinancialRelease": "2026-11-12",
@@ -550,6 +553,123 @@
       "companyId": "uis-2404"
     },
     {
+      "id": "uis-2404-actual-2023q1",
+      "period": "2023Q1",
+      "fiscalYear": 2023,
+      "quarter": 1,
+      "revenue": 15570.981,
+      "grossProfit": 1810.258,
+      "grossMargin": 11.6258,
+      "operatingIncome": 1474.914,
+      "operatingMargin": 9.4722,
+      "netIncome": 1127.112,
+      "netMargin": 7.2385,
+      "eps": 6.01,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1127112,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2023Q1; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2023Q1; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "netIncomeBasis": "parentOrdinary",
+      "companyId": "uis-2404"
+    },
+    {
+      "id": "uis-2404-actual-2023q2",
+      "period": "2023Q2",
+      "fiscalYear": 2023,
+      "quarter": 2,
+      "revenue": 17620.338,
+      "grossProfit": 1965.636,
+      "grossMargin": 11.1555,
+      "operatingIncome": 1561.97,
+      "operatingMargin": 8.8646,
+      "netIncome": 1237.43,
+      "netMargin": 7.0227,
+      "eps": 6.6,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1237430,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2023Q2; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2023Q2; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "netIncomeBasis": "parentOrdinary",
+      "companyId": "uis-2404"
+    },
+    {
+      "id": "uis-2404-actual-2023q3",
+      "period": "2023Q3",
+      "fiscalYear": 2023,
+      "quarter": 3,
+      "revenue": 17546.418,
+      "grossProfit": 1783.216,
+      "grossMargin": 10.1628,
+      "operatingIncome": 1383.832,
+      "operatingMargin": 7.8867,
+      "netIncome": 1306.993,
+      "netMargin": 7.4488,
+      "eps": 6.97,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1306993,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-3",
+          "location": "113-3.pdf PDF p.28; 2023Q3; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-3",
+          "location": "113-3.pdf PDF p.28; 2023Q3; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "netIncomeBasis": "parentOrdinary",
+      "companyId": "uis-2404"
+    },
+    {
       "id": "uis-2404-actual-2024fy",
       "period": "2024FY",
       "fiscalYear": 2024,
@@ -581,6 +701,84 @@
           "label": "基本每股盈餘之普通股加權平均股數（千股）",
           "sourceId": "uis-2404-uis-2024fy",
           "location": "PDF p.47; 2024FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "netIncomeBasis": "parentOrdinary",
+      "companyId": "uis-2404"
+    },
+    {
+      "id": "uis-2404-actual-2024q1",
+      "period": "2024Q1",
+      "fiscalYear": 2024,
+      "quarter": 1,
+      "revenue": 12253.85,
+      "grossProfit": 1532.998,
+      "grossMargin": 12.5103,
+      "operatingIncome": 1190.46,
+      "operatingMargin": 9.715,
+      "netIncome": 1273.769,
+      "netMargin": 10.3948,
+      "eps": 6.79,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1273769,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2024Q1; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2024Q1; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "netIncomeBasis": "parentOrdinary",
+      "companyId": "uis-2404"
+    },
+    {
+      "id": "uis-2404-actual-2024q2",
+      "period": "2024Q2",
+      "fiscalYear": 2024,
+      "quarter": 2,
+      "revenue": 11371.299,
+      "grossProfit": 1525.551,
+      "grossMargin": 13.4158,
+      "operatingIncome": 1207.827,
+      "operatingMargin": 10.6217,
+      "netIncome": 1192.723,
+      "netMargin": 10.4889,
+      "eps": 6.36,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1192723,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2024Q2; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2024Q2; basic-EPS note column 1"
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
@@ -765,8 +963,8 @@
           "value": 3037570,
           "scale": "thousand",
           "label": "歸屬於母公司普通股股東之本期淨利",
-          "sourceId": "uis-2404-uis-2025q3",
-          "location": "PDF p.26; 2025Q3; basic-EPS note column 1",
+          "sourceId": "uis-2404-uis-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2",
           "currency": "TWD"
         },
         "denominator": {
@@ -774,8 +972,8 @@
           "value": 188587,
           "scale": "thousand",
           "label": "基本每股盈餘之普通股加權平均股數（千股）",
-          "sourceId": "uis-2404-uis-2025q3",
-          "location": "PDF p.26; 2025Q3; basic-EPS note column 1"
+          "sourceId": "uis-2404-uis-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2"
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
@@ -903,6 +1101,328 @@
   ],
   "monthlyRevenue": [
     {
+      "year": 2023,
+      "month": 1,
+      "revenue": 4504667,
+      "mom": -36.44,
+      "yoy": 113.12
+    },
+    {
+      "year": 2023,
+      "month": 2,
+      "revenue": 4731647,
+      "mom": 5.03,
+      "yoy": 171.3
+    },
+    {
+      "year": 2023,
+      "month": 3,
+      "revenue": 6334667,
+      "mom": 33.87,
+      "yoy": 227.39
+    },
+    {
+      "year": 2023,
+      "month": 4,
+      "revenue": 5958846,
+      "mom": -5.93,
+      "yoy": 166.38
+    },
+    {
+      "year": 2023,
+      "month": 5,
+      "revenue": 7081612,
+      "mom": 18.84,
+      "yoy": 69.58
+    },
+    {
+      "year": 2023,
+      "month": 6,
+      "revenue": 4579880,
+      "mom": -35.32,
+      "yoy": 27.29
+    },
+    {
+      "year": 2023,
+      "month": 7,
+      "revenue": 4194839,
+      "mom": -8.4,
+      "yoy": 16.58
+    },
+    {
+      "year": 2023,
+      "month": 8,
+      "revenue": 3746251,
+      "mom": -10.69,
+      "yoy": -28.86
+    },
+    {
+      "year": 2023,
+      "month": 9,
+      "revenue": 9605328,
+      "mom": 156.39,
+      "yoy": 86.6
+    },
+    {
+      "year": 2023,
+      "month": 10,
+      "revenue": 5895855,
+      "mom": -38.61,
+      "yoy": -12.87
+    },
+    {
+      "year": 2023,
+      "month": 11,
+      "revenue": 6312249,
+      "mom": 7.06,
+      "yoy": 39.32
+    },
+    {
+      "year": 2023,
+      "month": 12,
+      "revenue": 5943839,
+      "mom": -5.83,
+      "yoy": -16.13
+    },
+    {
+      "year": 2024,
+      "month": 1,
+      "revenue": 4461588,
+      "mom": -24.93,
+      "yoy": -0.95
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "revenue": 3216126,
+      "mom": -27.91,
+      "yoy": -32.02
+    },
+    {
+      "year": 2024,
+      "month": 3,
+      "revenue": 4576135,
+      "mom": 42.28,
+      "yoy": -27.76
+    },
+    {
+      "year": 2024,
+      "month": 4,
+      "revenue": 3738587,
+      "mom": -18.3,
+      "yoy": -37.25
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "revenue": 3891308,
+      "mom": 4.08,
+      "yoy": -45.05
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "revenue": 3741404,
+      "mom": -3.85,
+      "yoy": -18.3
+    },
+    {
+      "year": 2024,
+      "month": 7,
+      "revenue": 3994292,
+      "mom": 6.75,
+      "yoy": -4.78
+    },
+    {
+      "year": 2024,
+      "month": 8,
+      "revenue": 3573106,
+      "mom": -10.54,
+      "yoy": -4.62
+    },
+    {
+      "year": 2024,
+      "month": 9,
+      "revenue": 3586435,
+      "mom": 0.37,
+      "yoy": -62.66
+    },
+    {
+      "year": 2024,
+      "month": 10,
+      "revenue": 4001232,
+      "mom": 11.56,
+      "yoy": -32.13
+    },
+    {
+      "year": 2024,
+      "month": 11,
+      "revenue": 3490367,
+      "mom": -12.76,
+      "yoy": -44.7
+    },
+    {
+      "year": 2024,
+      "month": 12,
+      "revenue": 5151020,
+      "mom": 47.57,
+      "yoy": -13.33
+    },
+    {
+      "year": 2025,
+      "month": 1,
+      "revenue": 3792018,
+      "mom": -26.38,
+      "yoy": -15
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "revenue": 3890231,
+      "mom": 2.58,
+      "yoy": 20.96
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "revenue": 3835264,
+      "mom": -1.41,
+      "yoy": -16.18
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "revenue": 4008823,
+      "mom": 4.52,
+      "yoy": 7.22
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "revenue": 4982233,
+      "mom": 24.28,
+      "yoy": 28.03
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "revenue": 5794137,
+      "mom": 16.29,
+      "yoy": 54.86
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "revenue": 6072706,
+      "mom": 4.8,
+      "yoy": 52.03
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "revenue": 5905283,
+      "mom": -2.75,
+      "yoy": 65.27
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "revenue": 7257026,
+      "mom": 22.89,
+      "yoy": 102.34
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "revenue": 6266876,
+      "mom": -13.64,
+      "yoy": 56.62
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "revenue": 6994229,
+      "mom": 11.6,
+      "yoy": 100.38
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "revenue": 7279091,
+      "mom": 4.07,
+      "yoy": 41.31
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "revenue": 6025154,
+      "mom": -17.22,
+      "yoy": 58.89
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "revenue": 6570709,
+      "mom": 9.05,
+      "yoy": 68.9
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "revenue": 7692593,
+      "mom": 17.07,
+      "yoy": 100.57
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "revenue": 8106870,
+      "mom": 5.38,
+      "yoy": 102.22
+    },
+    {
+      "year": 2026,
+      "month": 5,
+      "revenue": 9217814,
+      "mom": 13.7,
+      "yoy": 85.01
+    },
+    {
+      "year": 2026,
+      "month": 6,
+      "revenue": 8743401,
+      "mom": -5.14,
+      "yoy": 50.9
+    },
+    {
+      "year": 2026,
+      "month": 7,
+      "revenue": 9945328,
+      "mom": 13.74,
+      "yoy": 63.77
+    },
+    {
+      "year": 2026,
+      "month": 8,
+      "revenue": 9392377,
+      "mom": -5.55,
+      "yoy": 59.05
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "revenue": 8168573,
+      "mom": -13.02,
+      "yoy": 12.56
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "revenue": 9776280,
+      "mom": 19.68,
+      "yoy": 55.99
+    },
+    {
       "year": 2026,
       "month": 11,
       "revenue": 9095643,
@@ -933,7 +1453,7 @@
     },
     {
       "title": "會計師查核／核閱範圍",
-      "impact": "民國一一五年第三季財報為核閱而非查核，保留結論之基礎：被投資公司同期財報未經會計師核閱，涉及當季及前三季權益法利益45,042及94,225千元；不據此任意扣減法定EPS。",
+      "impact": "2026/2025年9月底權益法投資826,654/821,716千元；Q3關聯損益45,042/50,269、9M94,225/104,693千元。被投資方財報未核閱，保留結論；可能調整，不預扣EPS。",
       "probability": "不推定",
       "status": "公開揭露",
       "notes": "依據公司財報，非投資評級。"
@@ -982,7 +1502,7 @@
       "summary": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。2027F 歷史券商預估參見估值情境矩陣，非最新共識。",
       "thesis": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。2027F 歷史券商預估參見估值情境矩陣，非最新共識。",
       "status": "published",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "htmlPath": "/research/reports/uis-2404.html",
       "pdfPath": null,
       "publishedAt": "2026-12-28"

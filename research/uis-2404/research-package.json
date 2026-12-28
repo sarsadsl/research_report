@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "packageVersion": "1.0.0",
-  "asOfDate": "2026-12-23",
+  "packageVersion": "1.0.1",
+  "asOfDate": "2026-12-28",
   "company": {
     "id": "uis-2404",
     "ticker": "2404",
@@ -19,7 +19,7 @@
     "thesis": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。2027F 歷史券商預估參見估值情境矩陣，非最新共識。",
     "status": "published",
     "visibility": "listed",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "publishedAt": "2026-12-28"
   },
   "thesis": {
@@ -36,14 +36,14 @@
     ]
   },
   "dashboard": {
-    "currentView": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。2027F 歷史券商預估參見估值情境矩陣，非最新共識。",
+    "currentView": "2026Q3 營收 27,537.769 百萬元、法定基本 EPS 24.19 元。月報銜接差（千元）：9月累計＋10月收入83,639,100，公告83,682,996（＋43,896）；10月累計＋11月收入92,778,639，公告92,858,377（＋79,738）。原因未明，保留原列。 2023-10原表備註稱年減逾50%，與數值年減12.87%、累計年增54.81%矛盾；保留原表，不採備註定量或歸因。",
     "verificationChain": [
       "官方財報與同期間 EPS 重算",
       "券商來源獨立核對與匿名統計",
       "未核實資料明確揭露",
       "整體獨立審查及發布驗收另行進行"
     ],
-    "conclusion": "券商預估與情境矩陣僅供研究參考，並非目標價。",
+    "conclusion": "券商預估與情境矩陣僅供研究參考，並非目標價，不構成投資建議。",
     "forecastScenario": "public-disclosures-only",
     "headlineForecastYears": [],
     "focusMetric": {
@@ -54,10 +54,13 @@
       "focusYear": 2026,
       "cumulativeThroughMonth": 11,
       "unitDivisor": 1000,
-      "unitLabel": "新台幣百萬元"
+      "unitLabel": "新台幣百萬元",
+      "historyStartYear": 2023,
+      "reportedCumulative": 92858377,
+      "reportedCumulativeYoy": 57.92
     },
     "cagrCards": [],
-    "estimateNote": "2027F 歷史券商預估參見估值情境矩陣，非最新共識。 業外加分項未完整核實，未推算正常化EPS。 2026年前三季法定財報營收73,906,717千元（uis-2026q3 PDF p.6），十月公告9,776,280千元、十一月公告9,095,643千元（official-monthly-twse），跨來源直接加總為92,778,640千元；證交所前11月公告累計92,858,377千元，差79,737千元，為公告累計的0.086%（以前三季法定營收為分母則0.108%），原因未確認。在1%容許值內但兩來源分別保留，不強制配平，不直接用跨來源加總推算第四季營收。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 2026Q3分類表尾差（uis-2026q3 PDF p.26、p.42）：產品服務線建造工程27,505,238、勞務及設計5,890、銷貨26,641千元；營運部門工程及整合27,505,237、維護及設計5,891、其他26,641千元；前兩項各差1千元，總營收均27,537,769千元。兩分類各依原表計算占比，不混用。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2024FY營業利益率：兩份年度財報p.9原列15%，6,860,358÷47,421,600=14.4667%。",
+    "estimateNote": "2027F 歷史券商預估參見估值情境矩陣，非最新共識。 業外加分項未完整核實，未推算正常化EPS。 2026年前三季法定財報營收73,906,717千元（uis-2026q3 PDF p.6），十月公告9,776,280千元、十一月公告9,095,643千元（official-monthly-twse），跨來源直接加總為92,778,640千元；證交所前11月公告累計92,858,377千元，差79,737千元，為公告累計的0.086%（以前三季法定營收為分母則0.108%），原因未確認。在1%容許值內但兩來源分別保留，不強制配平，不直接用跨來源加總推算第四季營收。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 2026Q3分類表尾差（uis-2026q3 PDF p.26、p.42）：產品服務線建造工程27,505,238、勞務及設計5,890、銷貨26,641千元；營運部門工程及整合27,505,237、維護及設計5,891、其他26,641千元；前兩項各差1千元，總營收均27,537,769千元。兩分類各依原表計算占比，不混用。 營益率原列／重算：2023FY 9%／6,061,509÷68,889,680＝8.7989%（2023、2024FY p.9）；2024FY 15%／6,860,358÷47,421,600＝14.4667%（2024、2025FY p.9）。分析採金額重算，原列整數比率另保留。",
     "brokerStudy": {
       "asOf": "2026-12-23",
       "latestFinancialRelease": "2026-11-12",
@@ -158,6 +161,150 @@
       "netIncomeBasis": "parentOrdinary"
     },
     {
+      "id": "uis-2404-actual-2023q1",
+      "period": "2023Q1",
+      "fiscalYear": 2023,
+      "quarter": 1,
+      "revenue": 15570.981,
+      "grossProfit": 1810.258,
+      "grossMargin": 11.6258,
+      "operatingIncome": 1474.914,
+      "operatingMargin": 9.4722,
+      "netIncome": 1127.112,
+      "netMargin": 7.2385,
+      "eps": 6.01,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1127112,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2023Q1; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2023Q1; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "claimIds": [
+        "uis-2404-eps-2023q1",
+        "uis-2404-bridge-2023q1"
+      ],
+      "netIncomeBasis": "parentOrdinary"
+    },
+    {
+      "id": "uis-2404-actual-2023q2",
+      "period": "2023Q2",
+      "fiscalYear": 2023,
+      "quarter": 2,
+      "revenue": 17620.338,
+      "grossProfit": 1965.636,
+      "grossMargin": 11.1555,
+      "operatingIncome": 1561.97,
+      "operatingMargin": 8.8646,
+      "netIncome": 1237.43,
+      "netMargin": 7.0227,
+      "eps": 6.6,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1237430,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2023Q2; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2023Q2; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "claimIds": [
+        "uis-2404-eps-2023q2",
+        "uis-2404-bridge-2023q2"
+      ],
+      "netIncomeBasis": "parentOrdinary"
+    },
+    {
+      "id": "uis-2404-actual-2023q3",
+      "period": "2023Q3",
+      "fiscalYear": 2023,
+      "quarter": 3,
+      "revenue": 17546.418,
+      "grossProfit": 1783.216,
+      "grossMargin": 10.1628,
+      "operatingIncome": 1383.832,
+      "operatingMargin": 7.8867,
+      "netIncome": 1306.993,
+      "netMargin": 7.4488,
+      "eps": 6.97,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1306993,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-3",
+          "location": "113-3.pdf PDF p.28; 2023Q3; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-3",
+          "location": "113-3.pdf PDF p.28; 2023Q3; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-3"
+      ],
+      "claimIds": [
+        "uis-2404-eps-2023q3",
+        "uis-2404-bridge-2023q3"
+      ],
+      "netIncomeBasis": "parentOrdinary"
+    },
+    {
       "id": "uis-2404-actual-2024fy",
       "period": "2024FY",
       "fiscalYear": 2024,
@@ -203,6 +350,102 @@
       "claimIds": [
         "uis-2404-eps-2024fy",
         "uis-2404-bridge-2024fy"
+      ],
+      "netIncomeBasis": "parentOrdinary"
+    },
+    {
+      "id": "uis-2404-actual-2024q1",
+      "period": "2024Q1",
+      "fiscalYear": 2024,
+      "quarter": 1,
+      "revenue": 12253.85,
+      "grossProfit": 1532.998,
+      "grossMargin": 12.5103,
+      "operatingIncome": 1190.46,
+      "operatingMargin": 9.715,
+      "netIncome": 1273.769,
+      "netMargin": 10.3948,
+      "eps": 6.79,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1273769,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2024Q1; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-1",
+          "location": "113-1.pdf PDF p.25; 2024Q1; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "claimIds": [
+        "uis-2404-eps-2024q1",
+        "uis-2404-bridge-2024q1"
+      ],
+      "netIncomeBasis": "parentOrdinary"
+    },
+    {
+      "id": "uis-2404-actual-2024q2",
+      "period": "2024Q2",
+      "fiscalYear": 2024,
+      "quarter": 2,
+      "revenue": 11371.299,
+      "grossProfit": 1525.551,
+      "grossMargin": 13.4158,
+      "operatingIncome": 1207.827,
+      "operatingMargin": 10.6217,
+      "netIncome": 1192.723,
+      "netMargin": 10.4889,
+      "eps": 6.36,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1192723,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2024Q2; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 187587,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "uis-2404-official-113-2",
+          "location": "113-2.pdf PDF p.26; 2024Q2; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "currency": "TWD",
+      "scale": "million",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "claimIds": [
+        "uis-2404-eps-2024q2",
+        "uis-2404-bridge-2024q2"
       ],
       "netIncomeBasis": "parentOrdinary"
     },
@@ -419,8 +662,8 @@
           "value": 3037570,
           "scale": "thousand",
           "label": "歸屬於母公司普通股股東之本期淨利",
-          "sourceId": "uis-2404-uis-2025q3",
-          "location": "PDF p.26; 2025Q3; basic-EPS note column 1",
+          "sourceId": "uis-2404-uis-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2",
           "currency": "TWD"
         },
         "denominator": {
@@ -428,8 +671,8 @@
           "value": 188587,
           "scale": "thousand",
           "label": "基本每股盈餘之普通股加權平均股數（千股）",
-          "sourceId": "uis-2404-uis-2025q3",
-          "location": "PDF p.26; 2025Q3; basic-EPS note column 1"
+          "sourceId": "uis-2404-uis-2026q3",
+          "location": "PDF p.25; 2025Q3; basic-EPS note column 2"
         },
         "roundingDecimals": 2,
         "roundingMode": "half-up"
@@ -594,6 +837,789 @@
   ],
   "monthlyRevenue": [
     {
+      "id": "uis-2404-revenue-2023-01",
+      "year": 2023,
+      "month": 1,
+      "revenue": 4504667,
+      "mom": -36.44,
+      "yoy": 113.12,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-01"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-01"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-02",
+      "year": 2023,
+      "month": 2,
+      "revenue": 4731647,
+      "mom": 5.03,
+      "yoy": 171.3,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-02"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-02"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-03",
+      "year": 2023,
+      "month": 3,
+      "revenue": 6334667,
+      "mom": 33.87,
+      "yoy": 227.39,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-03"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-03"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-04",
+      "year": 2023,
+      "month": 4,
+      "revenue": 5958846,
+      "mom": -5.93,
+      "yoy": 166.38,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-04"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-04"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-05",
+      "year": 2023,
+      "month": 5,
+      "revenue": 7081612,
+      "mom": 18.84,
+      "yoy": 69.58,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-05"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-05"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-06",
+      "year": 2023,
+      "month": 6,
+      "revenue": 4579880,
+      "mom": -35.32,
+      "yoy": 27.29,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-06"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-06"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-07",
+      "year": 2023,
+      "month": 7,
+      "revenue": 4194839,
+      "mom": -8.4,
+      "yoy": 16.58,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-07"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-07"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-08",
+      "year": 2023,
+      "month": 8,
+      "revenue": 3746251,
+      "mom": -10.69,
+      "yoy": -28.86,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-08"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-08"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-09",
+      "year": 2023,
+      "month": 9,
+      "revenue": 9605328,
+      "mom": 156.39,
+      "yoy": 86.6,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-09"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-09"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-10",
+      "year": 2023,
+      "month": 10,
+      "revenue": 5895855,
+      "mom": -38.61,
+      "yoy": -12.87,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-10"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-10"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-11",
+      "year": 2023,
+      "month": 11,
+      "revenue": 6312249,
+      "mom": 7.06,
+      "yoy": 39.32,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-11"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-11"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2023-12",
+      "year": 2023,
+      "month": 12,
+      "revenue": 5943839,
+      "mom": -5.83,
+      "yoy": -16.13,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-12"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2023-12"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-01",
+      "year": 2024,
+      "month": 1,
+      "revenue": 4461588,
+      "mom": -24.93,
+      "yoy": -0.95,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-01"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-01"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-02",
+      "year": 2024,
+      "month": 2,
+      "revenue": 3216126,
+      "mom": -27.91,
+      "yoy": -32.02,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-02"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-02"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-03",
+      "year": 2024,
+      "month": 3,
+      "revenue": 4576135,
+      "mom": 42.28,
+      "yoy": -27.76,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-03"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-03"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-04",
+      "year": 2024,
+      "month": 4,
+      "revenue": 3738587,
+      "mom": -18.3,
+      "yoy": -37.25,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-04"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-04"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-05",
+      "year": 2024,
+      "month": 5,
+      "revenue": 3891308,
+      "mom": 4.08,
+      "yoy": -45.05,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-05"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-05"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-06",
+      "year": 2024,
+      "month": 6,
+      "revenue": 3741404,
+      "mom": -3.85,
+      "yoy": -18.3,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-06"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-06"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-07",
+      "year": 2024,
+      "month": 7,
+      "revenue": 3994292,
+      "mom": 6.75,
+      "yoy": -4.78,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-07"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-07"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-08",
+      "year": 2024,
+      "month": 8,
+      "revenue": 3573106,
+      "mom": -10.54,
+      "yoy": -4.62,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-08"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-08"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-09",
+      "year": 2024,
+      "month": 9,
+      "revenue": 3586435,
+      "mom": 0.37,
+      "yoy": -62.66,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-09"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-09"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-10",
+      "year": 2024,
+      "month": 10,
+      "revenue": 4001232,
+      "mom": 11.56,
+      "yoy": -32.13,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-10"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-10"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-11",
+      "year": 2024,
+      "month": 11,
+      "revenue": 3490367,
+      "mom": -12.76,
+      "yoy": -44.7,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-11"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-11"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2024-12",
+      "year": 2024,
+      "month": 12,
+      "revenue": 5151020,
+      "mom": 47.57,
+      "yoy": -13.33,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-12"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2024-12"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-01",
+      "year": 2025,
+      "month": 1,
+      "revenue": 3792018,
+      "mom": -26.38,
+      "yoy": -15.0,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-01"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-01"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-02",
+      "year": 2025,
+      "month": 2,
+      "revenue": 3890231,
+      "mom": 2.58,
+      "yoy": 20.96,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-02"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-02"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-03",
+      "year": 2025,
+      "month": 3,
+      "revenue": 3835264,
+      "mom": -1.41,
+      "yoy": -16.18,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-03"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-03"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-04",
+      "year": 2025,
+      "month": 4,
+      "revenue": 4008823,
+      "mom": 4.52,
+      "yoy": 7.22,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-04"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-04"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-05",
+      "year": 2025,
+      "month": 5,
+      "revenue": 4982233,
+      "mom": 24.28,
+      "yoy": 28.03,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-05"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-05"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-06",
+      "year": 2025,
+      "month": 6,
+      "revenue": 5794137,
+      "mom": 16.29,
+      "yoy": 54.86,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-06"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-06"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-07",
+      "year": 2025,
+      "month": 7,
+      "revenue": 6072706,
+      "mom": 4.8,
+      "yoy": 52.03,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-07"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-07"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-08",
+      "year": 2025,
+      "month": 8,
+      "revenue": 5905283,
+      "mom": -2.75,
+      "yoy": 65.27,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-08"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-08"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-09",
+      "year": 2025,
+      "month": 9,
+      "revenue": 7257026,
+      "mom": 22.89,
+      "yoy": 102.34,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-09"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-09"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-10",
+      "year": 2025,
+      "month": 10,
+      "revenue": 6266876,
+      "mom": -13.64,
+      "yoy": 56.62,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-10"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-10"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-11",
+      "year": 2025,
+      "month": 11,
+      "revenue": 6994229,
+      "mom": 11.6,
+      "yoy": 100.38,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-11"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-11"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2025-12",
+      "year": 2025,
+      "month": 12,
+      "revenue": 7279091,
+      "mom": 4.07,
+      "yoy": 41.31,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-12"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2025-12"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-01",
+      "year": 2026,
+      "month": 1,
+      "revenue": 6025154,
+      "mom": -17.22,
+      "yoy": 58.89,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-01"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-01"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-02",
+      "year": 2026,
+      "month": 2,
+      "revenue": 6570709,
+      "mom": 9.05,
+      "yoy": 68.9,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-02"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-02"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-03",
+      "year": 2026,
+      "month": 3,
+      "revenue": 7692593,
+      "mom": 17.07,
+      "yoy": 100.57,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-03"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-03"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-04",
+      "year": 2026,
+      "month": 4,
+      "revenue": 8106870,
+      "mom": 5.38,
+      "yoy": 102.22,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-04"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-04"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-05",
+      "year": 2026,
+      "month": 5,
+      "revenue": 9217814,
+      "mom": 13.7,
+      "yoy": 85.01,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-05"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-05"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-06",
+      "year": 2026,
+      "month": 6,
+      "revenue": 8743401,
+      "mom": -5.14,
+      "yoy": 50.9,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-06"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-06"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-07",
+      "year": 2026,
+      "month": 7,
+      "revenue": 9945328,
+      "mom": 13.74,
+      "yoy": 63.77,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-07"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-07"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-08",
+      "year": 2026,
+      "month": 8,
+      "revenue": 9392377,
+      "mom": -5.55,
+      "yoy": 59.05,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-08"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-08"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-09",
+      "year": 2026,
+      "month": 9,
+      "revenue": 8168573,
+      "mom": -13.02,
+      "yoy": 12.56,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-09"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-09"
+      ]
+    },
+    {
+      "id": "uis-2404-revenue-2026-10",
+      "year": 2026,
+      "month": 10,
+      "revenue": 9776280,
+      "mom": 19.68,
+      "yoy": 55.99,
+      "currency": "TWD",
+      "scale": "thousand",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-10"
+      ],
+      "claimIds": [
+        "uis-2404-mops-revenue-2026-10",
+        "uis-2404-monthly-cumulative-adjacent-check"
+      ]
+    },
+    {
       "id": "uis-2404-revenue-2026-11",
       "year": 2026,
       "month": 11,
@@ -604,10 +1630,13 @@
       "scale": "thousand",
       "evidenceClass": "official",
       "sourceIds": [
+        "uis-2404-mops-month-2026-11",
         "uis-2404-official-monthly-twse"
       ],
       "claimIds": [
-        "uis-2404-official-monthly-2026-11"
+        "uis-2404-mops-revenue-2026-11",
+        "uis-2404-official-monthly-2026-11",
+        "uis-2404-monthly-cumulative-adjacent-check"
       ]
     }
   ],
@@ -634,7 +1663,7 @@
     {
       "id": "uis-2404-official-risk-2",
       "title": "會計師查核／核閱範圍",
-      "impact": "民國一一五年第三季財報為核閱而非查核，保留結論之基礎：被投資公司同期財報未經會計師核閱，涉及當季及前三季權益法利益45,042及94,225千元；不據此任意扣減法定EPS。",
+      "impact": "2026/2025年9月底權益法投資826,654/821,716千元；Q3關聯損益45,042/50,269、9M94,225/104,693千元。被投資方財報未核閱，保留結論；可能調整，不預扣EPS。",
       "probability": "不推定",
       "status": "公開揭露",
       "notes": "依據公司財報，非投資評級。",
@@ -908,7 +1937,7 @@
         "2024FY"
       ],
       "confidence": "medium",
-      "notes": "原始官方 PDF SHA-256：c3e838f06cbd25267d9016158ee52ab4aaf9ea5e50fdf15cdee14fbd5bc9a771。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。 原始公告日期未確認；原件取得日為研究包內保存的操作紀錄，非財報公告日。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2024FY營業利益率：兩份年度財報p.9原列15%，6,860,358÷47,421,600=14.4667%。"
+      "notes": "原始官方 PDF SHA-256：c3e838f06cbd25267d9016158ee52ab4aaf9ea5e50fdf15cdee14fbd5bc9a771。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。 原始公告日期未確認；原件取得日為研究包內保存的操作紀錄，非財報公告日。 2023年底資產占比：2023及2024年度合併財報（uis-2023fy、uis-2024fy，PDF p.8）同列權益法投資806,234千元、資產總額46,464,428千元，原表占比3%，以金額重算1.74%（約2%），差1.26個百分點，原因未明。原表金額與占比均保留，分析採重算比率，不影響EPS。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2023FY營業利益率：2023FY原件p.9及2024FY原件p.9比較欄均列9%，6,061,509÷68,889,680=8.7989%；2024FY營業利益率：2024FY原件p.9及2025FY原件p.9比較欄均列15%，6,860,358÷47,421,600=14.4667%。分析一律採同期間金額重算，原列整數百分比另保留。"
     },
     {
       "id": "uis-2404-uis-2025fy",
@@ -922,7 +1951,7 @@
         "2025FY"
       ],
       "confidence": "medium",
-      "notes": "原始官方 PDF SHA-256：d7ccf804eeb03bec6398c4901573637965b0de4b3e7bbf5c11e7951cdd41d414。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。 原始公告日期未確認；原件取得日為研究包內保存的操作紀錄，非財報公告日。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2024FY營業利益率：兩份年度財報p.9原列15%，6,860,358÷47,421,600=14.4667%。"
+      "notes": "原始官方 PDF SHA-256：d7ccf804eeb03bec6398c4901573637965b0de4b3e7bbf5c11e7951cdd41d414。頁碼為 PDF 實體頁序。機器擷取已完成，獨立來源核驗尚未執行。 原始公告日期未確認；原件取得日為研究包內保存的操作紀錄，非財報公告日。 財務比率以同期間原表金額重算；財報原表整數百分比係原列數字，可能與重算比率的四捨五入值不同，不以原表整數欄代替重算。2023FY營業利益率：2023FY原件p.9及2024FY原件p.9比較欄均列9%，6,061,509÷68,889,680=8.7989%；2024FY營業利益率：2024FY原件p.9及2025FY原件p.9比較欄均列15%，6,860,358÷47,421,600=14.4667%。分析一律採同期間金額重算，原列整數百分比另保留。"
     },
     {
       "id": "uis-2404-uis-2026q1",
@@ -950,6 +1979,663 @@
       ],
       "confidence": "medium",
       "notes": "官方月營收 JSON SHA-256：2b189d647b7f4b910a83b171246efbfb5f93e6c4007092a5eeddeaf43a70a219；出表日 2026-12-17，不當作公司申報日。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-01 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_1_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-01"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：babd92d69c631cd880d15d6e905746cd69f7bd60c5f3a5846d8c9f30477da8ac；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-02 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_2_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-02"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：62c647aaf8ae9094b0fe94554fcbec1375ea4de38f24a3235d438c507352adf5；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-03 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_3_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-03"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：d25e07141fa6dd5aa61d368cf36e72da78f9b7a613b1cb2a6be48acbb311c93d；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-04 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_4_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-04"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：dfceea013890290d9ce757720ea37c25a44ff1dafe230bb727ba3175bbd31116；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-05 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_5_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-05"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：6f73ba06e013a418a8e8c899838531406fd0c91dfa1c9752184db463dea73df4；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-06 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_6_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-06"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：bd872ae3f3208f6984ea8139a10b6da3b7ee5f487010973e5d5b9d682a7e06c2；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-07 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_7_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-07"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：3d57cc894d4877925079ee76ed7fd4fb7e7f3d816ebd12987a085a1995aa9b47；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-08 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_8_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-08"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：294785cd27179051b883042e515144ca185baf6a7a38f6ee87600598be2d15d3；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-09 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_9_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-09"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：2814773f0168a822b0383a5fe59ebf1b834ec4e2e14a286af548c03d0d9e777e；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-10 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_10_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-10"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：1d37aa5ebe122553c95747d48b36cbed9d2120ca350582d9f8358fae671f66b1；公司代號2404。 報告原表差異揭露：2023-10原表備註稱年減逾50%，與數值年減12.87%、累計年增54.81%矛盾；保留原表，不採備註定量或歸因。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-11",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-11 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_11_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-11"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：2cc7b591e187af154c22d2376a54f9f964f1a0b0a2a485d93317194ce8338a2e；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2023-12",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2023-12 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_112_12_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023-12"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：0ba2a99a751de8bc2aed9659bc18b94e9a8d1b505279a78e8a60360f30427ab7；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-01 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-01"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：e73c44f6ea6f393ee0c65a612ad693be3673b675998ef1498bbd71c6c83beaf0；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-02 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_2_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-02"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：bd94c58235025ff94e56b809c4ae69c4e05eb31a7ad5ccfc3adf4859d1d9347d；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-03 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_3_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-03"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：5848374744d6aa5a704526c4b6bad421960b72a5d359acd8530cd03747f977b0；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-04 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_4_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-04"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：6cb6b2b5ba72c20472022882e8fdea59bf5f4e6c285b37bcf30e21abc8c5c323；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-05 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_5_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-05"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：ab316652208d0e73d90c38e9174eaed133727fb7c45cbd9233d37c282a505c06；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-06 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_6_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-06"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：f86ad6609f4409bdd00dd8c1ae6ea65755859b92c04e8a329c6ebb825c43710e；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-07 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_7_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-07"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：00d18a98356973b1f3895b2c6f0ef42c4845ffc96482def098819c48a0d4dd46；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-08 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_8_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-08"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：6e869260f880e5fc4e86f46637f9a4786572fb4e987c44059b80db685fe5d1f5；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-09 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_9_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-09"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：7a84bc99594f344dec5150a0d42e5b3b862b9efc7162db517258192416cde99d；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-10 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_10_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-10"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：50cb1f8a6caa7a777601ddc7d9f222057619f6863b601568bede28c211f38dbf；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-11",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-11 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_11_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-11"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：92bcef379ce3a4700a74507ca74a9fb23f199260127fff4752923fe5b8f33a1e；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2024-12",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2024-12 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_12_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2024-12"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：84323952f150d37a4e129454ad808d30cd6a5e3e2f02b87592730166775ece01；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-01 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_1_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-01"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：cbde2542f626088bfb45a8f073fbc02e5ba3e1da8a1b04f95131304b173fec17；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-02 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_2_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-02"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：26940792a75b7bc7668fc66bf3175d9ba80351aca3379893d88505c80f6eb6f7；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-03 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_3_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-03"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：fb07248a1c6d16a17c51c935e49725062f2a231e40fb4779dcb1dabddb71bc79；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-04 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_4_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-04"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：03e88a83f123f40f91d2afe3a07abc4fa3cb253af329497a36cd3bde5ee6eaff；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-05 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_5_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-05"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：97f5de98707a533e2a5f175999c909a8df63328bf245e87967a729937008ceff；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-06 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_6_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-06"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：255e7e10101b758bb7d083791f387533c11549d67d81dcbb0a8a609bb00f4eb2；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-07 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_7_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-07"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：b9ccf9087016d5b6c7a6f31142a9f00258542272ce9b18459bcca671a061a23d；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-08 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_8_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-08"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：283627051c305337d13eddc475534a59be255ef25b4386f2de838feb9485bd64；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-09 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_9_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-09"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：60fd8d3c8d0fd5854a4f23ef925e9f2ae964bdf67154c057bf6756354eb9e934；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-10 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_10_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-10"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：41b13621c025fc33229aa3bc5c24d08278766420230b6c459a92d705d25a612e；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-11",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-11 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_11_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-11"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：205a9a1dabc925fb484ca2fedc185916463792c5995b8b9f496d9c1d87332477；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2025-12",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2025-12 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_114_12_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2025-12"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：c9d37fc3422f1531b1884a6386342dc52c28181146c4721e11bc036cb1c36bdf；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-01",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-01 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_1_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-01"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：2b3064f0a4c8c33bf829ac56a75b3c8a5e8e028300a029802cffb8558a9c640a；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-02",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-02 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_2_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-02"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：aa8b011d6619d460df40b29a2319d9bb2b677174bdeeb2e5e1a1e42a72d4540f；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-03",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-03 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_3_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-03"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：42d591795f33de8b9b31a5b5d1b433e39aa800930d2302f42004695ec458f142；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-04",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-04 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_4_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-04"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：f56b3b56b95bdbf28a14986efd3610619c58ac84202847b540d0158721f4e067；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-05",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-05 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_5_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-05"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：864e539fc11b22b1c58b551a2c619782d9547b9b96be8cb4d0a9d4f87944cced；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-06",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-06 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_6_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-06"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：3d70794ffafc75f9342e20ef021c1684a9c386c4f26210b562c3caa7fcbad878；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-07",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-07 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_7_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-07"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：f3609434da06d14bc909e5bec4d506e3c7f1f8f850859aaacccd2a3241bb467a；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-08",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-08 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_8_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-08"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：7d208035a80b8f11dea828e95f3a759e7b37fd367a80ad68b6fd08299230efe7；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-09",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-09 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-09"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：6a5f645fb5e5bb5e36820d14a0d04b7e728760b4436f07e8e75d06b53ae8e97f；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-10",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-10 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-10"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：84e8420a16d7a36090ff316df7f706135f88b31b48a15bb3b75f1ef2c56deeed；公司代號2404。 報告原表差異揭露：2026-10公告累計83,682,996千元，與9月公告累計加10月單月83,639,100相差43,896千元（0.0525%）；原因未明，分別保留，非直接加總。"
+    },
+    {
+      "id": "uis-2404-mops-month-2026-11",
+      "evidenceClass": "official",
+      "provider": "公開資訊觀測站",
+      "title": "2026-11 上市公司合併月營收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11_0.html",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2026-11"
+      ],
+      "confidence": "high",
+      "notes": "官方歷史月報原始HTML SHA-256：027ed8dd887d83fa1c5f96db4b34ce87f6f5f7091acc43ac6f5da9d68998625a；公司代號2404。"
+    },
+    {
+      "id": "uis-2404-official-113-1",
+      "evidenceClass": "official",
+      "provider": "漢唐集成",
+      "title": "合併財務報告 113-1",
+      "url": "https://www.uisco.com.tw/113-1.pdf",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023Q1",
+        "2024Q1"
+      ],
+      "confidence": "high",
+      "notes": "公司官方PDF SHA-256：60160a9135db599ff0f0eaff13dea70390192403714452d380994df3fe4769e5；頁碼為 PDF 實體頁序。"
+    },
+    {
+      "id": "uis-2404-official-113-2",
+      "evidenceClass": "official",
+      "provider": "漢唐集成",
+      "title": "合併財務報告 113-2",
+      "url": "https://www.uisco.com.tw/113-2.pdf",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023Q2",
+        "2023YTDQ2",
+        "2024Q2",
+        "2024YTDQ2"
+      ],
+      "confidence": "high",
+      "notes": "公司官方PDF SHA-256：593648c52b1678b75d4b2d755c1caa666bf0f13a94fca08b9938b29a7012c6b5；頁碼為 PDF 實體頁序。"
+    },
+    {
+      "id": "uis-2404-official-113-3",
+      "evidenceClass": "official",
+      "provider": "漢唐集成",
+      "title": "合併財務報告 113-3",
+      "url": "https://www.uisco.com.tw/113-3.pdf",
+      "accessedDate": "2026-12-28",
+      "coveredPeriods": [
+        "2023Q3",
+        "2023YTDQ3",
+        "2024Q3",
+        "2024YTDQ3"
+      ],
+      "confidence": "high",
+      "notes": "公司官方PDF SHA-256：9858db90925dd015050ec0ee2ba35d87eb9f62db417453f433b7ea887a785203；頁碼為 PDF 實體頁序。"
     }
   ],
   "claims": [
@@ -1498,12 +3184,12 @@
     },
     {
       "id": "uis-2404-qualified-review-author-13",
-      "text": "民國一一五年第三季財報為核閱而非查核，保留結論之基礎：被投資公司同期財報未經會計師核閱，涉及當季及前三季權益法利益45,042及94,225千元；不據此任意扣減法定EPS。",
+      "text": "2026Q3為核閱非查核，保留結論：2026/2025年9月底權益法投資826,654/821,716千元；關聯企業損益Q3為45,042/50,269、1–9月94,225/104,693千元。被投資公司同期財報未核閱，倘核閱可能調整；非已確認錯列，不任意扣減法定EPS。",
       "evidenceClass": "official",
       "sourceIds": [
         "uis-2404-uis-2026q3"
       ],
-      "method": "公開財報 PDF p.3 原文核對",
+      "method": "公開財報 PDF p.3 保留結論之基礎及 PDF p.4 保留結論；會計師核閱報告日期 2026-11-12（ROC115年11月12日）；原文核對。",
       "confidence": "medium",
       "inputClaimIds": []
     },
@@ -1600,6 +3286,646 @@
       "inputClaimIds": [],
       "confidence": "high",
       "method": "期末歸母權益以同一日期之年度合併資產負債表 PDF p.8，及後續季報資產負債表 PDF p.5 同日期比較欄交叉核對；不以季度損益推論全年。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-01",
+      "text": "2023-01 合併月營收 4,504,667 千元；當月公告累計 4,504,667 千元；月增率 -36.44%，年增率 113.12%，累計年增率 113.12%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-01"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-02",
+      "text": "2023-02 合併月營收 4,731,647 千元；當月公告累計 9,236,314 千元；月增率 5.03%，年增率 171.30%，累計年增率 139.42%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-02"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-03",
+      "text": "2023-03 合併月營收 6,334,667 千元；當月公告累計 15,570,981 千元；月增率 33.87%，年增率 227.39%，累計年增率 168.80%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-03"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-04",
+      "text": "2023-04 合併月營收 5,958,846 千元；當月公告累計 21,529,827 千元；月增率 -5.93%，年增率 166.38%，累計年增率 168.13%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-04"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-05",
+      "text": "2023-05 合併月營收 7,081,612 千元；當月公告累計 28,611,439 千元；月增率 18.84%，年增率 69.58%，累計年增率 134.41%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-05"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-06",
+      "text": "2023-06 合併月營收 4,579,880 千元；當月公告累計 33,191,319 千元；月增率 -35.32%，年增率 27.29%，累計年增率 110.02%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-06"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-07",
+      "text": "2023-07 合併月營收 4,194,839 千元；當月公告累計 37,386,158 千元；月增率 -8.40%，年增率 16.58%，累計年增率 92.69%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-07"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-08",
+      "text": "2023-08 合併月營收 3,746,251 千元；當月公告累計 41,132,409 千元；月增率 -10.69%，年增率 -28.86%，累計年增率 66.74%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-08"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-09",
+      "text": "2023-09 合併月營收 9,605,328 千元；當月公告累計 50,737,737 千元；月增率 156.39%，年增率 86.60%，累計年增率 70.17%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-09"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-10",
+      "text": "2023-10 合併月營收 5,895,855 千元；當月公告累計 56,633,592 千元；月增率 -38.61%，年增率 -12.87%，累計年增率 54.81%。 2023-10原表備註稱年減逾50%，與數值年減12.87%、累計年增54.81%矛盾；保留原表，不採備註定量或歸因。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-10"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-11",
+      "text": "2023-11 合併月營收 6,312,249 千元；當月公告累計 62,945,841 千元；月增率 7.06%，年增率 39.32%，累計年增率 53.10%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-11"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2023-12",
+      "text": "2023-12 合併月營收 5,943,839 千元；當月公告累計 68,889,680 千元；月增率 -5.83%，年增率 -16.13%，累計年增率 42.92%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2023-12"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-01",
+      "text": "2024-01 合併月營收 4,461,588 千元；當月公告累計 4,461,588 千元；月增率 -24.93%，年增率 -0.95%，累計年增率 -0.95%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-01"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-02",
+      "text": "2024-02 合併月營收 3,216,126 千元；當月公告累計 7,677,715 千元；月增率 -27.91%，年增率 -32.02%，累計年增率 -16.87%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-02"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-03",
+      "text": "2024-03 合併月營收 4,576,135 千元；當月公告累計 12,253,850 千元；月增率 42.28%，年增率 -27.76%，累計年增率 -21.30%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-03"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-04",
+      "text": "2024-04 合併月營收 3,738,587 千元；當月公告累計 15,992,436 千元；月增率 -18.30%，年增率 -37.25%，累計年增率 -25.71%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-04"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-05",
+      "text": "2024-05 合併月營收 3,891,308 千元；當月公告累計 19,883,745 千元；月增率 4.08%，年增率 -45.05%，累計年增率 -30.50%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-05"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-06",
+      "text": "2024-06 合併月營收 3,741,404 千元；當月公告累計 23,625,149 千元；月增率 -3.85%，年增率 -18.30%，累計年增率 -28.82%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-06"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-07",
+      "text": "2024-07 合併月營收 3,994,292 千元；當月公告累計 27,619,441 千元；月增率 6.75%，年增率 -4.78%，累計年增率 -26.12%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-07"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-08",
+      "text": "2024-08 合併月營收 3,573,106 千元；當月公告累計 31,192,547 千元；月增率 -10.54%，年增率 -4.62%，累計年增率 -24.16%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-08"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-09",
+      "text": "2024-09 合併月營收 3,586,435 千元；當月公告累計 34,778,982 千元；月增率 0.37%，年增率 -62.66%，累計年增率 -31.45%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-09"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-10",
+      "text": "2024-10 合併月營收 4,001,232 千元；當月公告累計 38,780,214 千元；月增率 11.56%，年增率 -32.13%，累計年增率 -31.52%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-10"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-11",
+      "text": "2024-11 合併月營收 3,490,367 千元；當月公告累計 42,270,580 千元；月增率 -12.76%，年增率 -44.70%，累計年增率 -32.84%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-11"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2024-12",
+      "text": "2024-12 合併月營收 5,151,020 千元；當月公告累計 47,421,600 千元；月增率 47.57%，年增率 -13.33%，累計年增率 -31.16%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2024-12"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-01",
+      "text": "2025-01 合併月營收 3,792,018 千元；當月公告累計 3,792,018 千元；月增率 -26.38%，年增率 -15.00%，累計年增率 -15.00%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-01"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-02",
+      "text": "2025-02 合併月營收 3,890,231 千元；當月公告累計 7,682,249 千元；月增率 2.58%，年增率 20.96%，累計年增率 0.05%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-02"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-03",
+      "text": "2025-03 合併月營收 3,835,264 千元；當月公告累計 11,517,514 千元；月增率 -1.41%，年增率 -16.18%，累計年增率 -6.00%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-03"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-04",
+      "text": "2025-04 合併月營收 4,008,823 千元；當月公告累計 15,526,337 千元；月增率 4.52%，年增率 7.22%，累計年增率 -2.91%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-04"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-05",
+      "text": "2025-05 合併月營收 4,982,233 千元；當月公告累計 20,508,570 千元；月增率 24.28%，年增率 28.03%，累計年增率 3.14%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-05"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-06",
+      "text": "2025-06 合併月營收 5,794,137 千元；當月公告累計 26,302,707 千元；月增率 16.29%，年增率 54.86%，累計年增率 11.33%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-06"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-07",
+      "text": "2025-07 合併月營收 6,072,706 千元；當月公告累計 32,375,413 千元；月增率 4.80%，年增率 52.03%，累計年增率 17.21%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-07"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-08",
+      "text": "2025-08 合併月營收 5,905,283 千元；當月公告累計 38,280,695 千元；月增率 -2.75%，年增率 65.27%，累計年增率 22.72%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-08"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-09",
+      "text": "2025-09 合併月營收 7,257,026 千元；當月公告累計 45,537,722 千元；月增率 22.89%，年增率 102.34%，累計年增率 30.93%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-09"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-10",
+      "text": "2025-10 合併月營收 6,266,876 千元；當月公告累計 51,804,597 千元；月增率 -13.64%，年增率 56.62%，累計年增率 33.58%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-10"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-11",
+      "text": "2025-11 合併月營收 6,994,229 千元；當月公告累計 58,798,827 千元；月增率 11.60%，年增率 100.38%，累計年增率 39.10%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-11"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2025-12",
+      "text": "2025-12 合併月營收 7,279,091 千元；當月公告累計 66,077,918 千元；月增率 4.07%，年增率 41.31%，累計年增率 39.34%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2025-12"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-01",
+      "text": "2026-01 合併月營收 6,025,154 千元；當月公告累計 6,025,154 千元；月增率 -17.22%，年增率 58.89%，累計年增率 58.89%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-01"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-02",
+      "text": "2026-02 合併月營收 6,570,709 千元；當月公告累計 12,595,863 千元；月增率 9.05%，年增率 68.90%，累計年增率 63.96%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-02"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-03",
+      "text": "2026-03 合併月營收 7,692,593 千元；當月公告累計 20,288,456 千元；月增率 17.07%，年增率 100.57%，累計年增率 76.15%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-03"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-04",
+      "text": "2026-04 合併月營收 8,106,870 千元；當月公告累計 28,395,327 千元；月增率 5.38%，年增率 102.22%，累計年增率 82.88%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-04"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-05",
+      "text": "2026-05 合併月營收 9,217,814 千元；當月公告累計 37,613,140 千元；月增率 13.70%，年增率 85.01%，累計年增率 83.40%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-05"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-06",
+      "text": "2026-06 合併月營收 8,743,401 千元；當月公告累計 46,356,542 千元；月增率 -5.14%，年增率 50.90%，累計年增率 76.24%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-06"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-07",
+      "text": "2026-07 合併月營收 9,945,328 千元；當月公告累計 56,301,870 千元；月增率 13.74%，年增率 63.77%，累計年增率 73.90%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-07"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-08",
+      "text": "2026-08 合併月營收 9,392,377 千元；當月公告累計 65,694,247 千元；月增率 -5.55%，年增率 59.05%，累計年增率 71.61%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-08"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-09",
+      "text": "2026-09 合併月營收 8,168,573 千元；當月公告累計 73,862,820 千元；月增率 -13.02%，年增率 12.56%，累計年增率 62.20%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-09"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-10",
+      "text": "2026-10 合併月營收 9,776,280 千元；當月公告累計 83,682,996 千元；月增率 19.68%，年增率 55.99%，累計年增率 61.53%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-10"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-mops-revenue-2026-11",
+      "text": "2026-11 合併月營收 9,095,643 千元；當月公告累計 92,858,377 千元；月增率 -6.96%，年增率 30.04%，累計年增率 57.92%。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-11"
+      ],
+      "inputClaimIds": [],
+      "confidence": "high",
+      "method": "逐月原始官方月報表格，按公司代號與民國年月核對；原始歷史公告口徑。"
+    },
+    {
+      "id": "uis-2404-eps-2023q1",
+      "text": "2023Q1 法定基本 EPS 6.01 元；歸母普通股淨利 1,127,112 千元、加權平均普通股 187,587 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "inputClaimIds": [],
+      "method": "113-1.pdf PDF p.25; 2023Q1; basic-EPS note column 2",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-bridge-2023q1",
+      "text": "2023Q1 單季合併綜合損益表：營收 15,570,981 千元、毛利 1,810,258 千元、營業利益 1,474,914 千元、業外淨額 98,340 千元、稅前淨利 1,573,254 千元、所得稅 437,296 千元、歸母淨利 1,127,112 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "inputClaimIds": [],
+      "method": "113-1.pdf PDF p.6; 2023Q1 單季合併綜合損益表",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-eps-2023q2",
+      "text": "2023Q2 法定基本 EPS 6.60 元；歸母普通股淨利 1,237,430 千元、加權平均普通股 187,587 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "inputClaimIds": [],
+      "method": "113-2.pdf PDF p.26; 2023Q2; basic-EPS note column 2",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-bridge-2023q2",
+      "text": "2023Q2 單季合併綜合損益表：營收 17,620,338 千元、毛利 1,965,636 千元、營業利益 1,561,970 千元、業外淨額 200,798 千元、稅前淨利 1,762,768 千元、所得稅 493,829 千元、歸母淨利 1,237,430 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "inputClaimIds": [],
+      "method": "113-2.pdf PDF p.6; 2023Q2 單季合併綜合損益表",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-eps-2023q3",
+      "text": "2023Q3 法定基本 EPS 6.97 元；歸母普通股淨利 1,306,993 千元、加權平均普通股 187,587 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-3"
+      ],
+      "inputClaimIds": [],
+      "method": "113-3.pdf PDF p.28; 2023Q3; basic-EPS note column 2",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-bridge-2023q3",
+      "text": "2023Q3 單季合併綜合損益表：營收 17,546,418 千元、毛利 1,783,216 千元、營業利益 1,383,832 千元、業外淨額 375,948 千元、稅前淨利 1,759,780 千元、所得稅 396,883 千元、歸母淨利 1,306,993 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-3"
+      ],
+      "inputClaimIds": [],
+      "method": "113-3.pdf PDF p.6; 2023Q3 單季合併綜合損益表",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-eps-2024q1",
+      "text": "2024Q1 法定基本 EPS 6.79 元；歸母普通股淨利 1,273,769 千元、加權平均普通股 187,587 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "inputClaimIds": [],
+      "method": "113-1.pdf PDF p.25; 2024Q1; basic-EPS note column 1",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-bridge-2024q1",
+      "text": "2024Q1 單季合併綜合損益表：營收 12,253,850 千元、毛利 1,532,998 千元、營業利益 1,190,460 千元、業外淨額 426,892 千元、稅前淨利 1,617,352 千元、所得稅 335,982 千元、歸母淨利 1,273,769 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-1"
+      ],
+      "inputClaimIds": [],
+      "method": "113-1.pdf PDF p.6; 2024Q1 單季合併綜合損益表",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-eps-2024q2",
+      "text": "2024Q2 法定基本 EPS 6.36 元；歸母普通股淨利 1,192,723 千元、加權平均普通股 187,587 千股。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "inputClaimIds": [],
+      "method": "113-2.pdf PDF p.26; 2024Q2; basic-EPS note column 1",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-bridge-2024q2",
+      "text": "2024Q2 單季合併綜合損益表：營收 11,371,299 千元、毛利 1,525,551 千元、營業利益 1,207,827 千元、業外淨額 310,300 千元、稅前淨利 1,518,127 千元、所得稅 318,508 千元、歸母淨利 1,192,723 千元。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-official-113-2"
+      ],
+      "inputClaimIds": [],
+      "method": "113-2.pdf PDF p.6; 2024Q2 單季合併綜合損益表",
+      "confidence": "high"
+    },
+    {
+      "id": "uis-2404-monthly-cumulative-adjacent-check",
+      "text": "2026月報銜接差異（千元）：9月累計73,862,820＋10月9,776,280＝83,639,100，10月公布累計83,682,996（＋43,896）；10月累計83,682,996＋11月9,095,643＝92,778,639，11月公布累計92,858,377（＋79,738）。原因未確認，不推論為重編；單月、公布累計各保留。",
+      "evidenceClass": "official",
+      "sourceIds": [
+        "uis-2404-mops-month-2026-09",
+        "uis-2404-mops-month-2026-10",
+        "uis-2404-mops-month-2026-11"
+      ],
+      "inputClaimIds": [],
+      "method": "公開資訊觀測站 2026-09、10、11 月合併營收原表：相鄰月份公告累計與單月金額算術勾稽；差額原因未確認。",
+      "confidence": "high"
     }
   ],
   "earningsQuality": {
