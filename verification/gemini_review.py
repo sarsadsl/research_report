@@ -1013,6 +1013,24 @@ def split_review_context_into_batches(
                        if isinstance(pkg.get("report"), Mapping) and k in pkg["report"]},
     }
 
+    def section_source_disclosures(payload):
+        # Source-only section split may otherwise lose authored qualifications.
+        # Attach canonical text and pointers, not modified source excerpts. Only
+        # these scopes need the supplemental copy; normal data scopes retain the
+        # full original source/claim collection and deterministic checks.
+        if payload.get("packageSlice") or not payload.get("reportSections"):
+            return {}
+        source_ids = set(payload["batch"]["scope"].get("sourceIds", []))
+        marker = "報告原表差異揭露："
+        disclosures = {}
+        for i, source in enumerate(pkg.get("sources", [])):
+            if source.get("id") not in source_ids:
+                continue
+            _, separator, caveat = source.get("notes", "").partition(marker)
+            if separator and caveat.strip():
+                disclosures[f"/sources/{i}/notes"] = caveat.strip()
+        return disclosures
+
     def with_section_context(payload):
         # Measure the same complete payload that will be sent, including
         # canonical table/source anchors. Otherwise a merge can fit the
@@ -1021,6 +1039,9 @@ def split_review_context_into_batches(
             return payload
         out = dict(payload)
         section_sources = set(out["batch"]["scope"].get("sourceIds", []))
+        disclosures = section_source_disclosures(out)
+        if disclosures:
+            out["authoredReportDisclosures"] = disclosures
         if "sources" in out["packageSlice"]:
             out["canonicalSourceIdsForSectionScope"] = sorted(section_sources & {row["id"] for row in pkg.get("sources", []) if "id" in row})
         if any(sec.get("type") == "financial-table" and "actuals" in sec.get("payloadRefs", []) for sec in out["reportSections"]) and "actuals" not in out["packageSlice"]:
@@ -1481,16 +1502,7 @@ def split_review_context_into_batches(
             "reportSections": grp["reportSections"],
             "sourceEvidence": grp["sourceEvidence"],
         }
-        if couple_claims_to_sources and grp["reportSections"]:
-            section_sources = set(grp["scope"].get("sourceIds", []))
-            if "sources" in grp["packageSlice"]:
-                payload["canonicalSourceIdsForSectionScope"] = sorted(section_sources & {row["id"] for row in pkg.get("sources", []) if "id" in row})
-            if any(sec.get("type") == "financial-table" and "actuals" in sec.get("payloadRefs", []) for sec in grp["reportSections"]) and "actuals" not in grp["packageSlice"]:
-                # Compact exact canonical values beside the cited source excerpt.
-                # The full actuals rows are still independently reviewed elsewhere.
-                fields = ("period", "revenue", "grossProfit", "grossMargin", "operatingIncome", "operatingMargin", "netIncome", "netMargin", "eps", "currency", "scale", "netIncomeBasis")
-                rows = [[f"/actuals/{i}", *[row.get(k) for k in fields]] for i,row in enumerate(pkg.get("actuals", [])) if set(row.get("sourceIds", [])) & section_sources]
-                payload["sectionCanonicalActualRows"] = {"columns":["canonicalPointer", *fields],"rows":rows}
+        payload = with_section_context(payload)
         prompt_str = _build_prompt_from_batch_payload(payload)
         if len(prompt_str) > max_prompt_chars:
             raise GeminiReviewError(
