@@ -35,3 +35,9 @@ test('actual reference renders chart, three scenarios and nine exact valuations'
  for(const v of ['歷史單一券商 EPS 預估','EPS 假設情境與獲利觀察','EPS × 本益比情境矩陣','財報核實完整度：黃燈','1,398.74','data-eps-forecast-year="2028"'])assert.ok(html.includes(v),v);
 });
 
+
+test('Acter exact public issuer statement does not broaden the allowlist',()=>{
+ const source={id:'acter-5536-acter-2025q3',url:'https://www.acter.com.tw/investors/financial-report/report/download/nZR/%E8%81%96%E6%9A%89114Q3_%E5%90%88%E4%BD%B5_%E5%AE%8C%E7%A8%BF%E8%B2%A1%E5%A0%B1.pdf',evidenceClass:'official'};
+ const pkg={company:{slug:'acter-5536',ticker:'5536'},sources:[source]};assert.doesNotThrow(()=>assertPublicResearch(pkg));
+ for(const mutate of [p=>p.company.ticker='5537',p=>p.company.slug='other',p=>p.sources[0].id='unapproved',p=>p.sources[0].url+='?other',p=>p.sources[0].visibility='private']){const bad=structuredClone(pkg);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
+});
