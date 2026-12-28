@@ -1,0 +1,524 @@
+{
+  "schema": "micron-raw-history-pins-v1",
+  "asOfDate": "2026-12-28",
+  "sources": {
+    "micron-fy23q1-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2023/q1/0000723125-22-000072.pdf",
+      "sha256": "8194291e63562094d4c55c709161105eba3bda97a299a64a168da300869d7479",
+      "asOfDate": "2022-12-22",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2023Q1"
+      ]
+    },
+    "micron-fy23q2-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2023/q2/0000723125-23-000022.pdf",
+      "sha256": "c52b88323f1d9cc4237ba2c0efdf7bbfffc91f47a5e8c513335006509d789f40",
+      "asOfDate": "2023-03-29",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2023Q2"
+      ]
+    },
+    "micron-fy23q3-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2023/q3/0000723125-23-000041.pdf",
+      "sha256": "0e845882f88cef06eadf343768b219d72665af2e38b0974d70168de05934db5f",
+      "asOfDate": "2023-06-29",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2023Q3",
+        "2023Q4"
+      ]
+    },
+    "micron-fy23q4-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2023/q4/0000723125-23-000054.pdf",
+      "sha256": "84b298838ae4dba117a3edacdfcd15278e7edcab6b2863a8838a755828ff36ae",
+      "asOfDate": "2023-10-06",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2023Q4",
+        "2023FY"
+      ]
+    },
+    "micron-fy24q1-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2024/q1/0000723125-23-000077.pdf",
+      "sha256": "93fb093cc9bd10492bf4603052d27d0cf665eea7e972763b838252e8b13dfa7d",
+      "asOfDate": "2023-12-21",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2024Q1"
+      ]
+    },
+    "micron-fy24q2-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2024/q2/0000723125-24-000007.pdf",
+      "sha256": "12ba0039dcafe578f5632da82e8acf13fc61b5ef926ff2ca0aaee76412cff9b4",
+      "asOfDate": "2024-03-21",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2024Q2"
+      ]
+    },
+    "micron-fy24q3-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2024/q3/0000723125-24-000019.pdf",
+      "sha256": "dee4492fb708952e98adc89f05bd46db2050038779134c7a010bfda404b35172",
+      "asOfDate": "2024-06-27",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2024Q3",
+        "2024Q4"
+      ]
+    },
+    "micron-fy24q4-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2024/q4/0000723125-24-000027.pdf",
+      "sha256": "843455858d7ac2c00f8b15f09feefb8d44cb5f880690649fbfaa5d5864703923",
+      "asOfDate": "2024-10-04",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2024Q4",
+        "2024FY"
+      ]
+    },
+    "micron-fy25q1-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2025/q1/0000723125-24-000047.pdf",
+      "sha256": "cf434b5c5ec1d71d5a1400111cc14090e7e9424cf2c3793a3342662b8774b14a",
+      "asOfDate": "2024-12-18",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2025Q1"
+      ]
+    },
+    "micron-fy25q2-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2025/q2/0000723125-25-000009.pdf",
+      "sha256": "448bbd186277dc0841ccb37565d1dc8abeab73c07833a08ea15069a9bc3f6bec",
+      "asOfDate": "2025-03-20",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2025Q2"
+      ]
+    },
+    "micron-fy25q3-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2025/q3/0000723125-25-000021.pdf",
+      "sha256": "bf0f2ea2d7f00f726fb3fd886a271dcc8ad499dfb7019a9b6efbcb32ac6044c2",
+      "asOfDate": "2025-06-25",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2025Q3",
+        "2025Q4"
+      ]
+    },
+    "micron-fy25q4-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2025/q4/0000723125-25-000028.pdf",
+      "sha256": "2e4ec4ad830f87a4cb4741c0d82950c44cbee927ba83fdef5460220b6be21da4",
+      "asOfDate": "2025-10-03",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2025Q4",
+        "2025FY"
+      ]
+    },
+    "micron-fy26q2-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q2/0000723125-26-000006.pdf",
+      "sha256": "826195f1bbf1402390b0f600f8ca5ac1fb08fb5cbb47142dc1d7f6c9df220ea7",
+      "asOfDate": "2026-03-18",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2026Q2"
+      ]
+    },
+    "micron-fy26q3-filing": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q3/0000723125-26-000015.pdf",
+      "sha256": "79ef98b3cdc1ffc608b02635ef1fa5e9ed07298bf24f7bb717b03a06bda5e2cd",
+      "asOfDate": "2026-06-24",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2026Q3"
+      ]
+    },
+    "micron-fy26q4-filing": {
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000723125/5dafce68-38e8-4cad-a8f3-ab56d04d73fd.pdf",
+      "sha256": "aa227d7af0003b3ead47c7b6bb628b98668c8065d14a917d734b2638185b48b3",
+      "asOfDate": "2026-10-09",
+      "dateType": "filingSignatureDate",
+      "coveredPeriods": [
+        "2026FY"
+      ]
+    },
+    "micron-fy23q4-deck": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2023/q4/Q4-23-Earnings-Deck-for-Website.pdf",
+      "sha256": "89a466fb5f9f93ccb41828e3f37c11c6d885ff76e51d0968ddaee37782fbfcae",
+      "asOfDate": "2023-09-27",
+      "dateType": "issuerReleaseDate",
+      "coveredPeriods": [
+        "2023Q4"
+      ]
+    },
+    "micron-fy24q4-deck": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2024/q4/Q4-24-Earnings-Deck.pdf",
+      "sha256": "4574a176ed79cbbfb2dba17342c62f04ceb6f73ec230c9a7e4c746c946471da3",
+      "asOfDate": "2024-09-25",
+      "dateType": "issuerReleaseDate",
+      "coveredPeriods": [
+        "2024Q4"
+      ]
+    },
+    "micron-fy25q4-deck": {
+      "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2025/q4/Q4-25-Earnings-Deck.pdf",
+      "sha256": "f256e758ae79b31a3a123b02133c5bbb3b32eed95e827e47c3d190771748ecc2",
+      "asOfDate": "2025-09-23",
+      "dateType": "issuerReleaseDate",
+      "coveredPeriods": [
+        "2025Q4"
+      ]
+    }
+  },
+  "periods": {
+    "2023Q1": {
+      "sourceId": "micron-fy23q1-filing",
+      "values": [
+        -195.0,
+        1090.0,
+        -0.18
+      ],
+      "numeratorLocation": "PDF p6, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p6, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy23q1-filing"
+      ],
+      "financials": {
+        "revenue": 4085,
+        "grossProfit": 893,
+        "operatingIncome": -209,
+        "netIncome": -195
+      }
+    },
+    "2023Q2": {
+      "sourceId": "micron-fy23q2-filing",
+      "values": [
+        -2312.0,
+        1091.0,
+        -2.12
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy23q2-filing"
+      ],
+      "financials": {
+        "revenue": 3693,
+        "grossProfit": -1206,
+        "operatingIncome": -2303,
+        "netIncome": -2312
+      }
+    },
+    "2023Q3": {
+      "sourceId": "micron-fy23q3-filing",
+      "values": [
+        -1896.0,
+        1094.0,
+        -1.73
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy23q3-filing"
+      ],
+      "financials": {
+        "revenue": 3752,
+        "grossProfit": -668,
+        "operatingIncome": -1761,
+        "netIncome": -1896
+      }
+    },
+    "2023Q4": {
+      "sourceId": "micron-fy23q4-deck",
+      "values": [
+        -1430.0,
+        1095.0,
+        -1.31
+      ],
+      "numeratorLocation": "PDF p27, GAAP net income, quarterly column 1",
+      "denominatorLocation": "PDF p28, GAAP diluted shares/EPS, quarterly column 1",
+      "flowSources": [
+        "micron-fy23q4-filing",
+        "micron-fy23q3-filing",
+        "micron-fy23q4-deck"
+      ],
+      "financials": {
+        "revenue": 4010,
+        "grossProfit": -435,
+        "operatingIncome": -1472,
+        "netIncome": -1430
+      }
+    },
+    "2024Q1": {
+      "sourceId": "micron-fy24q1-filing",
+      "values": [
+        -1234.0,
+        1100.0,
+        -1.12
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy24q1-filing"
+      ],
+      "financials": {
+        "revenue": 4726,
+        "grossProfit": -35,
+        "operatingIncome": -1128,
+        "netIncome": -1234
+      }
+    },
+    "2024Q2": {
+      "sourceId": "micron-fy24q2-filing",
+      "values": [
+        793.0,
+        1114.0,
+        0.71
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy24q2-filing"
+      ],
+      "financials": {
+        "revenue": 5824,
+        "grossProfit": 1079,
+        "operatingIncome": 191,
+        "netIncome": 793
+      }
+    },
+    "2024Q3": {
+      "sourceId": "micron-fy24q3-filing",
+      "values": [
+        332.0,
+        1123.0,
+        0.3
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy24q3-filing"
+      ],
+      "financials": {
+        "revenue": 6811,
+        "grossProfit": 1832,
+        "operatingIncome": 719,
+        "netIncome": 332
+      }
+    },
+    "2024Q4": {
+      "sourceId": "micron-fy24q4-deck",
+      "values": [
+        887.0,
+        1125.0,
+        0.79
+      ],
+      "numeratorLocation": "PDF p34, GAAP net income, quarterly column 1",
+      "denominatorLocation": "PDF p35, GAAP diluted shares/EPS, quarterly column 1",
+      "flowSources": [
+        "micron-fy24q4-filing",
+        "micron-fy24q3-filing",
+        "micron-fy24q4-deck"
+      ],
+      "financials": {
+        "revenue": 7750,
+        "grossProfit": 2737,
+        "operatingIncome": 1522,
+        "netIncome": 887
+      }
+    },
+    "2025Q1": {
+      "sourceId": "micron-fy25q1-filing",
+      "values": [
+        1870.0,
+        1122.0,
+        1.67
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy25q1-filing"
+      ],
+      "financials": {
+        "revenue": 8709,
+        "grossProfit": 3348,
+        "operatingIncome": 2174,
+        "netIncome": 1870
+      }
+    },
+    "2025Q2": {
+      "sourceId": "micron-fy25q2-filing",
+      "values": [
+        1583.0,
+        1123.0,
+        1.41
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy25q2-filing"
+      ],
+      "financials": {
+        "revenue": 8053,
+        "grossProfit": 2963,
+        "operatingIncome": 1773,
+        "netIncome": 1583
+      }
+    },
+    "2025Q3": {
+      "sourceId": "micron-fy25q3-filing",
+      "values": [
+        1885.0,
+        1125.0,
+        1.68
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy25q3-filing"
+      ],
+      "financials": {
+        "revenue": 9301,
+        "grossProfit": 3508,
+        "operatingIncome": 2169,
+        "netIncome": 1885
+      }
+    },
+    "2025Q4": {
+      "sourceId": "micron-fy25q4-deck",
+      "values": [
+        3201.0,
+        1131.0,
+        2.83
+      ],
+      "numeratorLocation": "PDF p43, GAAP net income, quarterly column 1",
+      "denominatorLocation": "PDF p44, GAAP diluted shares/EPS, quarterly column 1",
+      "flowSources": [
+        "micron-fy25q4-filing",
+        "micron-fy25q3-filing",
+        "micron-fy25q4-deck"
+      ],
+      "financials": {
+        "revenue": 11315,
+        "grossProfit": 5054,
+        "operatingIncome": 3654,
+        "netIncome": 3201
+      }
+    },
+    "2026Q2": {
+      "sourceId": "micron-fy26q2-filing",
+      "values": [
+        13785.0,
+        1142.0,
+        12.07
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy26q2-filing"
+      ],
+      "financials": {
+        "revenue": 23860,
+        "grossProfit": 17755,
+        "operatingIncome": 16135,
+        "netIncome": 13785
+      }
+    },
+    "2026Q3": {
+      "sourceId": "micron-fy26q3-filing",
+      "values": [
+        28243.0,
+        1145.0,
+        24.67
+      ],
+      "numeratorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p5, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy26q3-filing"
+      ],
+      "financials": {
+        "revenue": 41456,
+        "grossProfit": 35056,
+        "operatingIncome": 33318,
+        "netIncome": 28243
+      }
+    },
+    "2023FY": {
+      "sourceId": "micron-fy23q4-filing",
+      "values": [
+        -5833.0,
+        1093.0,
+        -5.34
+      ],
+      "numeratorLocation": "PDF p57, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p57, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy23q4-filing"
+      ],
+      "financials": {
+        "revenue": 15540,
+        "grossProfit": -1416,
+        "operatingIncome": -5745,
+        "netIncome": -5833
+      }
+    },
+    "2024FY": {
+      "sourceId": "micron-fy24q4-filing",
+      "values": [
+        778.0,
+        1118.0,
+        0.7
+      ],
+      "numeratorLocation": "PDF p59, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p59, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy24q4-filing"
+      ],
+      "financials": {
+        "revenue": 25111,
+        "grossProfit": 5613,
+        "operatingIncome": 1304,
+        "netIncome": 778
+      }
+    },
+    "2025FY": {
+      "sourceId": "micron-fy25q4-filing",
+      "values": [
+        8539.0,
+        1125.0,
+        7.59
+      ],
+      "numeratorLocation": "PDF p64, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p64, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy25q4-filing"
+      ],
+      "financials": {
+        "revenue": 37378,
+        "grossProfit": 14873,
+        "operatingIncome": 9770,
+        "netIncome": 8539
+      }
+    },
+    "2026FY": {
+      "sourceId": "micron-fy26q4-filing",
+      "values": [
+        84969.0,
+        1143.0,
+        74.33
+      ],
+      "numeratorLocation": "PDF p67, Consolidated Statements of Operations, column 1",
+      "denominatorLocation": "PDF p67, Consolidated Statements of Operations, column 1",
+      "flowSources": [
+        "micron-fy26q4-filing"
+      ],
+      "financials": {
+        "revenue": 133188,
+        "grossProfit": 107504,
+        "operatingIncome": 99340,
+        "netIncome": 84969
+      }
+    }
+  }
+}

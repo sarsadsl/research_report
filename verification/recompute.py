@@ -938,6 +938,25 @@ def _micron_issuer_rounded_eps(pkg, act):
     low=(a-half)/(b+half); high=(a+half)/(b-half)
     return low>0 and high>=r-cent and low<=r+cent and max(abs(low-r),abs(high-r))<=r*Decimal("0.01")
 
+def _micron_history_rounded_eps(pkg, act):
+    import json
+    from pathlib import Path
+    spec=json.loads((Path(__file__).resolve().parents[1]/"scripts/fixtures/micron-raw-history-pins.json").read_text(encoding="utf8"))
+    p=spec["periods"].get(act.get("period"))
+    if not p:return False
+    c=act.get("epsCalculation",{});n=c.get("numerator",{});d=c.get("denominator",{});r=act.get("eps");sid=p["sourceId"]
+    pin=spec["sources"][sid];sources={x["id"]:x for x in pkg.get("sources",[])}
+    if act.get("currency")!="USD" or act.get("scale")!="million" or act.get("evidenceClass")!="official" or c.get("accountingBasis")!="US GAAP consolidated" or c.get("basis")!="diluted" or c.get("roundingDecimals")!=2 or c.get("roundingMode")!="half-up" or n.get("kind")!="dilutedProfitForEPS" or d.get("kind")!="weightedAverageDilutedShares" or n.get("scale")!="million" or d.get("scale")!="million" or n.get("currency")!="USD" or n.get("sourceId")!=sid or d.get("sourceId")!=sid or n.get("location")!=p["numeratorLocation"] or d.get("location")!=p["denominatorLocation"] or [n.get("value"),d.get("value"),r]!=p["values"]: return False
+    if any(act.get(k)!=v for k,v in p["financials"].items()):return False
+    for sid in p["flowSources"]:
+        z=spec["sources"][sid];a=sources.get(sid,{})
+        if sid not in act.get("sourceIds",[]) or a.get("evidenceClass")!="official" or a.get("url")!=z["url"] or a.get("publishedDate")!=z["asOfDate"] or z["sha256"] not in a.get("notes",""):return False
+    a,b,r=map(lambda v:Decimal(str(v)),p["values"]);half=Decimal(".5");cent=Decimal(".005")
+    if b<=half or r==0 or (a>0)!=(r>0):return False
+    q=[x/y for x in (a-half,a+half) for y in (b-half,b+half)]
+    rounded=(a/b).quantize(Decimal(".01"),rounding=ROUND_HALF_UP)
+    return max(q)>=r-cent and min(q)<=r+cent and abs(rounded-r)<=abs(r)*Decimal(".01")
+
 def recompute_eps_checks(
     pkg: dict[str, Any],
     evidence_availability: Any = None,
@@ -1091,8 +1110,9 @@ def recompute_eps_checks(
             tolerance = eps_tol
         diff = abs(float(act_eps) - expected_eps)
         marker=contract.get("sourcePrecision") if isinstance(contract,dict) else None
-        if marker is not None and marker=="issuer-rounded-millions-v1" and _micron_issuer_rounded_eps(pkg,act):
-            status,msg=_finalize_pass_or_not_verified(sids,evidence_availability,f"{period_str}: exact published US GAAP diluted EPS; original USD millions rounded-input compatibility and 1% maximum interval passed; center {expected_eps:.2f}, official {act_eps:.2f} retained.")
+        if marker is not None and ((marker=="issuer-rounded-millions-v1" and _micron_issuer_rounded_eps(pkg,act)) or (marker=="micron-historical-rounded-millions-v1" and _micron_history_rounded_eps(pkg,act))):
+            precision_policy="source interval and <=1% after cent rounding" if marker=="micron-historical-rounded-millions-v1" else "1% maximum interval"
+            status,msg=_finalize_pass_or_not_verified(sids,evidence_availability,f"{period_str}: exact published US GAAP diluted EPS; original USD millions rounded-input compatibility and {precision_policy} passed; center {expected_eps:.2f}, official {act_eps:.2f} retained.")
             tolerance=abs(float(act_eps))*0.01
         elif marker is not None or diff > tolerance + 1e-9:
             status = "BLOCKED"

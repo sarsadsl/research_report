@@ -996,9 +996,59 @@ const collectQc=()=>{const overflows=[],overlaps=[],clippings=[],before=active;p
 document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){zoom=z.dataset.z;fit?.classList.toggle('active',zoom==='fit');fit?.setAttribute('aria-pressed',String(zoom==='fit'));scale()}const d=e.target.closest('[data-page]');if(d)show(Number(d.dataset.page))});if(range)range.addEventListener('input',()=>{zoom=String(Number(range.value)/100);fit?.classList.remove('active');fit?.setAttribute('aria-pressed','false');scale()});document.getElementById('prev').onclick=()=>show(active-1);document.getElementById('next').onclick=()=>show(active+1);addEventListener('resize',scale);addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(active+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(active-1)}if(e.key==='Home'){e.preventDefault();show(0)}});show(0);scale();window.__researchLayout={version:'p1.11-institutional-research',totalPages:pages.length,activePage:()=>active+1,showPage:n=>show(n-1),collectQc}})();`;
 
 const special={ranking:{id:"generated-ranking",type:"signals",title:"Research Signal Ranking",sortOrder:1,payloadRefs:["signalSnapshots"],showSources:true},"panel-summary":{id:"generated-summary",type:"summary",title:"Panel Summary",sortOrder:2,payloadRefs:["thesis","forecasts"],showSources:true}};
+// Research-standard shell and QC remain unchanged. Only explicitly unreviewed MU private draft can use this reader preview.
+function micronPreviewBody(text){
+ let out='', buffer=[];
+ function flush(){if(!buffer.length)return;const cols=buffer[0].split('|').slice(1,-1).map(x=>x.trim()), rows=buffer.slice(2).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()));out+=table(cols,rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join(''),'');buffer=[];}
+ for(const l of text.split('\n')){if(l.startsWith('|')){buffer.push(l);continue;}flush();if(l.trim())out+='<p style="margin:7px 0">'+esc(l)+'</p>';}flush();return out;
+}
+function micronActualChart(vm,field,label){
+ const rows=vm.actuals.filter(x=>x.quarter).sort((a,b)=>a.fiscalYear-b.fiscalYear||a.quarter-b.quarter),v=rows.map(x=>x[field]),lo=Math.min(0,...v),hi=Math.max(1,...v),x=i=>42+i*46,y=a=>12+110*(hi-a)/(hi-lo);
+ const points=v.map((a,i)=>x(i)+','+y(a)).join(' ');
+ return ResearchChart('<svg viewBox="0 0 820 154" style="width:100%;height:auto;max-height:74px" role="img" aria-label="'+esc(label)+'"><line x1="30" y1="'+y(0)+'" x2="800" y2="'+y(0)+'" stroke="#888" stroke-width="1"/><polyline points="'+points+'" fill="none" stroke="#236e78" stroke-width="3"/>'+rows.map((r,i)=>'<circle cx="'+x(i)+'" cy="'+y(v[i])+'" r="3.5" fill="#236e78"><title>'+esc(r.period+': '+v[i])+'</title></circle>'+(i%4===0||i===rows.length-1?'<text x="'+x(i)+'" y="148" font-size="10" text-anchor="middle">'+esc(r.period)+'</text>':'')).join('')+'</svg>',label);
+}
+function micronPrivatePages(vm){
+ const p=vm.dashboard.micronPrivatePreview;if(!['micron-mu','mu'].includes(vm.company.slug)||vm.report.status!=='draft'||vm.report.visibility!=='unlisted'||p.status!=='NOT_REVIEWED')throw new Error('MU private preview must remain unreviewed draft');
+ return p.sections.map(s=>({section:vm.sections.find(x=>x.sortOrder===s.n),content:'<p class="fineprint">PRIVATE DRAFT · 尚未獨立審查與發布</p>'+micronPreviewBody(s.body)+(s.n===5?micronActualChart(vm,'revenue','Official fiscal-quarter revenue (USD million)'):s.n===6?micronActualChart(vm,'eps','US GAAP diluted EPS (USD)'):'')}));
+}
+// US fiscal variant of research-standard-v2. Content is generated from verified structured data,
+// never by relabeling an unreviewed private preview. Existing shell/navigation/QC are reused.
+function micronFormalPages(vm){
+ const u=vm.dashboard.usFiscalResearch,b=u.brokerCoverage,f=u.issuerFacts;
+ if(vm.dashboard.micronPrivatePreview||!["micron-mu","mu"].includes(vm.company.slug)||b.independentlyReviewed!==b.taskSources||b.validBrokerReports<5)throw new Error("US formal research source review incomplete");
+ const quarters=vm.actuals.filter(r=>r.quarter).sort((a,b)=>a.fiscalYear-b.fiscalYear||a.quarter-b.quarter),annual=vm.actuals.filter(r=>!r.quarter).sort((a,b)=>a.fiscalYear-b.fiscalYear),q=quarters.at(-1),prior=quarters.at(-2),yearAgo=quarters.find(r=>r.fiscalYear===q.fiscalYear-1&&r.quarter===q.quarter);
+ const para=x=>'<p style="margin:7px 0">'+esc(x)+'</p>',n=(x,d=0)=>num(x,d),t=(heads,rows)=>table(heads,rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''),''),flowRows=rr=>rr.map(r=>[r.period,n(r.revenue),n(r.grossProfit),n(r.operatingIncome),n(r.netIncome),n(r.eps,2)]);
+ const histHeads=['財年期間','營收','毛利','營業利益','GAAP淨利','稀釋EPS USD'];
+ const change=(a,b)=>((a/b-1)*100).toFixed(2)+'%';
+ const cf=f.cashFlow,bal=f.balance,g=f.guidance,op=f.nonOperating,sca=f.sca;
+ const ref=u.cohorts.find(c=>c.fiscalYear===q.fiscalYear&&c.periodScope==='FY'&&c.currency==='USD'&&c.accountingBasis==='issuer-non-GAAP'&&c.shareBasis==='diluted'&&c.strictComparable),center=ref?(ref.sampleCount===1?ref.singleEstimate:ref.median):null;
+ const epsScenarios=center?[center*.9,center,center*1.1].map(x=>Math.round(x*100)/100):[];
+ const matrix=center?t(['EPS USD','4×','5×','6×'],epsScenarios.map(x=>[n(x,2),...([4,5,6].map(m=>n(x*m,2)))])):para('無明確可比非GAAP稀釋FY參考，估值矩陣暫不推算。');
+ const pages=[
+ ['研究摘要',metrics([metric('FY'+q.period+' 營收',n(q.revenue)+' USDm','官方GAAP'),metric('GAAP 稀釋EPS',n(q.eps,2),'官方 USD'),metric('非GAAP 稀釋EPS',n(f.nonGaapDilutedEps,2),'公司調整 USD')])+para('本期營收季增 '+change(q.revenue,prior.revenue)+'、年增 '+change(q.revenue,yearAgo.revenue)+'。財季、曆年及會計基礎分開；研究資料來源已独立逐件查核，正式上架仍依簽章與驗證閘門。')],
+ ['公司定位與產業結構',para('Micron 的主要產品為 DRAM、NAND 及高頻寬記憶體；產品競爭涉及容量、價格、製程與先進封裝。公司披露1γ量產、1δ與G11預期於CY2027下半年爬坡（法說pp2、10），不當作已完成產能。')],
+ ['產品結構與需求',t(['產品','FY27Q1營收約 USDm','占合併營收約'],[['DRAM',n(f.productMix.dramRevenueApprox),n(100*f.productMix.dramRevenueApprox/q.revenue,1)+'%'],['NAND',n(f.productMix.nandRevenueApprox),n(100*f.productMix.nandRevenueApprox/q.revenue,1)+'%']])+para('產品組合與價格、位元出貨及製程爬坡皆可能改變收入，不將任何單一因子外推為固定營收。公司法說p7。')],
+ ['事業部門',t(['事業部門','營收 USDm','毛利率','營益率'],f.segments.map(x=>[x.name,n(x.revenue),x.grossMargin+'%',x.operatingMargin+'%']))+para('分部營收合計差4百萬美元保留原件數字；部門毛利率不當作GAAP合併毛利。官方發稿表3。')],
+ ['完整歷史財季',micronActualChart(vm,'revenue','Official fiscal-quarter revenue (USD million)')+t(histHeads,flowRows(quarters))+para('官方財年季度，USD million；公司未披露逐月營收，不以季度除三或造值。')],
+ ['年度與稀釋EPS',t(histHeads,flowRows(annual))+micronActualChart(vm,'eps','US GAAP diluted EPS (USD)')+para('GAAP稀釋 EPS 21 個期間原件回讀；FY2023–25 Q4基本EPS尚無原件，故不展示。年度與單季EPS不相加。')],
+ ['現金流與資產負債',t(['項目','USDm'],[['營業現金流',n(cf.cashFromOperations)],['淨Capex',n(cf.netCapex)],['調整後FCF',n(cf.adjustedFreeCashFlow)],['現金',n(bal.cash)],['總資產',n(bal.assets)],['總負債',n(bal.liabilities)],['總權益',n(bal.equity)]])+para('客戶現金存款約 '+n(cf.customerDepositsFinancingApprox)+' 百萬美元列融資活動，不列FCF。發稿表7、10及法說p8。')],
+ ['券商預估口徑',t(['年度','財／曆年','會計基礎','股數基礎','樣本','中位／單筆 USD'],u.cohorts.map(c=>[String(c.fiscalYear),c.periodScope,c.accountingBasis,c.shareBasis,String(c.sampleCount),c.singleEstimate!==null?n(c.singleEstimate,2):c.median!==null?n(c.median,2):c.descriptiveMedian!==null?n(c.descriptiveMedian,2)+'（描述）':'—']))+para('任務 '+b.taskSources+' 份文件全部獨立查核，合格券商研究 '+b.validBrokerReports+' 份，直接研究 '+b.directReports+' 份；樣本1只是單一券商參考。')],
+ ['獲利情境與公司展望',t(['公司FY27Q2指引','低','高'],[['營收 USDm',n(g.revenueLow),n(g.revenueHigh)],['GAAP 稀釋EPS',n(g.gaapDilutedEpsLow,2),n(g.gaapDilutedEpsHigh,2)],['非GAAP 稀釋EPS',n(g.nonGaapDilutedEpsLow,2),n(g.nonGaapDilutedEpsHigh,2)]])+ (center?metrics(epsScenarios.map((x,i)=>metric(['保守敏感度 -10%','參考','樂觀敏感度 +10%'][i],n(x,2),'USD，非GAAP稀釋FY'))):para('沒有同口徑年度參考，不製造情境。'))+para('±10%為示意敏感度；不是三家券商、公司預估或機率分布。')],
+ ['EPS × P/E 情境矩陣',matrix+para('以相同財年、非GAAP稀釋美元數據作參考；4/5/6倍為示意敏感度而非目標價。')],
+ ['設備、資本支出與產能',para('公司FY27上半年淨Capex指引約 '+n(sca.fy27H1CapexGuidanceApprox)+' USDm，下半年預期更高。區分已發生支出、管理層指引、良率與實際量產。法說p10。')],
+ ['業外收入警報與盈餘品質',t(['GAAP項目','USDm'],[['利息收入',n(op.interestIncome)],['其他業外淨額',n(op.otherNonOperatingNet)],['稅前盈餘',n(op.pretaxIncome)],['股權投資調整',n(op.equityInvestmentAdjustment)],['股權報酬調整',n(op.shareBasedCompensationAdjustment)]])+para('業外淨額占稅前 '+n((op.interestIncome+op.otherNonOperatingNet)/op.pretaxIncome*100,2)+'%。部分核實；各項稅額、實現及現金流穿透不足，不推估正常化EPS。')],
+ ['長約與催化劑',t(['公司管理層披露','數字'],[['已簽SCA',String(sca.signed)],['前季期末',String(sca.priorQuarterEnd)],['前次法說',String(sca.previousCall)],['剩餘履約義務 USDm',n(sca.remainingPerformanceObligationsApprox)],['累積財務承諾 USDm',n(sca.cashCommitmentsApprox)]])+para('長約與RPO不是當期營收；交付、價格與客戶付款條件仍應持續追蹤。公司法說p7。')],
+ ['風險與反向論證',para('記憶體景氣反轉、AI支出或客戶集中、供給競爭、製程良率、封裝與Capex執行變化。預估必須按財年、股數與會計方法分開；估值僅供參考。')],
+ ['核對完整度',para('原始官方財報覆蓋17個財季及4完整財年；所有法定稀釋EPS保留原件值。FY2024Q3之中心比值0.29564依原件揭露精度四捨五入0.30。Q4基本EPS三個歷史缺口不展示。原始券商文件限私人驗證；公開內容不包含券商名稱、檔名或路徑。')],
+ ['研究結論',para('追蹤下季實際營收、GAAP及非GAAP EPS、價格與產品組合、資本支出與長約履約情形。單一券商參考不可等同市場共識，不代表投資建議。')],
+ ['官方來源',table(['原始來源','公告/簽署日期'],vm.sources.map(x=>'<tr><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title+' · '+x.id)+'</a></td><td>'+esc(x.publishedDate??'—')+'</td></tr>').join(''),'')+para('所有官方文件網址及原始SHA-256在本報告來源資料；研究原件與券商原文未公開。')]
+ ];
+ return pages.map(([title,content],i)=>({section:{id:'mu-standard-'+(i+1),type:'summary',title,sortOrder:i+1,showSources:false,payloadRefs:['thesis']},content}));
+}
 export function renderGeneratedReport(vm){
+ if(vm.dashboard.micronPrivatePreview){const pages=micronPrivatePages(vm);if(pages.length!==17||vm.profile.expectedPages!==17)throw new Error("MU private draft requires 17 chapters");return shell(vm,pages);}
   if(vm.profile.layout==="research-standard-v2"){
-    const rendered=standardPages(vm);
+    const rendered=vm.dashboard.usFiscalResearch?micronFormalPages(vm):standardPages(vm);
     if(vm.profile.expectedPages!==undefined&&rendered.length!==vm.profile.expectedPages)throw new Error(`Expected ${vm.profile.expectedPages} generated pages, got ${rendered.length}`);
     return shell(vm,rendered);
   }

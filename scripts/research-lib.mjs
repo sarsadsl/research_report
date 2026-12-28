@@ -1,3 +1,4 @@
+import {micronDetails} from "./micron-history-precision.mjs";
 import {validateBrokerStudy} from "./broker-study-display.mjs";
 import { MICRON_ISSUER_FY27Q1 } from "./micron-issuer-precision.mjs";
 import { createHash } from "node:crypto";
@@ -261,10 +262,20 @@ function validateDomain(manifest, pkg, errors) {
       if (missing.length) errors.push(`monthlyRevenue: missing official historical periods ${missing.join(", ")}`);
     }
   }
+  if(dashboard.micronPrivatePreview && (!["micron-mu","mu"].includes(pkg.company.slug)||pkg.company.market!=="NASDAQ"||pkg.company.currency!=="USD"||pkg.report.status!=="draft"||pkg.report.visibility!=="unlisted"||dashboard.micronPrivatePreview.status!=="NOT_REVIEWED")) errors.push("MU private preview is draft-only");
+  if(dashboard.usFiscalResearch){
+    const u=dashboard.usFiscalResearch,b=u.brokerCoverage,quarters=pkg.actuals.filter(x=>x.quarter),annual=pkg.actuals.filter(x=>!x.quarter);
+    if(!["micron-mu","mu"].includes(pkg.company.slug)||pkg.company.ticker!=="MU"||pkg.company.market!=="NASDAQ"||pkg.company.currency!=="USD"||dashboard.micronPrivatePreview||b.independentlyReviewed!==b.taskSources||b.validBrokerReports>b.independentlyReviewed||b.directReports>b.validBrokerReports||quarters.length!==17||annual.length!==4||pkg.monthlyRevenue.length!==0||pkg.forecasts.length!==0)errors.push("US fiscal research verified-only scope or broker coverage mismatch");
+    const remarks=pkg.sources.find(x=>x.id===micronDetails.source.id);if(sha256(u.issuerFacts)!==sha256(micronDetails.facts)||remarks?.url!==micronDetails.source.url||remarks?.publishedDate!==micronDetails.source.publishedDate||!remarks.notes?.includes(micronDetails.source.sha256)||!u.sourceIds.includes(micronDetails.source.id))errors.push("US fiscal research issuer fact pin missing or changed");
+    for(const c of u.cohorts){
+      const strict=c.periodScope==="FY"&&c.currency==="USD"&&["GAAP","issuer-non-GAAP"].includes(c.accountingBasis)&&["basic","diluted"].includes(c.shareBasis);
+      if(c.strictComparable!==strict||c.sampleDateFrom<b.latestFinancialRelease||c.sampleDateTo>pkg.asOfDate||c.sampleDateFrom>c.sampleDateTo||c.min>c.max||(c.sampleCount===1?(c.singleEstimate!==c.min||c.min!==c.max||c.median!==null||c.descriptiveMedian!==null||c.interpretation!=="single_broker_reference"):(c.singleEstimate!==null||(strict?(c.median===null||c.descriptiveMedian!==null||c.interpretation!=="comparable_cohort"):(c.median!==null||c.descriptiveMedian===null||c.interpretation!=="descriptive_not_consensus")))))errors.push("US fiscal broker cohort basis or count invalid");
+    }
+  }
   if (dashboard.monthlyRevenue === null) {
     const q = dashboard.quarterlyRevenue;
     const official = pkg.sources.find(s => s.id === MICRON_ISSUER_FY27Q1.id);
-    if (pkg.company.slug !== "micron-mu" || pkg.company.market !== "NASDAQ" || pkg.company.ticker !== "MU" || pkg.company.currency !== "USD" || !q || q.unitLabel !== "USD million" || pkg.monthlyRevenue.length !== 0 || q.sourceIds.length !== 1 || q.sourceIds[0] !== MICRON_ISSUER_FY27Q1.id || official?.url !== MICRON_ISSUER_FY27Q1.url || official?.evidenceClass !== "official" || !official.notes?.includes(MICRON_ISSUER_FY27Q1.sha256) || !pkg.actuals.some(r => r.quarter && Number.isFinite(r.revenue) && r.evidenceClass === "official")) errors.push("dashboard: invalid source-bound quarterly-only revenue disclosure");
+    if ((pkg.company.slug !== "micron-mu" && !(pkg.company.slug==="mu"&&(dashboard.micronPrivatePreview||dashboard.usFiscalResearch))) || pkg.company.market !== "NASDAQ" || pkg.company.ticker !== "MU" || pkg.company.currency !== "USD" || !q || q.unitLabel !== "USD million" || pkg.monthlyRevenue.length !== 0 || q.sourceIds.length !== 1 || q.sourceIds[0] !== MICRON_ISSUER_FY27Q1.id || official?.url !== MICRON_ISSUER_FY27Q1.url || official?.evidenceClass !== "official" || !official.notes?.includes(MICRON_ISSUER_FY27Q1.sha256) || !pkg.actuals.some(r => r.quarter && Number.isFinite(r.revenue) && r.evidenceClass === "official")) errors.push("dashboard: invalid source-bound quarterly-only revenue disclosure");
   } else if (dashboard.quarterlyRevenue || !pkg.monthlyRevenue.some((row) => row.year === dashboard.monthlyRevenue.focusYear)) {
     errors.push(`dashboard: missing monthly revenue for ${dashboard.monthlyRevenue.focusYear ?? "unknown"}`);
   }

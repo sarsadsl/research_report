@@ -1,3 +1,4 @@
+import { micronHistoryRoundedEps } from "./micron-history-precision.mjs";
 import { micronRoundedEps } from "./micron-issuer-precision.mjs";
 
 const SCALE_FACTORS = {
@@ -78,7 +79,7 @@ export function verifyEpsRecord(record, sources) {
     computedEps = numeratorValue / denominatorValue;
     roundedEps = roundHalfUp(computedEps, calculation.roundingDecimals);
     if (!Number.isFinite(computedEps)) errors.push("computed EPS is not finite");
-    else if (calculation.sourcePrecision !== undefined ? (calculation.sourcePrecision !== "issuer-rounded-millions-v1" || !micronRoundedEps(record,sources)) : Math.abs(roundedEps - record.eps) > 1e-9) {
+    else if (calculation.sourcePrecision !== undefined ? !(calculation.sourcePrecision === "issuer-rounded-millions-v1" ? micronRoundedEps(record,sources) : calculation.sourcePrecision === "micron-historical-rounded-millions-v1" && micronHistoryRoundedEps(record,sources)) : Math.abs(roundedEps - record.eps) > 1e-9) {
       errors.push(`computed EPS ${roundedEps} does not match reported EPS ${record.eps}`);
     }
   }

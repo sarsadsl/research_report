@@ -1,0 +1,96 @@
+{
+  "source": {
+    "id": "micron-fy27q1-remarks",
+    "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf",
+    "sha256": "73dabf49c126aa2dccb37d1441842459bfb6eb35c16f2aba2e898d3da7f0c32e",
+    "publishedDate": "2026-12-17"
+  },
+  "facts": {
+    "period": "2027Q1",
+    "fiscalPeriodEnd": "2026-12-03",
+    "currency": "USD",
+    "amountScale": "million",
+    "nonGaapDilutedEps": 39.93,
+    "nonGaapNetIncome": 45895,
+    "segments": [
+      {
+        "name": "Cloud Memory",
+        "revenue": 20909,
+        "grossMargin": 83,
+        "operatingMargin": 78
+      },
+      {
+        "name": "Core Data Center",
+        "revenue": 20892,
+        "grossMargin": 90,
+        "operatingMargin": 86
+      },
+      {
+        "name": "Mobile and Client",
+        "revenue": 13485,
+        "grossMargin": 90,
+        "operatingMargin": 89
+      },
+      {
+        "name": "Automotive and Embedded",
+        "revenue": 8323,
+        "grossMargin": 85,
+        "operatingMargin": 83
+      }
+    ],
+    "productMix": {
+      "dramRevenueApprox": 46500,
+      "nandRevenueApprox": 16600
+    },
+    "cashFlow": {
+      "cashFromOperations": 48248,
+      "grossCapex": 13210,
+      "netCapex": 11733,
+      "adjustedFreeCashFlow": 36515,
+      "customerDepositsFinancingApprox": 13700
+    },
+    "balance": {
+      "cash": 62493,
+      "shortTermInvestments": 8911,
+      "assets": 265285,
+      "liabilities": 81088,
+      "equity": 184197,
+      "currentAssets": 131143,
+      "currentLiabilities": 31923
+    },
+    "guidance": {
+      "period": "2027Q2",
+      "revenueLow": 66500,
+      "revenueHigh": 69500,
+      "gaapDilutedEpsLow": 42.15,
+      "gaapDilutedEpsHigh": 44.15,
+      "nonGaapDilutedEpsLow": 42.5,
+      "nonGaapDilutedEpsHigh": 44.5
+    },
+    "nonOperating": {
+      "interestIncome": 1064,
+      "otherNonOperatingNet": 1422,
+      "pretaxIncome": 55249,
+      "equityInvestmentAdjustment": -1537,
+      "shareBasedCompensationAdjustment": 409,
+      "estimatedTaxAdjustment": -193,
+      "status": "PARTIAL_NO_NORMALIZED_EPS"
+    },
+    "sca": {
+      "signed": 29,
+      "priorQuarterEnd": 19,
+      "previousCall": 26,
+      "remainingPerformanceObligationsApprox": 172000,
+      "cashCommitmentsApprox": 41000,
+      "fy27H1CapexGuidanceApprox": 24000
+    },
+    "locators": {
+      "segments": "Issuer release table 3, FY27Q1 column",
+      "guidance": "Issuer release tables 4,11; company guidance",
+      "cashBalance": "Issuer release tables 7,10; remarks p8",
+      "productMixAndSca": "Prepared remarks p7",
+      "capexAndProcess": "Prepared remarks pp2,10",
+      "nonOperating": "Issuer release table 6 and 9; gross/tax bridge not fully penetrated"
+    }
+  }
+}
