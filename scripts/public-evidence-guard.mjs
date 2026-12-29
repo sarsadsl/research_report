@@ -312,6 +312,11 @@ const nanyaPcbRestoreDisclosures = new Map([
     "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20261126.pdf"
   ]
 ]);
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024fy", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q4.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025fy", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q4.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2026q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q1.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2026q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q2.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2026q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q3.pdf");
 kinsusRestoreDisclosures.set("kinsus-3189-official-2025q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q1.pdf");
 kinsusRestoreDisclosures.set("kinsus-3189-official-2025q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q2.pdf");
 kinsusRestoreDisclosures.set("kinsus-3189-official-2025q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q3.pdf");
@@ -339,6 +344,8 @@ export function assertNoVerifierMaterial(value, kind="candidate") {
   if (restricted.test(normalized) || internalReading.test(normalized)) throw new Error("Public release blocked: verifier-only material in " + kind);
 }
 
+const nanyaRestorationDisclosures = new Map([["nanya-1303-2023q3-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20231214161226321.pdf"], ["nanya-1303-2023fy-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20240326103928752.pdf"], ["nanya-1303-2023q2-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20230823172417860.pdf"], ["nanya-1303-2023q1-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20230626134454162.pdf"], ["nanya-1303-2024q3-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20241210145339296.pdf"], ["nanya-1303-2024fy-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20250328112718932.pdf"], ["nanya-1303-2024q2-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20240815092038145.pdf"], ["nanya-1303-2024q1-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20240603091157369.pdf"], ["nanya-1303-2025q3-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20251209084901877.pdf"], ["nanya-1303-2025fy-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20260313154410477.pdf"], ["nanya-1303-2025q2-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20250821103545936.pdf"], ["nanya-1303-2025q1-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20250619173841556.pdf"], ["nanya-1303-2026q3-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20261210164521772.pdf"], ["nanya-1303-2026q2-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20260814172944001.pdf"], ["nanya-1303-2026q1-consolidated", "https://www.npc.com.tw/npcfile/public/report/finreport/20260520103455482.pdf"], ["nanya-1303-monthly-issuer-2023", "https://www.npc.com.tw/j2npc/zhtw/investor/Monthly%20Revenue?yr=2023"]]);
+
 export function assertPublicResearch(pkg) {
   if(pkg.dashboard?.micronPrivatePreview)throw new Error("Public release blocked: MU unreviewed private preview");
   if (!Array.isArray(pkg.sources) || pkg.sources.length === 0)
@@ -356,6 +363,7 @@ export function assertPublicResearch(pkg) {
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
         !(((["micron-mu","mu"].includes(pkg.company?.slug)) && pkg.company?.ticker === "MU" && pkg.company?.market === "NASDAQ" && ((s.id === MICRON_ISSUER_FY27Q1.id && s.url === MICRON_ISSUER_FY27Q1.url)||(history.sources[s.id]?.url===s.url && s.notes?.includes(history.sources[s.id].sha256))||(s.id===micronDetails.source.id&&s.url===micronDetails.source.url&&s.notes?.includes(micronDetails.source.sha256)))) || publicHosts.has(url.hostname.toLowerCase()) || s.url === "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O" ||
           (pkg.company?.slug === "kinsus-3189" && pkg.company?.ticker === "3189" && kinsusRestoreDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "nanya-1303" && pkg.company?.ticker === "1303" && nanyaRestorationDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "nanya-pcb-8046" && pkg.company?.ticker === "8046" && nanyaPcbRestoreDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
