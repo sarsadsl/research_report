@@ -802,7 +802,8 @@ test("Codex primary issues a labelled certificate and binds exactly the reviewed
   f.setValidatorState(await f.computeValidatorOutput());
   const reviewedReportHash=sha256Bytes(await readFile(f.reportPath));
   const primary=f.buildReviewRecord({
-    model:"gpt-5.6-sol", reviewProvider:"codex-primary", assuranceLevel:"internal-primary-review",
+    model:"gpt-6-luna", reviewProvider:"codex-primary", assuranceLevel:"internal-primary-review",
+    reviewExecution:{plannedBatches:3},
     agyVersion:"", agyMetadata:undefined, reviewerVersion:"codex-cli 1.0.0-test", fallbackReason:"", reviewedReportHash,
   });
   const verify={root:f.repoRoot,slug:SLUG,publicKey:f.publicKeyPath,validatorRunner:f.validatorRunner,stdout:captureIo().stdout};
@@ -812,7 +813,14 @@ test("Codex primary issues a labelled certificate and binds exactly the reviewed
     await assert.rejects(runSignCommand(sign),/provenance|HTML hash/);
   }
   await writeFile(f.reviewPath,JSON.stringify(primary));
-  await runSignCommand(sign);
+  // This fixture has no real private receipts; the real signer must refuse.
+  await assert.rejects(runSignCommand(sign),/Private full exact review replay/);
+  const proof={ok:true,reviewRecordHash:sha256Bytes(await readFile(f.reviewPath)),completedBatches:3,newTransportCalls:0};
+  for(const bad of [{...proof,reviewRecordHash:makeHex("wrong")},{...proof,completedBatches:2},{...proof,newTransportCalls:1},{...proof,ok:false}]) {
+    await assert.rejects(runSignCommand({...sign,finalReviewReplay:()=>bad}),/replay binding failed/);
+  }
+  // Synthetic fixture signature only; production CLI cannot inject replay function.
+  await runSignCommand({...sign,finalReviewReplay:()=>proof});
   const decoded=await runVerifyCommand(verify);
   assert.equal(decoded.certificate.payload.reviewProvider,"codex-primary");
   assert.equal(decoded.certificate.payload.reviewerVersion,"codex-cli 1.0.0-test");

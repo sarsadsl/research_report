@@ -6,11 +6,13 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import hashlib
+import tempfile
 
 from .cli import run_review_command
 from .gemini_review import GeminiReviewError
 from .hashing import sha256_canonical, sha256_text
-from .codex_review import CODEX_MODEL, run_codex_review
+from .codex_review import CODEX_MODEL, run_codex_review, _get_executable
 
 
 # Reviewed evidence windows for this exact canonical package only. These are
@@ -202,6 +204,76 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
                               output_path=output_path or f".research-verification/{slug}/codex-primary-review.json",
                               gemini_reviewer=review,allow_private_source_review=False)
 
+
+def compare_final_replay(original, replay):
+    """Only the exact final current review may be signed. Never trust a replay flag."""
+    def require(condition):
+        if not condition:
+            raise ValueError("Final exact review proof mismatch")
+    require(original.get("reviewProvider")==replay.get("reviewProvider")=="codex-primary")
+    require(original.get("model")==replay.get("model")==CODEX_MODEL)
+    require(original.get("status") in ("PASS","PASS_WITH_P2") and original.get("ok") is True)
+    stable=("schemaVersion","policyVersion","slug","status","ok","deterministicStatus",
+            "model","modelInvoked","reviewProvider","assuranceLevel","reviewerVersion",
+            "reviewedReportHash","fallbackReason","agyVersion","reviewFailureCode",
+            "hashes","promptSha256","responseSha256","findingSummary","findings","p3Notes",
+            "blockedReasons","restrictedSourceIds","unavailableSourceIds","sourceEvidenceSummary","batches",
+            "priorExactManifestSha256")
+    require(all(original.get(k)==replay.get(k) for k in stable))
+    require(original.get("deterministicStatus")=="PASS" and original.get("modelInvoked") is True)
+    a,b=original.get("reviewExecution",{}),replay.get("reviewExecution",{})
+    n=a.get("plannedBatches")
+    require(type(n) is int and n>0)
+    for x in (a,b):
+        require(all(type(x.get(k)) is int and x[k]>=0 for k in
+            ("plannedBatches","completedBatches","incompleteBatches","unattemptedBatches",
+             "newTransportCalls","replayedExactBatches","replayedPriorRevisionBatches")))
+        require(x["plannedBatches"]==x["completedBatches"]==n and
+                x["incompleteBatches"]==x["unattemptedBatches"]==0)
+    require(len(original.get("batches",[]))==n and b["newTransportCalls"]==0 and
+            b["replayedExactBatches"]==n and b["replayedPriorRevisionBatches"]<=n and
+            a["replayedPriorRevisionBatches"]==b["replayedPriorRevisionBatches"])
+    require(a["newTransportCalls"]+a["replayedExactBatches"]>=n and a["replayedPriorRevisionBatches"]<=a["replayedExactBatches"])
+    require(all(x["batchId"]==f"batch-{i:03d}" and x["batchIndex"]==i and
+                x["totalBatches"]==n and x["wrapperStatus"]=="CODEX_SUCCESS"
+                for i,x in enumerate(original["batches"],1)))
+    require(bool(original.get("priorExactManifestSha256")) or a["replayedPriorRevisionBatches"]==0)
+    return n
+
+
+def revalidate_final_review(slug,*,root,review_path,evidence_dir=None):
+    """Rebuild the actual current private review plan and replay every authenticated receipt.
+    A transport runner independently prohibits EVERY inference call, even on programmer error.
+    """
+    path=Path(root).resolve()
+    private=path/".research-verification"/slug
+    review=Path(review_path)
+    if not review.is_absolute(): review=path/review
+    if not review.is_relative_to(private) or review.resolve()!=review or not review.is_file():
+        raise ValueError("Private review record path invalid")
+    raw=review.read_bytes(); original=json.loads(raw)
+    before=private/"prior-exact-review.json"
+    manifest_sha=hashlib.sha256(before.read_bytes()).hexdigest() if before.is_file() else None
+    if original.get("priorExactManifestSha256")!=manifest_sha:
+        raise ValueError("Private prior manifest hash mismatch")
+    def version_only(args,**kwargs):
+        if args[1:]!=["--version"]:
+            raise ValueError("Inference forbidden during final signing")
+        executable=_get_executable("codex",kwargs["env"],None)
+        return subprocess.run([executable,"--version"],**kwargs)
+    with tempfile.TemporaryDirectory(prefix="signer-replay-",dir=private) as temp:
+        out=Path(temp)/"replay.json"
+        code,status=run_public_codex_primary(slug,root=path,model=CODEX_MODEL,
+            evidence_dir=evidence_dir,output_path=out,runner=version_only,max_new_calls=0)
+        if code or not out.is_file() or status.get("ok") is not True:
+            raise ValueError("Final full exact review replay blocked")
+        replay=json.loads(out.read_bytes())
+        n=compare_final_replay(original,replay)
+    if review.read_bytes()!=raw or (hashlib.sha256(before.read_bytes()).hexdigest() if before.is_file() else None)!=manifest_sha:
+        raise ValueError("Private signer input changed")
+    return {"ok":True,"reviewRecordHash":hashlib.sha256(raw).hexdigest(),"completedBatches":n,
+            "newTransportCalls":0}
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slug")
@@ -210,7 +282,14 @@ def main():
     parser.add_argument("--evidence-dir")
     parser.add_argument("--output",help="Ignored local review record path")
     parser.add_argument("--max-new-calls",type=int,help="Maximum new transport calls; 0 requires exact private batch replay only")
+    parser.add_argument("--revalidate-review",help="Signer-only full exact replay; no inference")
     args=parser.parse_args()
+    if args.revalidate_review:
+        try:
+            result=revalidate_final_review(args.slug,root=args.root,review_path=args.revalidate_review,evidence_dir=args.evidence_dir)
+            print(json.dumps(result));return 0
+        except (ValueError,KeyError,TypeError,OSError,RuntimeError):
+            print(json.dumps({"ok":False,"reason":"FINAL_EXACT_REVIEW_PROOF_FAILED"}));return 1
     code,status=run_public_codex_primary(args.slug,root=args.root,model=args.model,evidence_dir=args.evidence_dir,output_path=args.output,max_new_calls=args.max_new_calls)
     print(json.dumps(status,ensure_ascii=False))
     return code

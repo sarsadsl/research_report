@@ -67,6 +67,48 @@ def _acter_q4_income_statement_evidence(row, bridge, by_id):
     return result
 
 
+
+def _acter_statement_proof(e, income_page, eps_page, column, year, ytd, eq, gross):
+    """Bind exact selected annual/9M source cells to the canonical financial row."""
+    parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',e['excerpt']);pages=dict(zip(map(int,parts[1::2]),parts[2::2]))
+    ls=pages[income_page].strip().splitlines();n=4 if ytd else 2;roc=year-1911
+    def require(ok):
+        if not ok:raise ValueError('Acter statement period or original cell mismatch')
+    require('合併綜合損益表' in ls[:8] and any('新台幣千元' in l for l in ls[:8]))
+    header=ls[4].split()
+    require(len(header)==n and header[column]==(f'{roc}年1月至9月' if ytd else f'{roc}年度'))
+    def first(prefix):
+        return next(i for i,l in enumerate(ls) if l.startswith(prefix))
+    def number(token):
+        return int(token.replace(',','').replace('(','-').replace(')',''))
+    def cell(line):
+        vals=line.replace('$','').split()[-2*n:];require(len(vals)==2*n)
+        return number(vals[column*2])
+    indices={'revenue':first('營業成本')-1,'grossProfit':first('營業毛利'),'operatingIncome':first('營業淨利'),'nonOperatingNet':first('稅前淨利')-1,'pretaxIncome':first('稅前淨利'),'incomeTax':first('7950'),'netIncome':first('本期淨利 '),'netIncomeAttributable':first('8610'),'noncontrollingIncome':first('8620')}
+    values={k:cell(ls[i]) for k,i in indices.items()}
+    for k in ('revenue','operatingIncome','nonOperatingNet','pretaxIncome','incomeTax','netIncomeAttributable'):
+        require(values[k]==round(eq[k]*1000))
+    require(values['grossProfit']==gross and values['operatingIncome']+values['nonOperatingNet']==values['pretaxIncome'] and values['pretaxIncome']-values['incomeTax']==values['netIncome'] and values['netIncomeAttributable']+values['noncontrollingIncome']==values['netIncome'])
+    ep=pages[eps_page];basic=ep.split('基本每股盈餘：',1)[1].split('稀釋每股盈餘：',1)[0].strip();bl=basic.splitlines()
+    eps_headers=bl[0].split() if not ytd else [' '.join(bl[i:i+2]) for i in range(0,8,2)]
+    require(len(eps_headers)==n and eps_headers[column]==(f'{roc}年 1月至9月' if ytd else f'{roc}年度'))
+    income_line=next(l for l in bl if l.startswith('淨利 $') or l.startswith('歸屬於本公司普通股權益持有人之本期淨利 '))
+    share_line=next(l for l in bl if l.startswith('普通股加權平均流通在外股數(基本)'))
+    eps_line=next(l for l in bl if l.startswith('基本每股盈餘(元)'))
+    numerator=number(income_line.split()[-n:][column]);shares=number(share_line.split()[-n:][column]);eps=float(eps_line.split()[-n:][column])
+    require(numerator==values['netIncomeAttributable'] and shares==round(eq['weightedAverageShares']*1000) and eps==eq['reportedEps'])
+    values.update(weightedShares=shares,reportedEps=eps)
+    out='Original cited consolidated income statement relevant rows only (physical):\n'+f'[Page {income_page}]\n'+'\n'.join(ls[:6])+'\n[Other rows omitted]\n'+'\n'.join(ls[i] for i in sorted(set(indices.values())|{first('9750')}))+'\n\n'+f'[Page {eps_page}]\nOriginal basic EPS note (physical):\n基本每股盈餘：\n'+basic
+    return out,values
+
+
+def _acter_eq_proof(e, equity, row, actual, year):
+    ep=51 if year==2024 else 50
+    income,values=_acter_statement_proof(e,8,ep,0,year,False,row,round(actual['grossProfit']*1000))
+    out=equity['excerpt']+'\n\n'+income
+    return {**e,'excerpt':out,'citedPdfPages':[7,8,ep],'citedExcerptSha256':sha256_text(out),'coverage':'annual_income_eps_and_year_end_equity'},values
+
+
 def prepare_generic_citations(context,root):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
@@ -183,7 +225,7 @@ def prepare_generic_citations(context,root):
             except (KeyError,TypeError,ValueError,AssertionError,StopIteration):raise fail() from None
     # Annual period rows can cite an interim filing solely for its prior
     # December 31 balance sheet comparison. Do not extend income-statement periods.
-    annual_equity={}
+    annual_equity={};q4_full_proofs={}
     if slug=='acter-5536' and p['company']['ticker']=='5536':
         try:
             for period,annual_id,quarter_ids in [('2024FY','acter-2024fy',['acter-2025q3']),('2025FY','acter-2025fy',['acter-2026q1','acter-2026q2','acter-2026q3'])]:
@@ -202,11 +244,34 @@ def prepare_generic_citations(context,root):
                     excerpt='Original balance-sheet comparison only (physical page):\n'+f'[Page {page}]\n'+'\n'.join((title,unit,header,'[Other rows omitted]',equity))
                     return {**e,'excerpt':excerpt,'citedPdfPages':[page],'citedExcerptSha256':sha256_text(excerpt),'coverage':'annual_year_end_equity_comparison_only'}
                 assert annual_id in row['sourceIds'] and annual_id in bridge['sourceIds'] and f'{annual_base} ' in bridge['method']
-                annual=equity_lines(annual_id,7,0)
+                year=int(period[:4]);actual=next(x for x in p['actuals'] if x['period']==period)
+                equity=equity_lines(annual_id,7,0)
+                annual,annual_values=_acter_eq_proof(by_id[annual_id],equity,row,actual,year)
+                q4=next((x for x in p['actuals'] if x['period']==f'{year}Q4'),None)
+                if q4 is not None:
+                    q4eq=next(x for x in p['earningsQuality']['periods'] if x['period']==q4['period'])
+                    ytd=next(x for x in p['earningsQuality']['periods'] if x['period']==f'{year}YTDQ3')
+                    ytd_id='acter-5536-acter-2025q3';news_id=f'acter-5536-acter-{year}q4-news'
+                    ytd_e=by_id[ytd_id];news=by_id[news_id]
+                    ytd_text,ytd_values=_acter_statement_proof(ytd_e,6,26,3 if year==2024 else 2,year,True,ytd,round((actual['grossProfit']-q4['grossProfit'])*1000))
+                    ytd_proof={**ytd_e,'excerpt':ytd_text,'citedPdfPages':[6,26],'citedExcerptSha256':sha256_text(ytd_text),'coverage':'q4_nine_month_income_and_basic_eps'}
+                    diffs={k:annual_values[k]-ytd_values[k] for k in ('revenue','grossProfit','operatingIncome','nonOperatingNet','pretaxIncome','incomeTax','netIncome','netIncomeAttributable','noncontrollingIncome')}
+                    assert all(diffs[k]==round(q4eq[k]*1000) for k in ('revenue','operatingIncome','nonOperatingNet','pretaxIncome','incomeTax','netIncomeAttributable')) and diffs['grossProfit']==round(q4['grossProfit']*1000) and diffs['netIncomeAttributable']==round(q4['netIncome']*1000)
+                    assert q4eq['shareholdersEquity']==row['shareholdersEquity']
+                    assert round(q4eq['weightedAverageShares']*1000)==annual_values['weightedShares']==ytd_values['weightedShares']
+                    assert q4['eps']==q4eq['reportedEps']==_ACTER_QUARTER_NEWS[news_id][3]
+                    for k,label in [('netIncomeAttributable','numerator'),('weightedShares','denominator')]:
+                        expected_value=diffs[k] if label=='numerator' else annual_values[k]
+                        assert q4['epsCalculation'][label]['value']==expected_value
+                    q4bridge=claims['acter-5536-bridge-'+q4['period'].lower()];q4eps=claims['acter-5536-eps-'+q4['period'].lower()]
+                    assert all(set(c['sourceIds'])=={annual_id,ytd_id,news_id} for c in (q4bridge,q4eps))
+                    q4_claim_values={('operatingProfit' if k=='operatingIncome' else 'parentNetIncome' if k=='netIncomeAttributable' else k):v for k,v in diffs.items()}
+                    assert all(f'{k} {v:,}' in q4bridge['text'] for k,v in q4_claim_values.items())
+                    q4_full_proofs[q4['period']]={'sources':{annual_id:annual,ytd_id:ytd_proof,news_id:news},'claimIds':[q4bridge['id'],q4eps['id']],'derivedQuarterTwdThousands':diffs,'weightedAverageSharesThousand':annual_values['weightedShares'],'reportedEPS':q4['eps'],'role':'Q4 income = annual physical p8 minus corresponding 9M physical p6 column; basic numerator reconciles both notes, day-weighted shares at thousand-share precision, issuer announcement supplies standalone Q4 EPS; annual p7 supports year-end equity.'}
                 for sid_base in quarter_ids:
                     sid=sid_base if sid_base in by_id else 'acter-5536-'+sid_base
                     assert sid in row['sourceIds'] and sid in bridge['sourceIds'] and re.search(re.escape(sid_base)+r' [^；。]*PDF p\.5',bridge['method'])
                     q=equity_lines(sid,5,1)
-                    annual_equity[f'package.earningsQuality.periods[{idx}]#{sid}']={'annual':annual,'quarter':q,'period':period,'balanceDate':f'{period[:4]}-12-31','equityTwdThousands':int(expected.replace(',','')),'role':'Interim p5 is solely prior December 31 parent equity, not annual income/EPS. Annual p7 confirms the same equity; annual FY income and EPS are checked against the annual source in its own batch.'}
+                    annual_equity[f'package.earningsQuality.periods[{idx}]#{sid}']={'annual':annual,'quarter':q,'period':period,'bridgeClaimId':bridge['id'],'balanceDate':f'{period[:4]}-12-31','equityTwdThousands':int(expected.replace(',','')),'role':'Interim p5 is solely prior December 31 parent equity, not annual income/EPS. The attached annual source p7 confirms equity and p8/basic EPS note confirms full-year income and EPS for this same row.'}
         except (KeyError,TypeError,ValueError,AssertionError,StopIteration,IndexError):raise fail() from None
-    return {**context,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
+    return {**context,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
