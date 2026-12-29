@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "algorithm": "Ed25519",
   "keyId": "ed25519-09b536465ce2908f",
-  "payloadHash": "ddd45197c74c6eb81d1b743d4c8b1f971c6d7bdc0708596d1d4df740d1ef9a4c",
+  "payloadHash": "415e863f83586f5e5b7457ee377b172c21b34039fe9f6a8a95d8116d58b4154c",
   "payload": {
     "schemaVersion": "1.0.0",
     "policyVersion": "1.1.0",
@@ -16,7 +16,7 @@
     "fallbackReason": "",
     "agyVersion": "",
     "reviewerVersion": "codex-cli 0.179.0",
-    "reviewedAtUtc": "2026-12-29T00:35:47Z",
+    "reviewedAtUtc": "2026-12-29T01:09:47Z",
     "packageVersion": "1.0.0",
     "reportVersion": "1.0.0",
     "asOfDate": "2026-12-28",
@@ -24,13 +24,13 @@
     "manifestHash": "91adc06cb384c28c72523c071102e9d4a9c383f5edfd9c678e2215cd20e50aeb",
     "profileHash": "714696fab49e62bba96fe56c9cdfd5ac09eb9029216fea315af83d20d9718781",
     "sourceHash": "19dc21e60413db1fb4eed1bb339d6811769fd2420dab8603c8754f05067416c6",
-    "reportHash": "5aa30d73b7faf5f1ace59885309d6bb9e28e64460d9e23d4491a24802a087ccc",
+    "reportHash": "3c7ba37c47c02b222c027bbd535571ee24b06f3f141926ff0e1a17aa399ed993",
     "policyHash": "e73111b554584fc97cfd7e218aa5c36b0c47273304b5fb54079e0b2bd9f1eedf",
-    "verifierCodeHash": "9ae111da469c447560fb8db5e2e075ca553f19bd160df08754b357f7ceb0d782",
+    "verifierCodeHash": "9141973673118e45e5e8ed2e550081817ef397c7d0993ebec3cbe07f66093d65",
     "evidenceHash": "ee82748a5ade5ed3dc6cdaf55678ff3f5e38696a981535cc27e11bf24c9f5480",
     "recomputeHash": "edde3e3adf7ae94a0984f6655d1335913058ff0ced94cde6d262b99f296cc88d",
     "checksHash": "598f7b591ed151208c4ba44d6fd832c50b17b4aedd77881d9face38682e8d2cb",
-    "reviewRecordHash": "f98cb313b13d159f590ee436145779b2d76a3ce9a1e3b24d8e621a58923779a9",
+    "reviewRecordHash": "14d8ae0e32cc53e8a3d9201d29223db63c85adee6c6768ffb43c9bee7db721f9",
     "promptSha256": "056f6b14cb913234654399c7a888f89bba56d6024db9b0e24d377174da92d41a",
     "responseSha256": "195f830e1d8285b2be10c38ee4798beebbc94e6361480f6ffb68d0ded9e2b4b0",
     "findingCounts": {
@@ -40,5 +40,5 @@
       "P3": 0
     }
   },
-  "signature": "OVsGWtQ2iZCQoTXNjiWRvteI+Irh+UOPOINBmiSp1RFi6vIE43oe5GPn49tPHC++mFIgtyRUwEWD7HouqWwMDg=="
+  "signature": "GH+0usIFoTxMApf5XEta1MooQEIM+XDYCkpOS9I6EejMJWS78yHxHf2J3OXYMfP3/QXMgC+iuNVMc+8bAVozDQ=="
 }
