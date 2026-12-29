@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import test from 'node:test';
 import {validateSlug,validateResearch,validateJsonSchema} from './research-lib.mjs';
-import {assertPublicResearch} from './public-evidence-guard.mjs';
+import {assertPublicResearch,assertNoVerifierMaterial} from './public-evidence-guard.mjs';
 import {renderHistoricalBrokerEpsReference,buildReportViewModel,renderGeneratedReport} from './report-renderer.mjs';
 const load=async f=>JSON.parse(await fs.readFile(f,'utf8'));
 const pkg=await load('research/lk-6139/research-package.json'), manifest=await load('research/lk-6139/manifest.json');
@@ -46,4 +46,21 @@ test("Acter historical quarter statements and earnings announcements exact allow
   {const source={"id": "acter-5536-acter-2024q2", "url": "https://www.acter.com.tw/investors/financial-report/report/download/0Rv/%E8%81%96%E6%9A%89113Q2%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-%E7%94%A8%E5%8D%B0.pdf", "evidenceClass": "official"}; const good={company:{slug:"acter-5536",ticker:"5536"},sources:[source]}; assert.doesNotThrow(()=>assertPublicResearch(good)); for(const mutate of [p=>p.company.ticker="5537",p=>p.company.slug="other",p=>p.sources[0].id="unapproved",p=>p.sources[0].url+="?other",p=>p.sources[0].visibility="private",p=>p.sources[0].evidenceClass="third_party_fact"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}}
   {const source={"id": "acter-5536-acter-2024q4-news", "url": "https://www.acter.com.tw/news/ojz", "evidenceClass": "official"}; const good={company:{slug:"acter-5536",ticker:"5536"},sources:[source]}; assert.doesNotThrow(()=>assertPublicResearch(good)); for(const mutate of [p=>p.company.ticker="5537",p=>p.company.slug="other",p=>p.sources[0].id="unapproved",p=>p.sources[0].url+="?other",p=>p.sources[0].visibility="private",p=>p.sources[0].evidenceClass="third_party_fact"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}}
   {const source={"id": "acter-5536-acter-2025q4-news", "url": "https://www.acter.com.tw/news/D8Y", "evidenceClass": "official"}; const good={company:{slug:"acter-5536",ticker:"5536"},sources:[source]}; assert.doesNotThrow(()=>assertPublicResearch(good)); for(const mutate of [p=>p.company.ticker="5537",p=>p.company.slug="other",p=>p.sources[0].id="unapproved",p=>p.sources[0].url+="?other",p=>p.sources[0].visibility="private",p=>p.sources[0].evidenceClass="third_party_fact"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}}
+});
+
+// Generic anonymous brokerage labels and source contracts, not private source identities.
+test('reject internal-reading markers in package prose and rendered public metadata',()=>{
+ for(const s of ['券商報告','內資券商預估','外資共識','官方資料尚未核實','券商原文不公開'])
+   assert.doesNotThrow(()=>assertNoVerifierMaterial(s,'test'));
+ const marker='僅供內部閱覽';
+ const escaped=[...marker].map(c=>'\\u'+c.codePointAt(0).toString(16)).join('');
+ const htmlEscaped=[...marker].map(c=>'&#'+c.codePointAt(0)+';').join('');
+ for(const s of ['限內部閱覽',marker,'限供內部人員閱讀',escaped,htmlEscaped]){
+   assert.throws(()=>assertNoVerifierMaterial(JSON.stringify({note:s}),'test'),/blocked/);
+   assert.throws(()=>assertNoVerifierMaterial('<p>'+s+'</p>','test'),/blocked/);
+ }
+ const source={id:'public',url:'https://mops.twse.com.tw',evidenceClass:'official'};
+ assert.throws(()=>assertPublicResearch({sources:[source],dashboard:{estimateNote:marker}}),/blocked/);
+ const legacy={...{sources:[source]},dashboard:{brokerReview:[{period:'2026 Q1',reports:['某研究機構的非結構化意見']}]}};
+ assert.throws(()=>assertPublicResearch(legacy),/anonymous source migration/);
 });

@@ -709,7 +709,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     const group = quarters.slice(i, i + 2);
     const period = group.map(row => row.period).join("、");
     const content = group.map(row =>
-      module(vm.profile.brokerReportHeadings ? "券商報告" : "狼友小站券商研究", row.period, bullets(row.reports), "wide") +
+      module("券商報告", row.period, bullets(row.reports), "wide") +
       module("財報核對", "實績與仍待驗證的假設", esc(row.assessment), "note")
     ).join("");
     pages.splice(pages.length - 1, 0, {

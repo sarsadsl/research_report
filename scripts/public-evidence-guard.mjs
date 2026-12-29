@@ -243,7 +243,14 @@ const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|
 export function assertNoVerifierMaterial(value, kind="candidate") {
   // Do not include matched text, source URLs, or private identifiers in error logs.
   const text = String(value ?? "").replace(/\\u002f|&#x0*2f;|&#0*47;/gi,"/").replace(/\\u002e|&#x0*2e;|&#0*46;/gi,".");
-  if (restricted.test(text)) throw new Error("Public release blocked: verifier-only material in " + kind);
+  // Public prose must not expose internal-reading labels; decode ordinary JSON/HTML
+  // escapes so both embedded metadata and visible content are checked.
+  const normalized = text.replace(/\\+u([0-9a-f]{4})|&#x([0-9a-f]+);|&#([0-9]+);/gi, (m, j, x, d) => {
+    const code = j || x ? parseInt(j || x,16) : Number(d);
+    return Number.isSafeInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+  const internalReading = /(?:限(?:供)?|僅供)\s*內部(?:人員)?\s*(?:閱覽|閱讀|使用)/u;
+  if (restricted.test(normalized) || internalReading.test(normalized)) throw new Error("Public release blocked: verifier-only material in " + kind);
 }
 
 export function assertPublicResearch(pkg) {
@@ -251,6 +258,11 @@ export function assertPublicResearch(pkg) {
   if (!Array.isArray(pkg.sources) || pkg.sources.length === 0)
     throw new Error("Public release blocked: no approved public evidence");
   assertNoVerifierMaterial(JSON.stringify(pkg),"research package");
+  // Legacy free-form brokerReview arrays have no verifiable anonymous-attribution
+  // contract. New publication must migrate them to source-bound anonymous broker
+  // studies, rather than assume that changing a heading sanitizes the body.
+  if (Array.isArray(pkg.dashboard?.brokerReview) && pkg.dashboard.brokerReview.length)
+    throw new Error("Public release blocked: legacy broker-review prose requires anonymous source migration");
   const allowed = new Set();
   for (const s of pkg.sources) {
     let url;
