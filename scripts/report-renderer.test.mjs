@@ -489,3 +489,18 @@ test("unknown and mixed sector do not default to optical or manufacturing",async
   assert.match(TechnicalSketch("optical"),/OPTICAL SIGNAL PATH/);
   assert.match(TechnicalSketch("PCB substrate"),/ADVANCED MATERIALS PATH/);
 });
+
+import {hasKinsusOfficialSegmentRevision,kinsusScenarioReaderNote} from "./report-renderer.mjs";
+test("Kinsus official segment revision renders only exact supported structure and single forecast scope",()=>{
+  const rows=["2024FY","2025FY","2026Q3","2026YTDQ3"].flatMap((period,i)=>["載板部門","光學部門"].map((segment,j)=>({id:"official-segment-"+i+"-"+j,period,segment,evidenceClass:"official",isEstimate:false,currency:"TWD",scale:"million",revenue:10+j,share:50,sourceIds:["public-issuer"],claimIds:["public-claim"]})));
+  const vm={company:{slug:"kinsus-3189",ticker:"3189"},segments:rows};
+  const scenario={year:2027,eps:[9,10,11],multiples:[10,15,20],note:"original deterministic note"};
+  const study={latestFinancialRelease:"2026-10-30",sensitivityCohort:"latestComparable",latestComparable:[{fiscalYear:2027,sampleCount:1,singleEstimate:10,sampleDateFrom:"2026-11-10",sampleDateTo:"2026-11-10"}]};
+  assert.equal(hasKinsusOfficialSegmentRevision(vm),true);
+  assert.match(kinsusScenarioReaderNote(vm,study,scenario),/2026-10-30.*2026-11-10.*單筆券商預估/);
+  assert.equal(kinsusScenarioReaderNote({...vm,company:{slug:"other",ticker:"3189"}},study,scenario),scenario.note);
+  assert.equal(kinsusScenarioReaderNote({...vm,segments:rows.slice(1)},study,scenario),scenario.note);
+  assert.equal(kinsusScenarioReaderNote({...vm,segments:[{...rows[0],isEstimate:true},...rows.slice(1)]},study,scenario),scenario.note);
+  assert.equal(kinsusScenarioReaderNote(vm,{...study,sensitivityCohort:"historicalReference"},scenario),scenario.note);
+  assert.equal(kinsusScenarioReaderNote(vm,{...study,latestComparable:[{...study.latestComparable[0],singleEstimate:11}]},scenario),scenario.note);
+});

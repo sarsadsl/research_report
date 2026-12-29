@@ -440,10 +440,28 @@ function ruleCards(vm){
 
 const closingRefinementCss=`.conclusion-page{grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}.next-stage{padding:16px 18px;background:var(--ink);color:#fff}.next-stage-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:13px}.next-stage-head h3{margin:0;font-size:15px;letter-spacing:0}.next-stage-head p{max-width:290px;margin:0;font-size:8px;line-height:1.5;color:#bfd0df;text-align:right}.priority-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative}.priority-track:before{content:"";position:absolute;left:8%;right:8%;top:14px;height:1px;background:#557087}.priority-track article{position:relative;padding:0 18px 0 0}.priority-track article:before{content:"";display:block;width:10px;height:10px;margin:9px 0 12px;border:4px solid var(--ink);outline:2px solid #35d0ba;background:#35d0ba;position:relative;z-index:1}.priority-track b{display:block;font-size:8px;color:#35d0ba}.priority-track strong{display:block;margin-top:5px;font-size:10px;line-height:1.45;color:#fff}.closing-grid.focused{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}.closing-grid.focused .claim-list,.closing-grid.focused .update-list{height:auto}.closing-grid.focused .claim-list li,.closing-grid.focused .update-list li{padding:8px 0}.source-page{grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}.source-page .source-layout{align-self:start}.source-page .source-records{grid-auto-rows:auto;flex:0 0 auto}.source-page .source-record{padding:8px 0}.evidence-next{min-height:0;padding:15px 17px;background:#eef5fb;border-top:4px solid var(--teal);display:grid;grid-template-rows:auto minmax(0,1fr)}.evidence-next .next-stage-head{margin-bottom:10px}.evidence-next .next-stage-head h3{color:var(--ink);font-size:13px}.evidence-next .next-stage-head p{color:var(--muted)}.evidence-queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.evidence-queue article{padding:12px;background:#fff;border-top:2px solid var(--blue)}.evidence-queue b{display:block;font:800 10px Arial;color:var(--blue)}.evidence-queue strong{display:block;margin:7px 0 5px;font-size:9.5px;line-height:1.45}.evidence-queue span{display:block;font-size:7.5px;line-height:1.45;color:var(--muted)}`;
 
+// Only the Kinsus independently bound revised segment representation changes
+// this rendering path; existing signed reports and unrelated issuers retain it.
+export function hasKinsusOfficialSegmentRevision(vm){
+  if(vm.company?.slug!=="kinsus-3189"||String(vm.company?.ticker)!=="3189"||!Array.isArray(vm.segments)||vm.segments.length!==8)return false;
+  const expected=new Set(["2024FY","2025FY","2026Q3","2026YTDQ3"]);
+  const groups=new Map();
+  for(const r of vm.segments){
+    if(!expected.has(r.period)||r.evidenceClass!=="official"||r.isEstimate!==false||r.currency!=="TWD"||r.scale!=="million"||
+       !["載板部門","光學部門"].includes(r.segment)||typeof r.id!=="string"||!r.id.startsWith("official-segment-")||
+       !Number.isFinite(r.revenue)||!Number.isFinite(r.share)||!r.sourceIds?.length||!r.claimIds?.length)return false;
+    const names=groups.get(r.period)??new Set();if(names.has(r.segment))return false;names.add(r.segment);groups.set(r.period,names);
+  }
+  return groups.size===4&&[...groups.values()].every(g=>g.size===2);
+}
+export function kinsusScenarioReaderNote(vm,study,scenario){
+  const latestSingle=hasKinsusOfficialSegmentRevision(vm)&&study.sensitivityCohort==="latestComparable" ? study.latestComparable.find(r=>r.fiscalYear===scenario.year&&r.sampleCount===1&&Number.isFinite(r.singleEstimate)&&r.singleEstimate===scenario.eps[1]&&r.sampleDateFrom===r.sampleDateTo&&/^\d{4}-\d{2}-\d{2}$/.test(r.sampleDateFrom)&&/^\d{4}-\d{2}-\d{2}$/.test(study.latestFinancialRelease)) : null;
+  return latestSingle&&latestSingle.sampleDateFrom>study.latestFinancialRelease ? `${scenario.year}F基準${latestSingle.singleEstimate.toFixed(2)}元為${study.latestFinancialRelease}財報公布後、${latestSingle.sampleDateFrom}單筆券商預估（非共識）；±10%為試算假設，${scenario.multiples.join("/")}倍為假設本益比，不是券商目標價或投資建議。` : scenario.note;
+}
 function conclusionPage(vm){
   const statusCounts={green:0,yellow:0,red:0};
   vm.ranking.forEach(row=>{if(statusCounts[row.status]!==undefined)statusCounts[row.status]+=1});
-  const claims=vm.claims.slice(0,4);
+  const claims=hasKinsusOfficialSegmentRevision(vm)&&vm.dashboard.brokerStudy ? vm.thesis.claimIds.map(id=>vm.claims.find(c=>c.id===id)).filter(Boolean).slice(0,4) : vm.claims.slice(0,4);
   const priorities=vm.dashboard.verificationChain.slice(0,3);
   const followups=vm.dashboard.verificationChain.slice(3);
   return `<div class="conclusion-page">
@@ -640,19 +658,20 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
   ];
   if(vm.dashboard.brokerStudy){
     const study=vm.dashboard.brokerStudy,scenario=vm.dashboard.brokerEpsSensitivity,charts=renderBrokerStudyCharts(study,scenario,vm.company.currency);
+    const scenarioReaderNote=kinsusScenarioReaderNote(vm,study,scenario);
     const claims=(prefixes)=>vm.claims.filter(c=>prefixes.some(p=>c.id.startsWith(p)||c.id.startsWith(vm.company.slug+"-"+p))).slice(0,6).map(c=>c.text);
     const evidencePage=(id,title,labels,prefixes,missing)=>({section:standardSection(id,title,["claims"],false),content:module(labels,title,bullets(claims(prefixes).length?claims(prefixes):[missing]),"wide")});
     const row=orderedActuals(vm),recent={...vm,actuals:row.slice(-7)},older={...vm,actuals:row.slice(0,Math.max(0,row.length-7))};
     const eq=vm.earningsQuality;
     const p=[pages[0],
       {section:standardSection("generic-actuals","最新實績與財務變化",["actuals"],false),content:financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","最新七期實績",actualTable(recent),"wide")},pages[2],
-      evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
+      hasKinsusOfficialSegmentRevision(vm) ? {section:standardSection("generic-business","業務、產品與市場結構",["segments","claims"],false),content:module("OFFICIAL SEGMENTS","官方外部客戶收入（TWD 百萬元）",segmentTable(vm),"wide")+module("PUBLIC DISCLOSURE","產品與部門利益（非合併營業利益）",bullets([vm.claims.find(c=>c.id==="business-author-2")?.text,vm.claims.find(c=>c.id==="market-author-4")?.text].filter(Boolean)),"note")} : evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
       {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","年度實績（完整年度）",actualTable({...vm,actuals:row.filter(r=>/^\d{4}FY$/.test(r.period))}),"wide")+module("QUARTERLY",`各年度單季 EPS（${vm.company.currency}/股）`,table(["年度","Q1","Q2","Q3","Q4"],quarterlyEpsGrid(row).map(({year,values})=>`<tr><td>${year}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join(""),"historical-quarterly-eps")+`<small>未核實：未取得獨立單季法定基本EPS，不以全年減累計推算。</small>`,"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
-      {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")},
+      {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")+(hasKinsusOfficialSegmentRevision(vm)&&vm.claims.some(c=>c.id==="bridge-2026q3") ? module("OFFICIAL BRIDGE","2026Q3 合併淨利與歸母勾稽",bullets([vm.claims.find(c=>c.id==="bridge-2026q3").text]),"wide"):"")},
       evidencePage("generic-audit","財報公開揭露與會計師意見","PUBLIC DISCLOSURE",["qualified-review-","official-disclosure-","accounting-","restatement-"],"會計師意見須查原始財報，不得假設無保留。"),
       {section:standardSection("generic-broker-eps","券商EPS預估與樣本範圍",[],false),content:module("BROKER ESTIMATES",`歷史參考（非最新共識；截至 ${study.asOf}）`,charts.historyTable,"wide")+module("AFTER FINANCIAL RELEASE","最新財報公布後樣本",charts.currentTable,"wide")},
       {section:standardSection("generic-eps-chart","EPS預估圖及情境區間",[],false),content:module("EPS SCENARIOS",`券商各年度預估；${scenario.year}F 三情境試算（${vm.company.currency}/股）`,charts.chart+charts.range,"wide")},
-      {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY",`${scenario.year}F 九格估值敏感度（${vm.company.currency}/股）`,charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenario.note),"note")},
+      {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY",`${scenario.year}F 九格估值敏感度（${vm.company.currency}/股）`,charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenarioReaderNote),"note")},
       evidencePage("generic-nonop","業外收入來源與穿透範圍","NON-OPERATING",["l2-","nonop-","bridge-"],"業外逐項稅額與歸母分攤尚未完整核實，不計算正常化EPS。"),
       {section:standardSection("generic-verification","財報核實完整度與券商資料覆蓋",["earningsQuality"],false),content:module("VERIFICATION","已核對與未核對項目",bullets([`券商候選文件 ${study.allCandidateDocuments}；獨立來源核對 ${study.independentlyReviewedDocuments}；確認合格 ${study.validBrokerReports}；未計入 ${study.excludedOrUnverifiedDocuments}。`,eq?.l2?.summary??"業外未完整核實。",study.method,...vm.risks.filter(r=>r.evidenceClass!=="official").map(r=>r.title)]),"wide")},
       evidencePage("generic-orders","訂單、工程交付及需求觀察","ORDER & DEMAND",["orders-","contract-","demand-","capacity-"],"在手訂單或設備公開數據未核實，不虛構；以月營收和季報追蹤交付。"),
