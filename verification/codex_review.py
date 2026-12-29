@@ -180,7 +180,7 @@ def _checkpoint_write(file: Path, identity: Mapping[str, Any], payload: Mapping[
         temporary.unlink(missing_ok=True)
 
 
-def _load_prior_exact_review(manifest: Path, *, depth: int = 0) -> tuple[dict[str, Any], dict[str, tuple[Path, dict[str, Any]]]]:
+def _load_prior_exact_review(manifest: Path, *, depth: int = 0, expected_partial: tuple[str, str] | None = None) -> tuple[dict[str, Any], dict[str, tuple[Path, dict[str, Any]]]]:
     """Explicit private audited prior revision; never a receipt migration or approval."""
     try:
         base = manifest.parent.resolve()
@@ -188,15 +188,10 @@ def _load_prior_exact_review(manifest: Path, *, depth: int = 0) -> tuple[dict[st
             raise ValueError("manifest path")
         m = json.loads(manifest.read_bytes())
         required = {"reviewPath", "reviewSha256", "checkpointsDir"}
-        if set(m) not in (required, required | {"parentManifest", "parentManifestSha256"}):
+        partial_fields = required | {"partialKind", "partialReleasePath", "partialReleaseSha256"}
+        partial = set(m) == partial_fields
+        if set(m) not in (required, required | {"parentManifest", "parentManifestSha256"}, partial_fields):
             raise ValueError("manifest schema")
-        inherited = {}
-        if "parentManifest" in m:
-            parent = (base / m["parentManifest"]).resolve()
-            if (not parent.is_relative_to(base) or parent == manifest or
-                hashlib.sha256(parent.read_bytes()).hexdigest() != m["parentManifestSha256"]):
-                raise ValueError("parent manifest identity")
-            _, inherited = _load_prior_exact_review(parent, depth=depth+1)
         review_path = (base / m["reviewPath"]).resolve()
         receipts = (base / m["checkpointsDir"]).resolve()
         if not review_path.is_relative_to(base) or not receipts.is_relative_to(base) or not review_path.is_file() or not receipts.is_dir():
@@ -205,12 +200,53 @@ def _load_prior_exact_review(manifest: Path, *, depth: int = 0) -> tuple[dict[st
         if hashlib.sha256(raw).hexdigest() != m["reviewSha256"]:
             raise ValueError("review hash")
         review = json.loads(raw)
+        inherited = {}
+        if "parentManifest" in m:
+            parent = (base / m["parentManifest"]).resolve()
+            if (not parent.is_relative_to(base) or parent == manifest or
+                hashlib.sha256(parent.read_bytes()).hexdigest() != m["parentManifestSha256"]):
+                raise ValueError("parent manifest identity")
+            _, inherited = _load_prior_exact_review(parent, depth=depth+1, expected_partial=(review["packageHash"], review["reviewedReportHash"]))
         execution = review["reviewExecution"]
         batches = review["batches"]
         if (review["reviewProvider"] != "codex-primary" or review["model"] != CODEX_MODEL or
             review["deterministicStatus"] != "PASS" or review["modelInvoked"] is not True or
-            execution["completedBatches"] != execution["plannedBatches"] or execution["completedBatches"] != len(batches) or not batches or
-            not review["reviewedReportHash"] or not review["packageHash"]):
+            not batches or not review["reviewedReportHash"] or not review["packageHash"]):
+            raise ValueError("prior review incomplete")
+        if partial:
+            if m["partialKind"]!="formal-budget-paused-prefix-v1" or expected_partial!=(review["packageHash"],review["reviewedReportHash"]):
+                raise ValueError("partial proof must bind unchanged package and final HTML")
+            release_path=(base/m["partialReleasePath"]).resolve()
+            if not release_path.is_relative_to(base) or release_path.is_symlink() or release_path.parent!=review_path.parent.parent or not release_path.is_file():
+                raise ValueError("partial release path")
+            release_bytes=release_path.read_bytes()
+            if hashlib.sha256(release_bytes).hexdigest()!=m["partialReleaseSha256"]:
+                raise ValueError("partial release hash")
+            release=json.loads(release_bytes); rr=release["review"]
+            n=execution["completedBatches"]; planned=execution["plannedBatches"]
+            if (type(n) is not int or type(planned) is not int or not 0<n<planned or len(batches)!=n+1
+                or execution["incompleteBatches"]!=planned-n or execution["unattemptedBatches"]!=planned-n-1
+                or execution["replayedPriorRevisionBatches"]!=0 or execution["newTransportCalls"]+execution["replayedExactBatches"]!=n
+                or review["status"]!="BLOCKED" or review["ok"] is not False or review["reviewFailureCode"]!="CODEX_REVIEW_BUDGET_STOP"
+                or release["status"]!="REVIEW_PAUSED" or release["reason"]!="CODEX_REVIEW_BUDGET_STOP"
+                or release.get("certificate") or release.get("production") or release.get("repairs")
+                or release["slug"]!=review["slug"] or not rr["recordPath"].replace("\\","/").endswith("/"+review_path.parent.name+"/"+review_path.name)):
+                raise ValueError("partial release is not genuine budget pause")
+            for k in ("reviewProvider","model","modelInvoked","status","ok","deterministicStatus","reviewFailureCode","reviewedReportHash","reviewExecution","findingSummary","hashes","startedAtUtc","completedAtUtc"):
+                if rr[k]!=review[k]:raise ValueError("partial release review mismatch")
+            marker=batches[-1]
+            if (marker["batchId"]!=f"batch-{n+1:03d}" or marker["batchIndex"]!=n+1 or marker["wrapperStatus"]!="CODEX_BATCH_INCOMPLETE"
+                or marker["errors"]!=["CODEX_REVIEW_BUDGET_STOP"] or marker["rawStdout"] or marker["findings"]):
+                raise ValueError("partial budget marker mismatch")
+            if any(b["batchId"]!=f"batch-{i:03d}" or b["batchIndex"]!=i or b["totalBatches"]!=planned or b["wrapperStatus"]!="CODEX_SUCCESS" for i,b in enumerate(batches[:-1],1)):
+                raise ValueError("partial non-contiguous prefix")
+            if review["findings"]!=[f for b in batches for f in b["findings"]]:
+                raise ValueError("partial finding audit mismatch")
+            counts={severity:sum(f["severity"]==severity for f in review["findings"]) for severity in ("P0","P1","P2","P3")}
+            if counts!=review["findingSummary"]["severityCounts"] or len(review["findings"])!=review["findingSummary"]["totalFindings"]:
+                raise ValueError("partial finding totals mismatch")
+            batches=batches[:-1]
+        elif execution["completedBatches"] != execution["plannedBatches"] or execution["completedBatches"] != len(batches):
             raise ValueError("prior review incomplete")
         by_id = {b["batchId"]: b for b in batches}
         if len(by_id) != len(batches):raise ValueError("prior duplicate batch")
@@ -229,6 +265,13 @@ def _load_prior_exact_review(manifest: Path, *, depth: int = 0) -> tuple[dict[st
                 b["startedAtUtc"] != saved["startedAt"] or b["completedAtUtc"] != saved["completedAt"] or
                 "reasoning effort: max" not in b["rawStderr"] or identity["batchId"] in found):
                 raise ValueError("prior transport provenance")
+            if partial:
+                parsed=_strict_response(saved["response"],identity["batchId"],b["scope"])
+                if parsed!=b["parsedResponse"] or len(parsed["findings"])!=len(b["findings"]):
+                    raise ValueError("partial finding provenance")
+                for raw_f,recorded in zip(parsed["findings"],b["findings"]):
+                    if any(raw_f.get(k)!=recorded.get(k) for k in ("severity","jsonPointer","sourceIds","claim","expected","actual","difference","risk","remediation")):
+                        raise ValueError("partial finding provenance")
             found[identity["batchId"]] = (file, identity)
         for file in receipts.glob("batch-*.json"):
             if file.is_symlink():raise ValueError("prior symlink")
@@ -294,12 +337,14 @@ def run_codex_review(
         replayed_batches = 0
         prior_replayed = 0
         prior_manifest = None
+        prior_manifest_sha = None
         prior_index = {}
         if prior_exact_manifest is not None and prior_canonical_manifest is not None:
             raise _codex_error("CODEX_PRIOR_REVIEW_POLICY", "Formal and canonical prior receipts cannot be mixed")
         if prior_exact_manifest is not None:
             if not primary or checkpoint_dir is None:raise _codex_error("CODEX_PRIOR_REVIEW_POLICY", "Only explicit primary checkpoint reuse is allowed")
-            prior_manifest, prior_index = _load_prior_exact_review(Path(prior_exact_manifest))
+            prior_manifest_sha = hashlib.sha256(Path(prior_exact_manifest).read_bytes()).hexdigest()
+            prior_manifest, prior_index = _load_prior_exact_review(Path(prior_exact_manifest), expected_partial=(sha256_canonical(review_context["package"]), (review_context.get("fullReport") or {}).get("sha256","")))
         if prior_canonical_manifest is not None:
             if not primary or checkpoint_dir is None or any(review_context.get(k) for k in ('fullReport','reportText','reportHtml')):
                 raise _codex_error("CODEX_CANONICAL_PRIOR_POLICY", "Package-only prior receipts may never be used for formal HTML review")
@@ -523,6 +568,8 @@ def run_codex_review(
                 blocked.append("CODEX_QUOTA_EXHAUSTED: remaining batches not attempted")
             if budget_stopped:
                 blocked.append("CODEX_REVIEW_BUDGET_STOP: remaining batches not attempted")
+        if prior_manifest_sha is not None and hashlib.sha256(Path(prior_exact_manifest).read_bytes()).hexdigest() != prior_manifest_sha:
+            raise _codex_error("CODEX_PRIOR_REVIEW_INVALID", "Prior manifest changed during review")
         counts = {sev: sum(f.severity == sev for f in findings) for sev in ("P0", "P1", "P2", "P3")}
         return GeminiReviewResult(
             status=status, model=actual_model, agy_version=cli_version,
@@ -541,6 +588,7 @@ def run_codex_review(
             metadata={"provider":provider, "model":actual_model, "requestedReasoningEffort":CODEX_REASONING_EFFORT,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),
+                      **({"priorExactManifestSha256": prior_manifest_sha} if prior_manifest_sha is not None else {}),
                       **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_REVIEW_BUDGET_STOP" if budget_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
         )
     except (GeminiReviewError, ValueError, OSError) as exc:

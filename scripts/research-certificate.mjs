@@ -699,6 +699,19 @@ function validateReviewRecord(reviewDoc, slug, current) {
   };
 }
 
+
+export function defaultFinalReviewReplay({root, slug, review, evidenceDir, env=process.env}) {
+  assertSafeSlug(slug);
+  const {command,prefixArgs}=resolvePythonCommand(env);
+  const args=[...prefixArgs,"-m","verification.codex_primary",slug,"--root",root,"--revalidate-review",review];
+  if(evidenceDir) args.push("--evidence-dir",evidenceDir);
+  const proc=spawnSync(command,args,{cwd:root,env:{...buildValidatorEnv(env),PYTHONIOENCODING:"utf-8"},
+    encoding:"utf8",shell:false,windowsHide:true,timeout:180_000,maxBuffer:1024*1024});
+  if(proc.error || proc.status!==0) throw new Error("Private full exact review replay failed before signing");
+  try { return JSON.parse(String(proc.stdout??"")); }
+  catch { throw new Error("Private full exact review replay output invalid"); }
+}
+
 export async function runSignCommand({
   root,
   slug,
@@ -708,6 +721,7 @@ export async function runSignCommand({
   keyId,
   evidenceDir,
   validatorRunner = defaultValidatorRunner,
+  finalReviewReplay = defaultFinalReviewReplay,
   env = process.env,
   stdout = process.stdout,
 }) {
@@ -757,6 +771,14 @@ export async function runSignCommand({
     assertNoVerifierMaterial(await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8"),"public HTML");
   }
   const reviewRecordHash = sha256Bytes(reviewBytes);
+  if (validated.reviewProvider === "codex-primary") {
+    const result=finalReviewReplay({root:rootReal,slug,review:reviewReal,evidenceDir:evidenceDirReal,env});
+    const count=reviewDoc.reviewExecution?.plannedBatches;
+    if (!Number.isInteger(count) || count<1 || result?.ok!==true ||
+        result.reviewRecordHash!==reviewRecordHash || result.completedBatches!==count ||
+        result.newTransportCalls!==0 || sha256Bytes(await readFile(reviewReal))!==reviewRecordHash)
+      throw new Error("Private full exact review replay binding failed before signing");
+  }
 
   const payload = {
     schemaVersion: CERTIFICATE_SCHEMA_VERSION,
