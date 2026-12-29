@@ -8,6 +8,29 @@ from .hashing import sha256_text
 from .broker_study import recompute_study
 
 
+
+# Exact issuer announcements: only the two verified 5536 quarterly EPS releases.
+_ACTER_QUARTER_NEWS={
+    'acter-5536-acter-2024q4-news':('2024Q4','https://www.acter.com.tw/news/ojz','2628edb8aa5d00ab11d53fb9e0b69b5ced0104790c9d85300df44c1501939f7a',6.0),
+    'acter-5536-acter-2025q4-news':('2025Q4','https://www.acter.com.tw/news/D8Y','bc2d55dd47724f470bdb538cd28735432a81992d34b83689f877d8d58363288a',8.07),
+}
+
+
+def _acter_quarter_news_excerpt(pkg, sid, source, raw, digest, path):
+    period,url,pinned_hash,eps=_ACTER_QUARTER_NEWS[sid]
+    if (pkg['company']['slug']!='acter-5536' or pkg['company']['ticker']!='5536'
+        or source.get('url')!=url or source.get('coveredPeriods')!=[period]
+        or digest!=pinned_hash or hashlib.sha256(path.read_bytes()).hexdigest()!=pinned_hash):
+        raise ValueError('Acter issuer announcement identity mismatch')
+    rows=[a for a in pkg['actuals'] if a.get('period')==period]
+    if len(rows)!=1 or rows[0].get('eps')!=eps or sid not in rows[0].get('sourceIds',[]):
+        raise ValueError('Acter issuer EPS claim mismatch')
+    lines=[l.strip() for l in raw.splitlines() if f'{period[:4]}年第四季合併營收' in l and '股票代碼：5536' in l]
+    if len(lines)!=1 or not re.search(r'每股稅後盈餘\(EPS\)達'+re.escape(format(eps,'g'))+r'元',lines[0]):
+        raise ValueError('Acter issuer EPS disclosure missing')
+    return 'Original issuer earnings release (quarterly EPS; amounts rounded in announcement):\n'+lines[0]
+
+
 def prepare_generic_citations(context,root):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
@@ -49,6 +72,9 @@ def prepare_generic_citations(context,root):
             except (ValueError,TypeError,AttributeError):raise fail() from None
             if len(rows)!=1:raise fail()
             excerpt='Official exchange issuer row:\n'+json.dumps(rows[0],ensure_ascii=False);pages=[]
+        elif sid in _ACTER_QUARTER_NEWS:
+            try: excerpt=_acter_quarter_news_excerpt(p,sid,srcs[sid],raw,digest,locators[sid]['resolvedPath']);pages=[]
+            except (OSError,KeyError,TypeError,ValueError):raise fail() from None
         else:
             parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',raw);idx=list(map(int,parts[1::2]));by_page=dict(zip(idx,parts[2::2]));
             if not idx or idx!=list(range(1,len(idx)+1)):raise fail()

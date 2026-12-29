@@ -78,6 +78,15 @@ function orderedActuals(vm){
     return x.year-y.year||x.order-y.order||codeOrder(a.period,b.period)||codeOrder(a.id,b.id);
   });
 }
+export function quarterlyEpsGrid(actuals){
+  const years=[...new Set(actuals.map(r=>officialActualPeriod(r).year).filter(y=>y>0))].sort((a,b)=>a-b);
+  return years.map(year=>({year,values:[1,2,3,4].map(q=>{
+    const rows=actuals.filter(r=>r.period===`${year}Q${q}`);
+    if(rows.length>1)throw new Error(`Duplicate quarterly EPS period: ${year}Q${q}`);
+    const row=rows[0];
+    return row?.evidenceClass==="official"&&row.epsCalculation?.basis==="basic"&&Number.isFinite(row.eps)?row.eps.toFixed(2):"未核實";
+  })}));
+}
 function headlineActuals(vm){
   const rows=orderedActuals(vm);
   if(!actualsOnly(vm))return rows;
@@ -630,7 +639,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     },
   ];
   if(vm.dashboard.brokerStudy){
-    const study=vm.dashboard.brokerStudy,scenario=vm.dashboard.brokerEpsSensitivity,charts=renderBrokerStudyCharts(study,scenario);
+    const study=vm.dashboard.brokerStudy,scenario=vm.dashboard.brokerEpsSensitivity,charts=renderBrokerStudyCharts(study,scenario,vm.company.currency);
     const claims=(prefixes)=>vm.claims.filter(c=>prefixes.some(p=>c.id.startsWith(p)||c.id.startsWith(vm.company.slug+"-"+p))).slice(0,6).map(c=>c.text);
     const evidencePage=(id,title,labels,prefixes,missing)=>({section:standardSection(id,title,["claims"],false),content:module(labels,title,bullets(claims(prefixes).length?claims(prefixes):[missing]),"wide")});
     const row=orderedActuals(vm),recent={...vm,actuals:row.slice(-7)},older={...vm,actuals:row.slice(0,Math.max(0,row.length-7))};
@@ -638,12 +647,12 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     const p=[pages[0],
       {section:standardSection("generic-actuals","最新實績與財務變化",["actuals"],false),content:financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","最新七期實績",actualTable(recent),"wide")},pages[2],
       evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
-      {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","年度實績（完整年度）",actualTable({...vm,actuals:row.filter(r=>/^\d{4}FY$/.test(r.period))}),"wide")+module("QUARTERLY","各年度單季 EPS（元）",table(["年度","Q1","Q2","Q3","Q4"],[...new Set(row.filter(r=>officialActualPeriod(r).kind==="quarter").map(r=>officialActualPeriod(r).year))].map(year=>`<tr><td>${year}</td>${[1,2,3,4].map(q=>`<td>${num(row.find(r=>r.period===`${year}Q${q}`)?.eps,2)}</td>`).join("")}</tr>`).join(""))+`<small>— 未獨立列示單季法定EPS，不以全年EPS減累計EPS推算。</small>`,"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
+      {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","年度實績（完整年度）",actualTable({...vm,actuals:row.filter(r=>/^\d{4}FY$/.test(r.period))}),"wide")+module("QUARTERLY",`各年度單季 EPS（${vm.company.currency}/股）`,table(["年度","Q1","Q2","Q3","Q4"],quarterlyEpsGrid(row).map(({year,values})=>`<tr><td>${year}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join(""),"historical-quarterly-eps")+`<small>未核實：未取得獨立單季法定基本EPS，不以全年減累計推算。</small>`,"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
       {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")},
       evidencePage("generic-audit","財報公開揭露與會計師意見","PUBLIC DISCLOSURE",["qualified-review-","official-disclosure-","accounting-","restatement-"],"會計師意見須查原始財報，不得假設無保留。"),
       {section:standardSection("generic-broker-eps","券商EPS預估與樣本範圍",[],false),content:module("BROKER ESTIMATES",`歷史參考（非最新共識；截至 ${study.asOf}）`,charts.historyTable,"wide")+module("AFTER FINANCIAL RELEASE","最新財報公布後樣本",charts.currentTable,"wide")},
-      {section:standardSection("generic-eps-chart","EPS預估圖及情境區間",[],false),content:module("EPS SCENARIOS",`${scenario.year}F EPS 圖表`,charts.chart+charts.range,"wide")},
-      {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY","九格估值敏感度（新台幣元）",charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenario.note),"note")},
+      {section:standardSection("generic-eps-chart","EPS預估圖及情境區間",[],false),content:module("EPS SCENARIOS",`券商各年度預估；${scenario.year}F 三情境試算（${vm.company.currency}/股）`,charts.chart+charts.range,"wide")},
+      {section:standardSection("generic-eps-pe","EPS × 本益比情境矩陣",[],false),content:module("VALUATION SENSITIVITY",`${scenario.year}F 九格估值敏感度（${vm.company.currency}/股）`,charts.matrix,"wide")+module("ASSUMPTIONS","研究參考，不是目標價",esc(scenario.note),"note")},
       evidencePage("generic-nonop","業外收入來源與穿透範圍","NON-OPERATING",["l2-","nonop-","bridge-"],"業外逐項稅額與歸母分攤尚未完整核實，不計算正常化EPS。"),
       {section:standardSection("generic-verification","財報核實完整度與券商資料覆蓋",["earningsQuality"],false),content:module("VERIFICATION","已核對與未核對項目",bullets([`券商候選文件 ${study.allCandidateDocuments}；獨立來源核對 ${study.independentlyReviewedDocuments}；確認合格 ${study.validBrokerReports}；未計入 ${study.excludedOrUnverifiedDocuments}。`,eq?.l2?.summary??"業外未完整核實。",study.method,...vm.risks.filter(r=>r.evidenceClass!=="official").map(r=>r.title)]),"wide")},
       evidencePage("generic-orders","訂單、工程交付及需求觀察","ORDER & DEMAND",["orders-","contract-","demand-","capacity-"],"在手訂單或設備公開數據未核實，不虛構；以月營收和季報追蹤交付。"),
@@ -945,7 +954,7 @@ function renderBrokerEpsSensitivity(aggregate, sensitivity, minimumSamples=3){
     || ![eps,multiples].every(a=>a.length===3&&a.every((v,i)=>Number.isFinite(v)&&v>0&&(!i||a[i-1]<v))))
     throw new Error("BROKER_EPS_SENSITIVITY_INVALID");
   const body=eps.map((v,i)=>'<tr><td>'+['低','中','高'][i]+' '+num(v,2)+'</td>'+multiples.map(m=>'<td>'+num(v*m,2)+'</td>').join('')+'</tr>').join('');
-  return '<h3>'+year+'F EPS × 本益比情境矩陣（新台幣）</h3>'+table(['EPS 情境',...multiples.map(m=>num(m,0)+' 倍')],body,'broker-eps-sensitivity')+'<p class="narrative">'+esc(note)+'</p>';
+  return '<h3>'+year+'F EPS × 本益比情境矩陣（新台幣）</h3>'+table([`${year}F EPS 情境（元）`,...multiples.map(m=>num(m,0)+' 倍')],body,'broker-eps-sensitivity')+'<p class="narrative">'+esc(note)+'</p>';
 }
 
 function anonymousBrokerEpsTable(aggregate){

@@ -234,6 +234,10 @@ const acterDisclosures = new Map([
     "https://www.acter.com.tw/investors/financial-report/report/download/pg2/%E8%81%96%E6%9A%89114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf"
   ]
 ]);
+acterDisclosures.set("acter-2024q1", "https://www.acter.com.tw/investors/financial-report/report/download/9rx/%E8%81%96%E6%9A%89113Q1%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-%E7%94%A8%E5%8D%B0%E4%B8%8A%E5%82%B3%E7%89%88.pdf");
+acterDisclosures.set("acter-2024q2", "https://www.acter.com.tw/investors/financial-report/report/download/0Rv/%E8%81%96%E6%9A%89113Q2%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-%E7%94%A8%E5%8D%B0.pdf");
+acterDisclosures.set("acter-2024q4-news", "https://www.acter.com.tw/news/ojz");
+acterDisclosures.set("acter-2025q4-news", "https://www.acter.com.tw/news/D8Y");
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {

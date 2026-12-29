@@ -20,14 +20,15 @@ export function validateBrokerStudy(study,sensitivity,asOf,errors){
   if(s.sensitivityCohort==='historicalReference'&&s.latestComparable?.some(r=>r.fiscalYear>Number(asOf.slice(0,4))&&(r.median??r.singleEstimate)>0))fail('current comparable data cannot be replaced by historical');
 }
 
-export function renderBrokerStudyCharts(s,x){
+export function renderBrokerStudyCharts(s,x,currency){
+  if(!/^[A-Z]{3}$/.test(currency??""))throw new Error("EPS currency required");
   const errs=[];validateBrokerStudy(s,x,s.asOf,errs);if(errs.length)throw new Error(errs.join('; '));
   const h=s.historicalReference,cur=s.latestComparable;const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const n=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const reportRows=group=>group.length?group.map(r=>`<tr><td>${r.fiscalYear}F</td><td>${r.sampleCount}</td><td>${n(r.median??r.singleEstimate)}${r.sampleCount===1?'（單筆）':''}</td><td>${safe(r.sampleDateFrom)}～${safe(r.sampleDateTo)}</td></tr>`).join(''):'<tr><td colspan="4">無已核實可比較樣本</td></tr>';
   const table=(head,body,id='')=>`<table ${id?'aria-label="'+safe(id)+'"':''}><thead><tr>${head.map(v=>'<th>'+safe(v)+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table>`;
   const cohort=s[x? s.sensitivityCohort:'historicalReference'];const chartRows=cohort.filter(r=>(r.median??r.singleEstimate)>0),max=Math.max(1,...chartRows.map(r=>r.median??r.singleEstimate));
-  const chart=`<figure><svg role="img" aria-label="券商預估EPS與樣本數" viewBox="0 0 570 ${32+chartRows.length*45}" style="width:100%;height:auto;font:13px Arial">${chartRows.map((r,i)=>{const v=r.median??r.singleEstimate, y=20+i*45,w=v/max*340;return `<text x="10" y="${y+15}">${r.fiscalYear}F</text><rect x="68" y="${y}" width="${w}" height="22" rx="4" fill="${r.sampleCount===1?'#8995ae':'#386fbc'}"/><text x="${75+w}" y="${y+15}">${n(v)} (n=${r.sampleCount})</text>`}).join('')}</svg><figcaption>${s.sensitivityCohort==='historicalReference'?'歷史參考，非最新共識':'財報發布後可比較預估'}；單筆不是共識。</figcaption></figure>`;
-  const range=table(['試算情境','EPS（元）','假設'],x.eps.map((v,i)=>`<tr><td>${['保守','基準','樂觀'][i]}</td><td>${n(v)}</td><td>${['−10%','參考值','+10%'][i]}</td></tr>`).join(''),'EPS三情境');
-  const matrix=table(['EPS情境',...x.multiples.map(v=>v+'倍')],x.eps.map((v,i)=>`<tr><td>${['保守','基準','樂觀'][i]} ${n(v)}</td>${x.multiples.map(m=>`<td>${n(v*m)}</td>`).join('')}</tr>`).join(''),'EPS × P/E 九格')+'<p class="narrative">試算區間 '+n(x.eps[0]*x.multiples[0])+' ～ '+n(x.eps[2]*x.multiples[2])+'；基準情境 '+n(x.eps[1]*x.multiples[1])+'。</p>';
+  const chart=`<figure><svg role="img" aria-label="券商預估EPS與樣本數" viewBox="0 0 570 ${32+chartRows.length*45}" style="width:100%;height:auto;font:13px Arial">${chartRows.map((r,i)=>{const v=r.median??r.singleEstimate, y=20+i*45,w=v/max*340;return `<text x="10" y="${y+15}">${r.fiscalYear}F</text><rect x="68" y="${y}" width="${w}" height="22" rx="4" fill="${r.sampleCount===1?'#8995ae':'#386fbc'}"/><text x="${75+w}" y="${y+15}">${n(v)} (n=${r.sampleCount})</text>`}).join('')}</svg><figcaption>券商年度預估（非實績）；${s.sensitivityCohort==='historicalReference'?'歷史參考，非最新共識':'財報發布後可比較預估'}；單筆不是共識。</figcaption></figure>`;
+  const range=table([`${x.year}F 試算情境`,`EPS（${currency}/股）`,'假設'],x.eps.map((v,i)=>`<tr><td>${['保守','基準','樂觀'][i]}</td><td>${n(v)}</td><td>${['−10%','參考值','+10%'][i]}</td></tr>`).join(''),'EPS三情境');
+  const matrix=table([`${x.year}F EPS（${currency}）`,...x.multiples.map(v=>v+'倍')],x.eps.map((v,i)=>`<tr><td>${['保守','基準','樂觀'][i]} ${n(v)}</td>${x.multiples.map(m=>`<td>${n(v*m)}</td>`).join('')}</tr>`).join(''),'EPS × P/E 九格')+'<p class="narrative">試算區間 '+n(x.eps[0]*x.multiples[0])+' ～ '+n(x.eps[2]*x.multiples[2])+'；基準情境 '+n(x.eps[1]*x.multiples[1])+'。</p>';
   return {historyTable:table(['年度','樣本數','EPS','樣本日期'],reportRows(h)),currentTable:table(['年度','樣本數','EPS','樣本日期'],reportRows(cur)),chart,range,matrix};
 }
