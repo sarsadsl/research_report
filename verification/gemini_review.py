@@ -1626,6 +1626,13 @@ def split_review_context_into_batches(
         annual_map=review_context.get('_isolatedAnnualEquityEvidence',{}) if couple_claims_to_sources else {}
         unit=grp['scope'].get('unitName','').split('#',1)[0]
         proofs=[annual_map[f'{unit}#{sid}'] for sid in grp['scope'].get('sourceIds',[]) if f'{unit}#{sid}' in annual_map]
+        # Claims can be split by source as well; a comparative-only quarterly
+        # attachment must not be treated as the complete annual bridge evidence.
+        annual_claims=payload['packageSlice'].get('claims',[])
+        if len(annual_claims)==1 and not payload['reportSections'] and set(payload['packageSlice'])=={'claims'}:
+            cid=annual_claims[0].get('id')
+            proofs.extend(v for v in annual_map.values() if v.get('bridgeClaimId')==cid and v['quarter']['id'] in grp['scope'].get('sourceIds',[]))
+
         if proofs:
             for proof in proofs:
                 q=proof['quarter'];a=proof['annual']
@@ -1633,11 +1640,33 @@ def split_review_context_into_batches(
                 rows=payload['sourceEvidence']
                 for e in rows:
                     if e['id']==q['id']:
-                        e={**e,'annualBalanceSheetComparison':{'physicalPage':5,'period':proof['period'],'balanceDate':proof['balanceDate'],'equityTwdThousands':proof['equityTwdThousands'],'excerpt':q['excerpt'],'role':proof['role']}}
+                        e={**q,'annualBalanceSheetComparison':{'physicalPage':5,'period':proof['period'],'balanceDate':proof['balanceDate'],'equityTwdThousands':proof['equityTwdThousands'],'excerpt':q['excerpt'],'role':proof['role']}}
                         rows=[e if old['id']==q['id'] else old for old in rows];break
                 if a['id'] not in {e['id'] for e in rows}:rows=[*rows,a]
+                else:rows=[a if e['id']==a['id'] else e for e in rows]
                 payload['sourceEvidence']=rows
                 grp['scope']={**grp['scope'],'sourceIds':sorted(set(grp['scope'].get('sourceIds',[]))|{a['id']})}
+                payload['batch']['scope']=grp['scope']
+        # A derived Q4 row or claim is indivisible: FY and 9M original cells plus
+        # the direct issuer standalone EPS announcement must travel together,
+        # even if the generic source packer split its sources into groups.
+        q4_map=review_context.get('_isolatedActerQ4FullEvidence',{}) if couple_claims_to_sources else {}
+        if q4_map:
+            ps=payload['packageSlice']; actual_rows=ps.get('actuals',[]); eq_rows=ps.get('earningsQuality',{}).get('periods',[]); crs=ps.get('claims',[])
+            matched=[(period,proof) for period,proof in q4_map.items() if any(x.get('period')==period for x in [*actual_rows,*eq_rows]) or any(c.get('id') in proof['claimIds'] for c in crs)]
+            if matched:
+                # Only targeted Q4 financial data scopes may be replaced.
+                if len(matched)!=1:raise GeminiReviewError('Mixed Q4 financial periods',code='BATCH_COVERAGE_INCOMPLETE')
+                period,proof=matched[0]
+                if (any(x.get('period')!=period for x in [*actual_rows,*eq_rows]) or any(c.get('id') not in proof['claimIds'] for c in crs)
+                    or payload['reportSections'] or set(ps)-{'actuals','earningsQuality','claims','sources'} or any(s.get('id') not in proof['sources'] for s in ps.get('sources',[]))):
+                    raise GeminiReviewError('Q4 proof must have exact row/claim scope',code='BATCH_COVERAGE_INCOMPLETE')
+                sources=proof['sources']
+                if any(sid not in evidence_by_id or e['id']!=sid for sid,e in sources.items()) or len(sources)!=3:
+                    raise GeminiReviewError('Q4 proof source missing',code='BATCH_COVERAGE_INCOMPLETE')
+                payload['sourceEvidence']=[sources[sid] for sid in sorted(sources)]
+                payload['quarterFinancialDerivation']={k:v for k,v in proof.items() if k not in ('sources','claimIds')}
+                grp['scope']={**grp['scope'],'sourceIds':sorted(set(grp['scope'].get('sourceIds',[]))|set(sources))}
                 payload['batch']['scope']=grp['scope']
         # The monthly reconciliation claim itself needs all nine official
         # source rows, not merely the dashboard or latest November feed.
