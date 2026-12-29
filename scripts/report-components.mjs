@@ -16,7 +16,34 @@ export function InvestmentSignal({signal,summary,status="yellow"}){return `<sect
 export function ThesisChain(items){return `<section class="thesis-chain" aria-label="Analyst thesis chain"><em>ANALYST THESIS CHAIN</em><div class="thesis-chain-track" style="--thesis-steps:${items.length}">${items.map((item,index)=>`<span class="thesis-step"><i aria-hidden="true"></i><b>${String(index+1).padStart(2,"0")}</b><strong>${e(item)}</strong></span>`).join("")}</div></section>`}
 export function ResearchAnnotation(text){return text?`<aside class="research-annotation"><span aria-hidden="true">↳</span>${e(text)}</aside>`:""}
 export const isDigitalService=industry=>/信任科技|防詐|軟體|trusttech|software|anti.scam/i.test(industry??"");
-export function TechnicalSketch(industry="",mode="signal"){const battery=/電池|BBU|備援|儲能/i.test(industry),digital=isDigitalService(industry),materials=/電子材料|塑化|PCB|玻纖|銅箔|CCL/i.test(industry),capacity=mode==="capacity",label=digital?(capacity?"CAPABILITY TO MONETIZATION":"TRUST SERVICE PATH"):capacity?"CAPACITY REALIZATION PATH":battery?"BBU POWER PATH":materials?"ADVANCED MATERIALS PATH":"OPTICAL SIGNAL PATH",nodes=digital?(capacity?["CAPABILITY","DEPLOYMENT","ADOPTION","PAYMENT","REVENUE"]:["DATA","DETECTION","SERVICE","VERIFICATION"]):capacity?["INSTALLED","UTILIZATION","QUALIFICATION","MASS PROD.","REVENUE"]:battery?["GRID","BBU","RACK","LOAD"]:materials?["GLASS FIBER","CCL","PCB","AI SERVER"]:["InP","EPITAXY","LASER","MODULE"];return `<figure class="technical-sketch" aria-label="${e(label)}"><figcaption>${e(label)}</figcaption><ol class="technical-sketch-track" style="--technical-steps:${nodes.length}">${nodes.map((node,index)=>`<li><i aria-hidden="true"></i><b>${String(index+1).padStart(2,"0")}</b><strong>${e(node)}</strong></li>`).join("")}</ol></figure>`}
+export function TechnicalSketch(industry="",mode="signal"){
+  // A schematic is explanatory, never an assertion of a company-specific product or capacity.
+  // Unknown or mixed industry identity is not evidence for an optical production chain.
+  const text=String(industry??""),capacity=mode==="capacity";
+  const digital=isDigitalService(text),battery=/BBU|battery|energy storage|\u96fb\u6c60|\u5132\u80fd/i.test(text);
+  const optical=/optical|photonics|laser|InP|\u5149\u901a\u8a0a|\u5149\u5b78|\u96f7\u5c04/i.test(text);
+  const materials=/PCB|CCL|substrate|laminate|\u96fb\u5b50\u6750\u6599|\u9285\u7b94|\u8f09\u677f/i.test(text);
+  const epc=/cleanroom|turnkey|construction|\u7121\u5875\u5ba4|\u5de5\u7a0b/i.test(text);
+  const power=/power electronics|power supply|thermal|\u96fb\u6e90|\u6563\u71b1/i.test(text);
+  const foundry=/foundry|\u6676\u5713\u4ee3\u5de5/i.test(text);
+  const memory=/memory|DRAM|NAND|HBM|\u8a18\u61b6\u9ad4/i.test(text);
+  const candidates=[
+    [digital,"TRUST SERVICE PATH",["DATA","DETECTION","SERVICE","VERIFICATION"]],
+    [battery,"BBU POWER PATH",["GRID","BBU","RACK","LOAD"]],
+    [epc,"PROJECT DELIVERY PATH",["CONTRACT","EXECUTION","ACCEPTANCE","REVENUE"]],
+    [materials,"ADVANCED MATERIALS PATH",["MATERIAL","PROCESS","QUALIFICATION","DELIVERY"]],
+    [power,"POWER & THERMAL PATH",["DESIGN","QUALIFICATION","INTEGRATION","DELIVERY"]],
+    [foundry,"FOUNDRY SERVICE PATH",["DESIGN","PROCESS","QUALIFICATION","DELIVERY"]],
+    [memory,"MEMORY PRODUCT PATH",["DESIGN","PROCESS","QUALIFICATION","DELIVERY"]],
+    [optical,"OPTICAL SIGNAL PATH",["InP","EPITAXY","LASER","MODULE"]],
+  ].filter(x=>x[0]);
+  if(candidates.length!==1)return "";
+  const [,signal,n]=candidates[0];
+  if(capacity&&epc)return ""; // No manufacturing-capacity schematic for project services.
+  const label=capacity?(digital?"CAPABILITY TO MONETIZATION":"CAPACITY REALIZATION PATH"):signal;
+  const nodes=capacity?(digital?["CAPABILITY","DEPLOYMENT","ADOPTION","PAYMENT","REVENUE"]:["INSTALLED","UTILIZATION","QUALIFICATION","MASS PROD.","REVENUE"]):n;
+  return `<figure class="technical-sketch" aria-label="${e(label)}"><figcaption>${e(label)}</figcaption><ol class="technical-sketch-track" style="--technical-steps:${nodes.length}">${nodes.map((node,index)=>`<li><i aria-hidden="true"></i><b>${String(index+1).padStart(2,"0")}</b><strong>${e(node)}</strong></li>`).join("")}</ol></figure>`
+}
 export function ResearchChart(content,label="Research chart"){return `<figure class="research-chart" aria-label="${e(label)}">${content}</figure>`}
 export function ScenarioTable(content){return `<section class="scenario-table">${content}</section>`}
 export function SensitivityTable(content){return `<section class="sensitivity-table">${content}</section>`}

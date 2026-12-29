@@ -479,3 +479,13 @@ test("opt-in dense historical presentation preserves both actual tables and expl
   assert.match(html,/2011Q1/);assert.match(html,/2026Q3/);
   assert.throws(()=>renderGeneratedReport(buildReportViewModel({...pkg,actuals:pkg.actuals.slice(0,3)},"full-research",profile)),/Invalid dense historical actuals/);
 });
+
+// Industry-specific sketches require positive, unambiguous declared identity.
+test("unknown and mixed sector do not default to optical or manufacturing",async()=>{
+  const {TechnicalSketch}=await import("./report-components.mjs");
+  for(const industry of [undefined,"","unclassified","optical and foundry"]) {assert.equal(TechnicalSketch(industry),"");assert.equal(TechnicalSketch(industry,"capacity"),"");}
+  assert.match(TechnicalSketch("cleanroom engineering"),/PROJECT DELIVERY PATH/);
+  assert.equal(TechnicalSketch("cleanroom engineering","capacity"),"");
+  assert.match(TechnicalSketch("optical"),/OPTICAL SIGNAL PATH/);
+  assert.match(TechnicalSketch("PCB substrate"),/ADVANCED MATERIALS PATH/);
+});

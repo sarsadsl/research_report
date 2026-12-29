@@ -533,3 +533,11 @@ withdraw=false
 `);
   await put(withdrawalListPath,"[]");result=await check(commit());assert.notEqual(result.status,0);assert.match(result.stderr,/exactly the selected/);
 });
+
+// Exact combined pilot, privacy and atomic restore tooling must not publish.
+test("combined code-only stage cannot select a report or import D1",()=>{
+ const files=["package.json","scripts/ci-scope.mjs","scripts/historical-broker-eps.test.mjs","scripts/public-evidence-guard.mjs","scripts/report-components.mjs","scripts/report-qc.mjs","scripts/report-renderer.mjs","scripts/report-renderer.test.mjs","scripts/research-certificate.mjs","scripts/research-certificate.test.mjs","scripts/research-publish.test.mjs","scripts/research-release.mjs","scripts/semantic-quality.mjs","scripts/semantic-quality.test.mjs","verification/canonical_prior.py","verification/cli.py","verification/codex_primary.py","verification/codex_review.py","verification/gemini_review.py","verification/hashing.py","verification/model_route.py","verification/test_model_route.py"];
+ assert.deepEqual(classifyPush(files),{kind:"staging",slug:""});
+ assert.throws(()=>classifyPush([...files,"lib/research/generated/test.json"]),/No explicit changed research slug/);
+ assert.throws(()=>classifyPush([...files,"public/research/reports/test.html"]),/No explicit changed research slug/);
+});
