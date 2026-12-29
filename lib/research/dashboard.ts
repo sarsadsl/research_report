@@ -1,4 +1,5 @@
 import { cagr, findForecast, overallSignal } from "./calculations";
+import { forecastRangeLabel } from "./dashboard-config";
 import type { Forecast, ResearchDetail } from "./types";
 
 export function buildResearchDashboard(data: ResearchDetail) {
@@ -19,7 +20,7 @@ export function buildResearchDashboard(data: ResearchDetail) {
     config,
     latestActual: actuals[0],
     forecasts: forecasts as Record<number, Forecast|undefined>,
-    forecastRangeLabel: `${Math.min(...config.headlineForecastYears)}F / ${Math.max(...config.headlineForecastYears)}F 情境`,
+    forecastRangeLabel: forecastRangeLabel(config),
     overallSignal: overallSignal(data.signals),
     monthlyRevenue,
     latestMonthlyRevenue: monthlyRevenue.at(-1),

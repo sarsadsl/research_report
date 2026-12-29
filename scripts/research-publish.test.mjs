@@ -400,3 +400,45 @@ test("production readback retries a timeout but never accepts an absent archive 
   assert.equal(indexCalls,3);
   assert.equal(time,120_000);
 });
+
+test("actual seeded MU quarterly dashboard is accepted without fabricating monthly revenue or EPS consensus", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { transpileModule, ModuleKind, ScriptTarget } = await import("typescript");
+  const source = await readFile(new URL("../lib/research/dashboard-config.ts", import.meta.url), "utf8");
+  const js = transpileModule(source, { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText;
+  const mod = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of ["0001_research_p0.sql", "0002_research_runs.sql", "0003_research_earnings_quality.sql", "0004_research_earnings_quality_partial.sql"]) {
+      db.exec(await readFile(new URL("../db/migrations/" + file, import.meta.url), "utf8"));
+    }
+    db.exec(await readFile(new URL("../db/seed/MU.sql", import.meta.url), "utf8"));
+    const company = db.prepare("SELECT market,currency FROM research_companies WHERE id=?").get("mu");
+    const row = db.prepare("SELECT content_json FROM research_report_sections WHERE report_id=? AND section_key=?").get("mu-draft", "dashboard-config");
+    const actual = JSON.parse(row.content_json);
+    // Exact prior predicate incorrectly rejected this valid D1 content.
+    assert.equal(Boolean(actual.monthlyRevenue), false);
+    const config = mod.parseDashboardConfig(row.content_json, company);
+    assert.ok(config);
+    assert.equal(config.monthlyRevenue, null);
+    assert.equal(config.quarterlyRevenue.unitLabel, "USD million");
+    assert.equal(mod.headlineForecastYear(config), undefined);
+    assert.ok(!mod.forecastRangeLabel(config).includes("Infinity"));
+    assert.equal(db.prepare("SELECT count(*) count FROM research_financial_actuals WHERE company_id=?").get("mu").count, 21);
+    assert.equal(db.prepare("SELECT count(*) count FROM research_forecasts WHERE company_id=?").get("mu").count, 0);
+    assert.equal(db.prepare("SELECT count(*) count FROM research_monthly_revenue WHERE company_id=?").get("mu").count, 0);
+    for (const bad of [{...actual, monthlyRevenue:undefined}, {...actual, quarterlyRevenue:undefined}, {...actual, quarterlyRevenue:{...actual.quarterlyRevenue,sourceIds:[]}}, {...actual,headlineForecastYears:[null]}]) {
+      assert.equal(mod.parseDashboardConfig(JSON.stringify(bad), company), null);
+    }
+    assert.equal(mod.parseDashboardConfig(row.content_json, {market:"TW",currency:"TWD"}), null);
+    const taiwan = JSON.parse(await readFile(new URL("../research/acter-5536/research-package.json", import.meta.url), "utf8"));
+    const tw = mod.parseDashboardConfig(JSON.stringify(taiwan.dashboard), taiwan.company);
+    assert.ok(tw);
+    assert.equal(mod.headlineForecastYear(tw), undefined);
+    const oldTw = JSON.parse(await readFile(new URL("../research/umc-2303/research-package.json", import.meta.url), "utf8"));
+    const old = mod.parseDashboardConfig(JSON.stringify(oldTw.dashboard),oldTw.company);
+    assert.ok(old);
+    assert.equal(mod.headlineForecastYear(old), Math.max(...oldTw.dashboard.headlineForecastYears));
+    assert.equal(mod.parseDashboardConfig(JSON.stringify({...taiwan.dashboard,monthlyRevenue:{...taiwan.dashboard.monthlyRevenue,cumulativeThroughMonth:13}}),taiwan.company),null);
+  } finally { db.close(); }
+});
