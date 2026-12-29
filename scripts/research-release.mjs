@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { assertSafeSlug, sha256 as canonicalHash } from "./research-lib.mjs";
 import { assertReleaseQc } from "./research-publish-lib.mjs";
 import { runReportQc } from "./report-qc.mjs";
+import { defaultValidatorRunner, runCertificateCli } from "./research-certificate.mjs";
 
 const repo = "sarsadsl/research_report";
 const production = "https://research-report.sarsadsl.workers.dev";
@@ -30,6 +31,25 @@ const node = (script, args, options) => command(process.execPath, [`scripts/${sc
 const git = (...args) => command("git", args);
 const gh = (...args) => command("gh", [...args, "-R", repo]);
 const readJson = async file => JSON.parse(await readFile(file, "utf8"));
+// Micron's 20 issuer evidence files take longer than the short default
+// subprocess limit. The signing and validation code stays byte-identical;
+// only the outer caller's bounded wait changes. No cached validator result.
+export async function runReleaseCertificate(slug, args, {
+  normalRunner = node, certificateCli = runCertificateCli,
+  validatorRunner = defaultValidatorRunner, env = process.env,
+} = {}) {
+  if (slug !== "mu") return JSON.parse(normalRunner("research-certificate", args));
+  let stdout = "", stderr = "";
+  const code = await certificateCli(args, {
+    env: { ...env, PYTHONUTF8: "1", GH_PROMPT_DISABLED: "1", GIT_TERMINAL_PROMPT: "0" },
+    stdout: { write: chunk => { stdout += String(chunk); } },
+    stderr: { write: chunk => { stderr += String(chunk); } },
+    validatorRunner: options => validatorRunner({ ...options, timeoutMs: 10 * 60_000 }),
+  });
+  if (code !== 0) throw new Error(`research-certificate failed (exit ${code}): ${stderr.trim()}`);
+  return JSON.parse(stdout);
+}
+
 
 async function applyRepair(dir, auditDir, round, slug) {
   const plan = await readJson(`.research-verification/${slug}/repairs/${round}.json`).catch(error => {
@@ -256,11 +276,11 @@ async function main() {
     }
     const key = process.env.RESEARCH_VERIFICATION_PRIVATE_KEY_PATH;
     if (!key || !process.env.RESEARCH_VERIFICATION_PUBLIC_KEY) throw new Error("Trusted release key configuration is missing");
-    const signed = JSON.parse(node("research-certificate", [
+    const signed = await runReleaseCertificate(slug, [
       "sign", "--root", ".", "--slug", slug, "--review", record.review.recordPath,
       "--private-key", key, ...validationArgs,
-    ]));
-    const verified = JSON.parse(node("research-certificate", ["verify", "--root", ".", "--slug", slug]));
+    ]);
+    const verified = await runReleaseCertificate(slug, ["verify", "--root", ".", "--slug", slug]);
     if (verified.ok !== true || verified.reportHash !== qc.reportHash) throw new Error("Certificate and QC hashes differ");
     record.certificate = verified;
     const files = [`${dir}/manifest.json`, `${dir}/research-package.json`, `${dir}/report-profiles.json`,
