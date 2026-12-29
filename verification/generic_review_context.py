@@ -31,6 +31,42 @@ def _acter_quarter_news_excerpt(pkg, sid, source, raw, digest, path):
     return 'Original issuer earnings release (quarterly EPS; amounts rounded in announcement):\n'+lines[0]
 
 
+
+def _acter_q4_income_statement_evidence(row, bridge, by_id):
+    """Exact FY minus 9M bridge: each PDF page belongs to its own source."""
+    period=row['period']
+    if period not in ('2024Q4','2025Q4'):
+        raise ValueError('Unsupported Acter Q4 period')
+    year=int(period[:4]); annual_id=f'acter-5536-acter-{year}fy'; ytd_id='acter-5536-acter-2025q3'
+    # Each ID-page reference is explicit in the canonical method. Do not assign
+    # the first page found in a multi-source claim to every source.
+    if not {annual_id,ytd_id}.issubset(set(row['sourceIds'])) or not {annual_id,ytd_id}.issubset(set(bridge['sourceIds'])):
+        raise ValueError('Missing Acter FY or 9M bridge source')
+    method=bridge['method']; result={}; totals=[]
+    for sid,n,col in ((annual_id,8,0),(ytd_id,6,3 if year==2024 else 2)):
+        refs=re.findall(re.escape(sid)+r'\s+PDF p\.\s*(\d+)',method)
+        if refs!=[str(n)]:
+            raise ValueError('Acter Q4 source-page reference mismatch')
+        e=by_id[sid];parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',e['excerpt'])
+        pages=dict(zip(map(int,parts[1::2]),parts[2::2]));page=pages[n].strip()
+        lines=page.splitlines()
+        if not any('合併綜合損益表' in l.replace(' ','') for l in lines[:8]):
+            raise ValueError('Acter Q4 page is not consolidated income statement')
+        # Revenue row is immediately before the first cost caption. Its amount
+        # and percentage columns are in the original physical column order.
+        at=next(i for i,l in enumerate(lines) if re.fullmatch(r'營業成本\s*',l))
+        vals=lines[at-1].replace('$','').split()
+        width=4 if sid==annual_id else 8
+        if len(vals)!=width or not all(re.fullmatch(r'\d[\d,]*',v) for v in vals):
+            raise ValueError('Acter Q4 revenue column mismatch')
+        totals.append(int(vals[col*2].replace(',','')))
+        excerpt=f'Original cited PDF income statement page (physical):\n[Page {n}]\n'+page
+        result[sid]={**e,'excerpt':excerpt,'citedPdfPages':[n],'citedExcerptSha256':sha256_text(excerpt),'coverage':'quarter_reconciliation_original_income_statement_page'}
+    if totals[0]-totals[1]!=round(row['revenue']*1000):
+        raise ValueError('Acter Q4 FY-minus-9M revenue does not reconcile')
+    return result
+
+
 def prepare_generic_citations(context,root):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
@@ -92,6 +128,12 @@ def prepare_generic_citations(context,root):
         ptr=re.fullmatch(r'/actuals/(\d+)/revenue',check.get('jsonPointer',''))
         if not ptr:continue
         row=p['actuals'][int(ptr[1])]; proof={}
+        if slug=='acter-5536' and p['company']['ticker']=='5536' and row.get('period') in ('2024Q4','2025Q4'):
+            try:
+                bridge=next(claims[c] for c in row['claimIds'] if c in claims and 'bridge' in c)
+                isolated_checks[check['id']]=_acter_q4_income_statement_evidence(row,bridge,by_id)
+                continue
+            except (KeyError,TypeError,ValueError,StopIteration,IndexError):raise fail() from None
         for sid in row.get('sourceIds',[]):
             e=by_id.get(sid)
             if not e or not e.get('citedPdfPages'):continue
