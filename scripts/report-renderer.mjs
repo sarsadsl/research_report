@@ -454,6 +454,12 @@ export function hasKinsusOfficialSegmentRevision(vm){
   }
   return groups.size===4&&[...groups.values()].every(g=>g.size===2);
 }
+export function kinsusSegmentBasisDisclosure(vm){
+  if(!hasKinsusOfficialSegmentRevision(vm)||!Array.isArray(vm.claims))return [];
+  const wanted=[["official-segment-basis-disclosure-fy","kinsus-3189-official-2025fy"],["official-segment-basis-disclosure-quarter","kinsus-3189-official-2026q3"]];
+  const claims=wanted.map(([id,sid])=>vm.claims.find(c=>c.id===id&&c.evidenceClass==="official"&&c.sourceIds?.length===1&&c.sourceIds[0]===sid&&typeof c.text==="string"&&c.text.trim()));
+  return claims.every(Boolean)?claims.map(c=>c.text):[];
+}
 export function kinsusScenarioReaderNote(vm,study,scenario){
   const latestSingle=hasKinsusOfficialSegmentRevision(vm)&&study.sensitivityCohort==="latestComparable" ? study.latestComparable.find(r=>r.fiscalYear===scenario.year&&r.sampleCount===1&&Number.isFinite(r.singleEstimate)&&r.singleEstimate===scenario.eps[1]&&r.sampleDateFrom===r.sampleDateTo&&/^\d{4}-\d{2}-\d{2}$/.test(r.sampleDateFrom)&&/^\d{4}-\d{2}-\d{2}$/.test(study.latestFinancialRelease)) : null;
   return latestSingle&&latestSingle.sampleDateFrom>study.latestFinancialRelease ? `${scenario.year}F基準${latestSingle.singleEstimate.toFixed(2)}元為${study.latestFinancialRelease}財報公布後、${latestSingle.sampleDateFrom}單筆券商預估（非共識）；±10%為試算假設，${scenario.multiples.join("/")}倍為假設本益比，不是券商目標價或投資建議。` : scenario.note;
@@ -665,7 +671,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     const eq=vm.earningsQuality;
     const p=[pages[0],
       {section:standardSection("generic-actuals","最新實績與財務變化",["actuals"],false),content:financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","最新七期實績",actualTable(recent),"wide")},pages[2],
-      hasKinsusOfficialSegmentRevision(vm) ? {section:standardSection("generic-business","業務、產品與市場結構",["segments","claims"],false),content:module("OFFICIAL SEGMENTS","官方外部客戶收入（TWD 百萬元）",segmentTable(vm),"wide")+module("PUBLIC DISCLOSURE","產品與部門利益（非合併營業利益）",bullets([vm.claims.find(c=>c.id==="business-author-2")?.text,vm.claims.find(c=>c.id==="market-author-4")?.text].filter(Boolean)),"note")} : evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
+      hasKinsusOfficialSegmentRevision(vm) ? {section:standardSection("generic-business","業務、產品與市場結構",["segments","claims"],false),content:module("OFFICIAL SEGMENTS","官方外部客戶收入（TWD 百萬元）",segmentTable(vm),"wide")+module("PUBLIC DISCLOSURE","產品與部門利益（非合併營業利益）",bullets([vm.claims.find(c=>c.id==="business-author-2")?.text,vm.claims.find(c=>c.id==="market-author-4")?.text,...kinsusSegmentBasisDisclosure(vm)].filter(Boolean)),"note")} : evidencePage("generic-business","業務、產品與市場結構","BUSINESS",["business-","segments-","market-","geography-"],"尚未取得可核對的業務分部與地區拆分，不推估占比。"),
       {section:standardSection("generic-profit","營運槓桿與歷史實績",["actuals"],false),content:module("PROFITABILITY","年度實績（完整年度）",actualTable({...vm,actuals:row.filter(r=>/^\d{4}FY$/.test(r.period))}),"wide")+module("QUARTERLY",`各年度單季 EPS（${vm.company.currency}/股）`,table(["年度","Q1","Q2","Q3","Q4"],quarterlyEpsGrid(row).map(({year,values})=>`<tr><td>${year}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join(""),"historical-quarterly-eps")+`<small>未核實：未取得獨立單季法定基本EPS，不以全年減累計推算。</small>`,"wide")+module("OPERATING LEVERAGE","同期間營業獲利",bullets([latest.period?`${latest.period} 營業利益率 ${pct(latest.operatingMargin)}，與同期間毛利率分開觀察。`:"無可核對實績。"]),"note")},
       {section:standardSection("generic-eq","業外收入警報與財報口徑",["earningsQuality"],false),content:module("EARNINGS QUALITY","公司公告與逐期勾稽",bullets([eq?.coverageNote??"業外尚待核實。",eq?.l2?.summary??"業外逐項拆分尚未核實。"]),"wide")+(hasKinsusOfficialSegmentRevision(vm)&&vm.claims.some(c=>c.id==="bridge-2026q3") ? module("OFFICIAL BRIDGE","2026Q3 合併淨利與歸母勾稽",bullets([vm.claims.find(c=>c.id==="bridge-2026q3").text]),"wide"):"")},
       evidencePage("generic-audit","財報公開揭露與會計師意見","PUBLIC DISCLOSURE",["qualified-review-","official-disclosure-","accounting-","restatement-"],"會計師意見須查原始財報，不得假設無保留。"),
