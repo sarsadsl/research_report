@@ -554,6 +554,114 @@
           "acter-5536-bridge-2026ytdq3"
         ],
         "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024q1",
+        "period": "2024Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 5476.735,
+        "operatingIncome": 696.629,
+        "nonOperatingNet": 107.972,
+        "pretaxIncome": 804.601,
+        "incomeTax": 217.243,
+        "netIncomeAttributable": 427.808,
+        "reportedEps": 3.45,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 8712.45,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2024q1"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024q1",
+          "acter-5536-bridge-2024q1"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024q2",
+        "period": "2024Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 7659.583,
+        "operatingIncome": 1255.297,
+        "nonOperatingNet": 88.655,
+        "pretaxIncome": 1343.952,
+        "incomeTax": 376.945,
+        "netIncomeAttributable": 816.895,
+        "reportedEps": 6.58,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 9796.09,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2024q2"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024q2",
+          "acter-5536-bridge-2024q2"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024q4",
+        "period": "2024Q4",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 9497.01,
+        "operatingIncome": 1310.529,
+        "nonOperatingNet": 142.438,
+        "pretaxIncome": 1452.967,
+        "incomeTax": 363.873,
+        "netIncomeAttributable": 744.524,
+        "reportedEps": 6,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10970.12,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2024fy",
+          "acter-5536-acter-2025q3",
+          "acter-5536-acter-2024q4-news"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024q4",
+          "acter-5536-bridge-2024q4"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025q4",
+        "period": "2025Q4",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 10976.372,
+        "operatingIncome": 1532.827,
+        "nonOperatingNet": 108.309,
+        "pretaxIncome": 1641.136,
+        "incomeTax": 367.92,
+        "netIncomeAttributable": 1001.781,
+        "reportedEps": 8.07,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 13118.953,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025fy",
+          "acter-5536-acter-2025q3",
+          "acter-5536-acter-2025q4-news"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025q4",
+          "acter-5536-bridge-2025q4"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
       }
     ],
     "qualitativeFlags": [
@@ -1012,6 +1120,162 @@
         "roundingMode": "half-up"
       },
       "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2024q1",
+      "period": "2024Q1",
+      "fiscalYear": 2024,
+      "quarter": 1,
+      "revenue": 5476.735,
+      "grossProfit": 1137.263,
+      "grossMargin": 20.7653,
+      "operatingIncome": 696.629,
+      "operatingMargin": 12.7198,
+      "netIncome": 427.808,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 7.8114,
+      "eps": 3.45,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 427808,
+          "scale": "thousand",
+          "label": "Filed attributable parent ordinary share net income",
+          "sourceId": "acter-5536-acter-2024q1",
+          "location": "PDF p.26; 2024Q1 basic EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "Filed basic weighted-average ordinary shares",
+          "sourceId": "acter-5536-acter-2024q1",
+          "location": "PDF p.26; 2024Q1 basic EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2024q2",
+      "period": "2024Q2",
+      "fiscalYear": 2024,
+      "quarter": 2,
+      "revenue": 7659.583,
+      "grossProfit": 1788.899,
+      "grossMargin": 23.355,
+      "operatingIncome": 1255.297,
+      "operatingMargin": 16.3886,
+      "netIncome": 816.895,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 10.665,
+      "eps": 6.58,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 816895,
+          "scale": "thousand",
+          "label": "Filed attributable parent ordinary share net income",
+          "sourceId": "acter-5536-acter-2024q2",
+          "location": "PDF p.27; 2024Q2 basic EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "Filed basic weighted-average ordinary shares",
+          "sourceId": "acter-5536-acter-2024q2",
+          "location": "PDF p.27; 2024Q2 basic EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2024q4",
+      "period": "2024Q4",
+      "fiscalYear": 2024,
+      "quarter": 4,
+      "revenue": 9497.01,
+      "grossProfit": 1917.888,
+      "grossMargin": 20.1947,
+      "operatingIncome": 1310.529,
+      "operatingMargin": 13.7994,
+      "netIncome": 744.524,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 7.8396,
+      "eps": 6,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 744524,
+          "scale": "thousand",
+          "label": "Derived FY less 9M attributable parent net income",
+          "sourceId": "acter-5536-acter-2024fy",
+          "location": "acter-5536-acter-2024fy PDF p.51, FY column 1; acter-5536-acter-2025q3 PDF p.26, 2024 9M column 4. FY less 9M net income; day-weighted shares: (FY 124081 x 366 - 9M 124081 x 274) / 92 = 124081 thousand shares (reporting precision). Issuer acter-5536-acter-2024q4-news directly announced EPS 6.00.",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "Derived Q4 day-weighted ordinary shares at reporting precision",
+          "sourceId": "acter-5536-acter-2024fy",
+          "location": "acter-5536-acter-2024fy PDF p.51, FY column 1; acter-5536-acter-2025q3 PDF p.26, 2024 9M column 4. FY less 9M net income; day-weighted shares: (FY 124081 x 366 - 9M 124081 x 274) / 92 = 124081 thousand shares (reporting precision). Issuer acter-5536-acter-2024q4-news directly announced EPS 6.00."
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2025q4",
+      "period": "2025Q4",
+      "fiscalYear": 2025,
+      "quarter": 4,
+      "revenue": 10976.372,
+      "grossProfit": 2242.591,
+      "grossMargin": 20.4311,
+      "operatingIncome": 1532.827,
+      "operatingMargin": 13.9648,
+      "netIncome": 1001.781,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 9.1267,
+      "eps": 8.07,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1001781,
+          "scale": "thousand",
+          "label": "Derived FY less 9M attributable parent net income",
+          "sourceId": "acter-5536-acter-2025fy",
+          "location": "acter-5536-acter-2025fy PDF p.50, FY column 1; acter-5536-acter-2025q3 PDF p.26, 2025 9M column 3. FY less 9M net income; day-weighted shares: (FY 124081 x 365 - 9M 124081 x 273) / 92 = 124081 thousand shares (reporting precision). Issuer acter-5536-acter-2025q4-news directly announced EPS 8.07.",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "Derived Q4 day-weighted ordinary shares at reporting precision",
+          "sourceId": "acter-5536-acter-2025fy",
+          "location": "acter-5536-acter-2025fy PDF p.50, FY column 1; acter-5536-acter-2025q3 PDF p.26, 2025 9M column 3. FY less 9M net income; day-weighted shares: (FY 124081 x 365 - 9M 124081 x 273) / 92 = 124081 thousand shares (reporting precision). Issuer acter-5536-acter-2025q4-news directly announced EPS 8.07."
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
     }
   ],
   "monthlyRevenue": [
@@ -1410,10 +1674,10 @@
       "summary": "2026Q3 營收 14,277.917 百萬元、法定基本 EPS 12.86 元。2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。",
       "thesis": "2026Q3 營收 14,277.917 百萬元、法定基本 EPS 12.86 元。2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。",
       "status": "published",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "htmlPath": "/research/reports/acter-5536.html",
       "pdfPath": null,
-      "publishedAt": "2026-12-28"
+      "publishedAt": "2026-12-29"
     }
   ]
 }
