@@ -209,7 +209,7 @@ def main():
     parser.add_argument("--model",default=CODEX_MODEL)
     parser.add_argument("--evidence-dir")
     parser.add_argument("--output",help="Ignored local review record path")
-    parser.add_argument("--max-new-calls",type=int,help="Maximum new transport calls; resume exact private batch responses")
+    parser.add_argument("--max-new-calls",type=int,help="Maximum new transport calls; 0 requires exact private batch replay only")
     args=parser.parse_args()
     code,status=run_public_codex_primary(args.slug,root=args.root,model=args.model,evidence_dir=args.evidence_dir,output_path=args.output,max_new_calls=args.max_new_calls)
     print(json.dumps(status,ensure_ascii=False))

@@ -286,8 +286,8 @@ def run_codex_review(
             raise _codex_error("CODEX_RETRY_POLICY_INVALID", "Primary attempts must be between 2 and 4")
         if checkpoint_dir is not None and not primary:
             raise _codex_error("CODEX_CHECKPOINT_POLICY", "Only primary review can resume exact checkpoints")
-        if max_new_calls is not None and (checkpoint_dir is None or type(max_new_calls) is not int or max_new_calls <= 0):
-            raise _codex_error("CODEX_BUDGET_INVALID", "Review budget requires an exact checkpoint directory and positive transport call count")
+        if max_new_calls is not None and (checkpoint_dir is None or type(max_new_calls) is not int or max_new_calls < 0):
+            raise _codex_error("CODEX_BUDGET_INVALID", "Review budget requires an exact checkpoint directory and nonnegative transport call count (0 allows only exact replay)")
         checkpoint_dir = Path(checkpoint_dir).resolve() if checkpoint_dir is not None else None
         checkpoint_binding = None
         new_calls = 0

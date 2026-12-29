@@ -179,6 +179,15 @@ class TestExplicitPriorExactReview(unittest.TestCase):
             self.assertEqual(prior.status,'PASS');identity=json.loads(next(old.glob('batch-*.json')).read_bytes())['identity']
             record={'reviewProvider':'codex-primary','model':'gpt-6-luna','deterministicStatus':'PASS','modelInvoked':True,'reviewedReportHash':'a'*64,'packageHash':'b'*64,'verifierCodeHash':identity['verifierCodeHash'],'reviewExecution':prior.summary,'batches':[b.to_dict() for b in prior.batches]}
             f=base/'prior.json';f.write_text(json.dumps(record),encoding='utf8');m=base/'manifest.json';m.write_text(json.dumps({'reviewPath':'prior.json','reviewSha256':hashlib.sha256(f.read_bytes()).hexdigest(),'checkpointsDir':'old'}),encoding='utf8')
+            # A presentation-only revision can replay every authentic prior prompt
+            # with an explicit zero-call budget; changed scope fails closed before
+            # the transport, even with a valid prior manifest.
+            with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('A')):
+                replay=run_codex_review({'package':{'revision':2},'reportText':'new HTML'},primary=True,runner=runner,checkpoint_dir=base/'replay-zero',prior_exact_manifest=m,max_new_calls=0)
+                self.assertEqual(replay.status,'PASS');self.assertEqual(replay.summary['newTransportCalls'],0);self.assertEqual(replay.summary['replayedPriorRevisionBatches'],2);self.assertEqual(calls,[1,2])
+            with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('B')):
+                blocked_zero=run_codex_review({'package':{'revision':2},'reportText':'new HTML'},primary=True,runner=runner,checkpoint_dir=base/'changed-zero',prior_exact_manifest=m,max_new_calls=0)
+                self.assertEqual(blocked_zero.status,'BLOCKED');self.assertEqual(blocked_zero.metadata['errorCode'],'CODEX_REVIEW_BUDGET_STOP');self.assertEqual(blocked_zero.summary['newTransportCalls'],0);self.assertEqual(calls,[1,2]);self.assertEqual(blocked_zero.summary['completedBatches'],1)
             with patch('verification.codex_review.split_review_context_into_batches',return_value=specs('B')):
                 result=run_codex_review({'package':{'revision':2}},primary=True,runner=runner,checkpoint_dir=new,prior_exact_manifest=m,max_new_calls=1)
                 self.assertEqual(result.status,'PASS');self.assertEqual(calls,[1,2,2]);self.assertEqual(result.summary['replayedPriorRevisionBatches'],1);self.assertEqual(result.batches[0].response_sha256,prior.batches[0].response_sha256);self.assertEqual(result.batches[0].completed_at_utc,prior.batches[0].completed_at_utc)

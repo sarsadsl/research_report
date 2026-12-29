@@ -199,8 +199,8 @@ async function main() {
   } });
   const [slug] = positionals;
   const maxCalls = values["max-review-calls"];
-  if (maxCalls !== undefined && (!/^[1-9][0-9]?$/.test(maxCalls) || Number(maxCalls) > 20 || values.publish))
-    throw new Error("--max-review-calls requires a dry-run and 1..20 new transport calls");
+  if (maxCalls !== undefined && (!/^(?:0|[1-9][0-9]?)$/.test(maxCalls) || Number(maxCalls) > 20 || values.publish))
+    throw new Error("--max-review-calls requires a dry-run and 0..20 new transport calls (0 is exact replay only)");
   if (values["from-verified-run"] && (!values.publish || values["codex-model"]))
     throw new Error("--from-verified-run requires --publish and uses the recorded model");
   if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish [--from-verified-run UUID]]");
@@ -213,7 +213,7 @@ async function main() {
   const save = () => writeFile(`${auditDir}/release.json`, JSON.stringify(record, null, 2) + "\n");
   const validationArgs = values["evidence-dir"] ? ["--evidence-dir", values["evidence-dir"]] : [];
   const modelArgs = values["codex-model"] ? ["--model", values["codex-model"]] : [];
-  const budgetArgs = maxCalls ? ["--max-new-calls", maxCalls] : [];
+  const budgetArgs = maxCalls !== undefined ? ["--max-new-calls", maxCalls] : [];
   try {
     let generated;
     if (values["from-verified-run"]) {
@@ -229,7 +229,7 @@ async function main() {
       generated = JSON.parse(node("research-generate", [slug]));
       node("materialize-reports", [slug]);
       record.review = JSON.parse(command("python", ["-m", "verification.codex_primary", slug,
-        "--output", `${attemptDir}/codex-primary-review.json`, ...validationArgs, ...modelArgs, ...budgetArgs], { allowBlocked: true, timeout: maxCalls ? (Number(maxCalls)*5+5)*60_000 : 180*60_000 }));
+        "--output", `${attemptDir}/codex-primary-review.json`, ...validationArgs, ...modelArgs, ...budgetArgs], { allowBlocked: true, timeout: maxCalls !== undefined ? Math.max(15,Number(maxCalls)*5+5)*60_000 : 180*60_000 }));
       record.reviews.push(record.review);
       await save();
       // A bounded review may stop with incomplete coverage. Never repair based
@@ -240,7 +240,7 @@ async function main() {
         return;
       }
       const severities = record.review.findingSummary?.severityCounts ?? {};
-      if (maxCalls) break; // explicit budget applies to the entire invocation, including retries
+      if (maxCalls !== undefined) break; // explicit budget applies to the entire invocation, including retries
 
       if (record.review.ok || severities.P0 > 0 || round === 2) break;
       if (!(severities.P1 > 0 || severities.P2 > 0 || record.review.deterministicStatus !== "PASS")) break;

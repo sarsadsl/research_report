@@ -37,6 +37,8 @@ export function isVerificationToolingOnly(files) {
 // Exact file names cover the history/Acter/MU adapters, not arbitrary app or data changes.
 const compatibility = new Set([
   "scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
+  "scripts/report-components.mjs", "scripts/report-qc.mjs", "scripts/report-qc.test.mjs",
+  "scripts/materialize-reports.mjs", "scripts/signed-report-assets.mjs", "scripts/signed-report-assets.test.mjs",
   "scripts/public-evidence-guard.mjs", "scripts/public-evidence-guard.test.mjs",
   "scripts/broker-study-display.mjs", "scripts/broker-study-display.test.mjs",
   "scripts/research-lib.mjs", "scripts/research-lib.test.mjs",

@@ -2,12 +2,16 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { signedReportAssetPins } from "./signed-report-assets.mjs";
 import { buildReportViewModel, injectFullReportMetadata, renderGeneratedReport, validateReportProfiles } from "./report-renderer.mjs";
 
 const root=process.cwd();
 const withdrawn=JSON.parse(await readFile(new URL("../lib/research/withdrawn-reports.json", import.meta.url),"utf8"));
 if (!Array.isArray(withdrawn) || !withdrawn.every(slug=>typeof slug==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) throw new Error("Invalid withdrawn report list");
 const requested=process.argv.slice(2);
+// A specific slug may be regenerated for a new review and signature; bulk builds preserve existing signed bytes.
+const signedPins=requested.length?new Map():await signedReportAssetPins(root);
+const signedSlugs=new Set([...signedPins.values()].map(pin=>pin.slug));
 const slugs=requested.length?requested:(await readdir(join(root,"research"),{withFileTypes:true})).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
 const digest=value=>createHash("sha256").update(value).digest("hex");
 
@@ -36,6 +40,7 @@ for(const slug of slugs){
     if(requested.length) throw new Error("Report is withdrawn: "+slug);
     continue;
   }
+  if(signedSlugs.has(slug)){written++;console.log(`Preserved signed report ${slug}`);continue;}
   const directory=join(root,"research",slug);
   let pkg,profiles;
   try{
