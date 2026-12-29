@@ -8,6 +8,7 @@ import { buildRunMetadata } from "./research-import-lib.mjs";
 import { runReportQc } from "./report-qc.mjs";
 import { standaloneFilename } from "./report-exporter.mjs";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
+import { signedReportAssetPins, assertSignedReportAssets } from "./signed-report-assets.mjs";
 
 const hashBytes = bytes => createHash("sha256").update(bytes).digest("hex");
 const normalized = path => path.replaceAll("\\", "/");
@@ -70,7 +71,7 @@ export async function publishResearch(options, rootDir = process.cwd()) {
   };
   const node = (args, env, quiet) => runCommand(rootDir, process.execPath, args, env, quiet);
   const git = args => runCommand(rootDir, "git", args, {}, true);
-  let pkg, validation, config, profileDocument;
+  let pkg, validation, config, profileDocument, signedPins;
   const profileOutputs = () => Object.values(profileDocument.profiles).map(profile => profile.output);
   const sourceFiles = () => git(["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
     .split("\0").filter(Boolean).filter(file => !profileOutputs().includes(file) && file !== "next-env.d.ts" && !/^public\/research\/reports\/[a-z0-9-]+\.html$/.test(normalized(file)));
@@ -122,6 +123,8 @@ export async function publishResearch(options, rootDir = process.cwd()) {
       const dirty = git(["status", "--porcelain", "--", ".", ...excluded]);
       record.dirtyWorkspace = Boolean(dirty.trim());
       if (remote && record.dirtyWorkspace) throw new Error("Commit source changes before remote publishing");
+      // Capture all certified assets before the site-wide OpenNext build.
+      signedPins=await signedReportAssetPins(rootDir);
       node(["scripts/research-generate.mjs", slug, "--check"]);
       const tests = (await readdir(join(rootDir, "scripts"))).filter(name => name.endsWith(".test.mjs")).sort().map(name => `scripts/${name}`);
       node(["--test", ...tests]);
@@ -131,6 +134,7 @@ export async function publishResearch(options, rootDir = process.cwd()) {
       node(["node_modules/@opennextjs/cloudflare/dist/cli/index.js", "build"]);
     },
     async candidate() {
+      await assertSignedReportAssets(rootDir,signedPins,{built:true});
       for (const output of profileOutputs()) {
         const publicHash = hashBytes(await readFile(join(rootDir, output)));
         const assetHash = hashBytes(await readFile(join(rootDir, ".open-next/assets", output.replace(/^public\//, ""))));
@@ -150,6 +154,7 @@ export async function publishResearch(options, rootDir = process.cwd()) {
     },
     qc: () => runReportQc({ slug, rootDir, materialize: false }),
     async verify(candidate, expectedSourceHash) {
+      await assertSignedReportAssets(rootDir,signedPins,{built:true});
       assertUnchanged(expectedSourceHash, await sourceHash(), "input hash at seal/import");
       assertUnchanged(candidate.buildHash, await builtHash(), "built OpenNext tree");
       for (const file of [`public/research/reports/${slug}.html`, `exports/${standaloneFilename(pkg)}`, `.open-next/assets/research/reports/${slug}.html`]) {

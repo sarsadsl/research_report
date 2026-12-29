@@ -117,6 +117,22 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
         throw new Error("Chapter 12 is missing the reader-facing signal or shows an internal placeholder");
       }
     }
+    // Every valuation sensitivity matrix must fit all nine numbers without horizontal scrolling.
+    const matrixSelector='table[aria-label="EPS × P/E 九格"],table[aria-label="EPS × 本益比估值敏感度矩陣"],table.broker-eps-sensitivity';
+    const matrixPages=await page.evaluate(selector=>[...document.querySelectorAll(selector)].map(t=>Number(t.closest(".page")?.dataset.page)),matrixSelector);
+    for(const pageNumber of new Set(matrixPages)){
+      if(!Number.isInteger(pageNumber)||pageNumber<1)throw new Error("Valuation matrix page missing");
+      await page.evaluate(n=>document.querySelectorAll(".dot")[n-1]?.click(),pageNumber);
+      const details=await page.evaluate(selector=>[...document.querySelectorAll(".page.active "+selector.replaceAll(",",",.page.active "))].map(t=>{
+        const rows=[...t.tBodies].flatMap(b=>[...b.rows]);
+        const boundary=t.closest(".page-inner").getBoundingClientRect();
+        const width=document.documentElement.clientWidth;
+        const cells=[...t.querySelectorAll("th,td")];
+        const visible=cells.every(c=>{const b=c.getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=Math.max(0,boundary.left)-1&&b.right<=Math.min(width,boundary.right)+1&&c.scrollWidth<=c.clientWidth+1});
+        return {rows:rows.length,columns:rows.map(r=>r.cells.length),populated:cells.every(c=>c.textContent.trim().length>0),visible};
+      }),matrixSelector);
+      if(!details.length||details.some(d=>d.rows!==3||d.columns.some(n=>n!==4)||!d.populated||!d.visible))throw new Error("Valuation matrix is not a fully visible 3×3 grid: "+JSON.stringify({pageNumber,details}));
+    }
     const qc=await page.evaluate(()=>window.__researchLayout.collectQc());
     qc.runtimeErrors=runtimeErrors;
     try {

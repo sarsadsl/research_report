@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { signedReportAssetPins, assertSignedReportAssets } from "./signed-report-assets.mjs";
 import { checkProduction } from "./research-release.mjs";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
 import { expectedReportPages, hashFiles, parseDeployment, treeFiles } from "./research-publish.mjs";
@@ -441,4 +442,30 @@ test("actual seeded MU quarterly dashboard is accepted without fabricating month
     assert.equal(mod.headlineForecastYear(old), Math.max(...oldTw.dashboard.headlineForecastYears));
     assert.equal(mod.parseDashboardConfig(JSON.stringify({...taiwan.dashboard,monthlyRevenue:{...taiwan.dashboard.monthlyRevenue,cumulativeThroughMonth:13}}),taiwan.company),null);
   } finally { db.close(); }
+});
+
+test("bulk publication pins every nonwithdrawn signed report asset and rejects built tampering", async () => {
+  const root=await mkdtemp(join(tmpdir(),"signed-report-pins-"));
+  try {
+    async function put(file,value){const path=join(root,file);await mkdir(join(path,".."),{recursive:true});await writeFile(path,value);}
+    const body="signed bytes",hash=createHash("sha256").update(body).digest("hex");
+    await put("lib/research/withdrawn-reports.json",JSON.stringify(["gone-3"]));
+    for(const slug of ["alpha-1","beta-2","gone-3"]){
+      const file=`public/research/reports/${slug}.html`;
+      await put(`research/${slug}/verification-certificate.json`,JSON.stringify({payload:{slug,reportHash:hash}}));
+      await put(`research/${slug}/report-profiles.json`,JSON.stringify({profiles:{"full-research":{output:file}}}));
+      if(slug!=="gone-3"){await put(file,body);await put(`.open-next/assets/research/reports/${slug}.html`,body);}
+    }
+    const pins=await signedReportAssetPins(root);
+    assert.equal(pins.size,2);
+    await assertSignedReportAssets(root,pins,{built:true});
+    await put(".open-next/assets/research/reports/beta-2.html","tampered build");
+    await assert.rejects(assertSignedReportAssets(root,pins,{built:true}),/built asset mismatch/);
+    await put("public/research/reports/alpha-1.html","tampered source");
+    await assert.rejects(signedReportAssetPins(root),/asset hash mismatch/);
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test("matrix code plus signed asset protection is staging-only and never chooses a publish slug",()=>{
+  assert.deepEqual(classifyPush(["scripts/report-components.mjs","scripts/report-qc.mjs","scripts/broker-study-display.mjs","scripts/materialize-reports.mjs","scripts/signed-report-assets.mjs","scripts/research-publish.mjs","scripts/research-publish.test.mjs","scripts/ci-scope.mjs"]),{kind:"staging",slug:""});
 });
