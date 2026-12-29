@@ -78,3 +78,17 @@ test("Restoration issuer sources are scoped to identity and exact document URL",
     for(const mutate of [p=>p.company.slug="other",p=>p.company.ticker="9999",p=>p.sources[0].id="other",p=>p.sources[0].url+="?different",p=>p.sources[0].evidenceClass="third_party_fact",p=>p.sources[0].visibility="private"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
   }
 });
+
+test("Exact historical issuer quarter evidence 3189",()=>{
+  for(const [id,url] of [["kinsus-3189-official-2025q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q1.pdf"], ["kinsus-3189-official-2025q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q2.pdf"], ["kinsus-3189-official-2025q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q3.pdf"], ["kinsus-3189-official-2024q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q1.pdf"], ["kinsus-3189-official-2024q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q2.pdf"], ["kinsus-3189-official-2024q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q3.pdf"]]){
+    const good={company:{slug:"kinsus-3189",ticker:"3189"},sources:[{id,url,evidenceClass:"official"}]};
+    assert.doesNotThrow(()=>assertPublicResearch(good));for(const mutate of [p=>p.company.slug="other",p=>p.company.ticker="9999",p=>p.sources[0].id="other",p=>p.sources[0].url+="?altered",p=>p.sources[0].evidenceClass="third_party_fact",p=>p.sources[0].visibility="private"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
+  }
+});
+
+test("Exact historical issuer quarter evidence 8046",()=>{
+  for(const [id,url] of [["nanya-pcb-8046-official-2025q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q3.pdf"], ["nanya-pcb-8046-official-2025q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q2.pdf"], ["nanya-pcb-8046-official-2025q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q1.pdf"], ["nanya-pcb-8046-official-2024q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q3.pdf"], ["nanya-pcb-8046-official-2024q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q2.pdf"], ["nanya-pcb-8046-official-2024q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q1.pdf"]]){
+    const good={company:{slug:"nanya-pcb-8046",ticker:"8046"},sources:[{id,url,evidenceClass:"official"}]};
+    assert.doesNotThrow(()=>assertPublicResearch(good));for(const mutate of [p=>p.company.slug="other",p=>p.company.ticker="9999",p=>p.sources[0].id="other",p=>p.sources[0].url+="?altered",p=>p.sources[0].evidenceClass="third_party_fact",p=>p.sources[0].visibility="private"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
+  }
+});

@@ -312,6 +312,18 @@ const nanyaPcbRestoreDisclosures = new Map([
     "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20261126.pdf"
   ]
 ]);
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q1.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q2.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q3.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q1.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q2.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q2.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q1.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q2.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q1.pdf");
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
