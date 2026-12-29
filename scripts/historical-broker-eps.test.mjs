@@ -64,3 +64,17 @@ test('reject internal-reading markers in package prose and rendered public metad
  const legacy={...{sources:[source]},dashboard:{brokerReview:[{period:'2026 Q1',reports:['某研究機構的非結構化意見']}]}};
  assert.throws(()=>assertPublicResearch(legacy),/anonymous source migration/);
 });
+
+// Exact public issuer URLs, not general domain allowlists.
+test("Restoration issuer sources are scoped to identity and exact document URL",()=>{
+  for(const [id,url] of [["113Q4", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q4.pdf"], ["114Q4", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q4.pdf"], ["115Q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q1.pdf"], ["115Q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q2.pdf"], ["115Q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q3.pdf"], ["ks-month", "https://www.kinsus.com.tw/zh-tw/annual/monthly_revenue"], ["ks-expansion", "https://www.kinsus.com.tw/zh-tw/news/newsroom/detail/news_category1/news_20261118"], ["ks-nvidia", "https://blogs.nvidia.com.tw/blog/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout/"]]){
+    const good={company:{slug:"kinsus-3189",ticker:"3189"},sources:[{id,url,evidenceClass:"official"}]};
+    assert.doesNotThrow(()=>assertPublicResearch(good));
+    for(const mutate of [p=>p.company.slug="other",p=>p.company.ticker="9999",p=>p.sources[0].id="other",p=>p.sources[0].url+="?different",p=>p.sources[0].evidenceClass="third_party_fact",p=>p.sources[0].visibility="private"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
+  }
+  for(const [id,url] of [["npc-src-company-profile", "https://www.nanyapcb.com.tw/nypcb/Chinese/AboutNanYaPCB/CompanyProfile/Company"], ["npc-src-company-ir", "https://www.nanyapcb.com.tw/nypcb/Chinese/InvestorRelations/FinancialReports"], ["npc-src-annual-2025", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q4.pdf"], ["npc-src-annual-2024", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q4.pdf"], ["npc-src-q1-2026", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q1.pdf"], ["npc-src-q2-2026", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q2.pdf"], ["npc-src-q3-2026", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q3.pdf"], ["npc-src-ir-presentation-2026h1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20260506.pdf"], ["npc-nov-forum", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20261126.pdf"]]){
+    const good={company:{slug:"nanya-pcb-8046",ticker:"8046"},sources:[{id,url,evidenceClass:"official"}]};
+    assert.doesNotThrow(()=>assertPublicResearch(good));
+    for(const mutate of [p=>p.company.slug="other",p=>p.company.ticker="9999",p=>p.sources[0].id="other",p=>p.sources[0].url+="?different",p=>p.sources[0].evidenceClass="third_party_fact",p=>p.sources[0].visibility="private"]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>assertPublicResearch(bad),/blocked/);}
+  }
+});
