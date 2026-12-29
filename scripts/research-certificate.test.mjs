@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { canonicalJson, sha256 } from "./research-lib.mjs";
+import { runReleaseCertificate } from "./research-release.mjs";
 import {
   CERTIFICATE_FILENAME,
   PUBLIC_KEY_ENV_VAR,
@@ -818,4 +819,40 @@ test("Codex primary issues a labelled certificate and binds exactly the reviewed
   assert.equal(decoded.certificate.payload.agyVersion,"");
   await writeFile(f.reportPath,"<article>modified</article>");
   await assert.rejects(runVerifyCommand(verify),/mismatched reportHash/);
+});
+
+test("MU release certificate uses same validator with bounded longer timeout for sign and verify", async () => {
+  const calls = [];
+  const original = { root: "root", slug: "mu", evidenceDir: "evidence", env: {} };
+  const validatorOutput = { status: "PASS" };
+  const validatorRunner = opts => { calls.push(opts); return validatorOutput; };
+  for (const cmd of ["sign", "verify"]) {
+    const args = [cmd, "--slug", "mu"];
+    const result = await runReleaseCertificate("mu", args, {
+      env: {}, validatorRunner,
+      normalRunner() { throw new Error("unexpected default runner"); },
+      certificateCli: async (actual, io) => {
+        assert.deepEqual(actual, args);
+        assert.equal(io.validatorRunner(original), validatorOutput);
+        io.stdout.write(JSON.stringify({ ok: true, command: cmd }));
+        return 0;
+      },
+    });
+    assert.deepEqual(result, { ok: true, command: cmd });
+  }
+  assert.deepEqual(calls, [{ ...original, timeoutMs: 600000 }, { ...original, timeoutMs: 600000 }]);
+});
+
+test("MU certificate timeout/nonzero fails closed; other releases keep previous path", async () => {
+  await assert.rejects(runReleaseCertificate("mu", ["sign"], {
+    certificateCli: async (_a, io) => { io.stderr.write("ETIMEDOUT"); return 1; },
+  }), /ETIMEDOUT/);
+  assert.deepEqual(await runReleaseCertificate("other", ["verify"], {
+    normalRunner: (script, args) => {
+      assert.equal(script, "research-certificate");
+      assert.deepEqual(args, ["verify"]);
+      return '{"ok":true}';
+    },
+    certificateCli: () => { throw new Error("unexpected MU runner"); },
+  }), { ok: true });
 });
