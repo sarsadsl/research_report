@@ -48,9 +48,27 @@ jobs:
         run: npm run report:qc -- vpec-2455
       - name: Browser report layout QC (UMC 2303 new full report)
         if: ${{ hashFiles('research/umc-2303/research-package.json') != '' }}
-        run: npm run report:qc -- umc-2303
+        run: |
+          if node --input-type=module -e 'import fs from "node:fs"; const list=JSON.parse(fs.readFileSync("lib/research/withdrawn-reports.json","utf8")); if (!Array.isArray(list) || !list.every(x=>typeof x==="string")) throw new Error("Invalid withdrawal list"); process.stdout.write(String(list.includes("umc-2303")));' > "$RUNNER_TEMP/umc-held"; then
+            if [ "$(cat "$RUNNER_TEMP/umc-held")" = "true" ]; then
+              echo "UMC report is withdrawn; no public report layout to verify."
+            else
+              npm run report:qc -- umc-2303
+            fi
+          else
+            exit 1
+          fi
       - name: Browser report layout QC (Nanya 1303 new full report)
         if: ${{ hashFiles('research/nanya-1303/research-package.json') != '' }}
-        run: npm run report:qc -- nanya-1303
+        run: |
+          if node --input-type=module -e 'import fs from "node:fs"; const list=JSON.parse(fs.readFileSync("lib/research/withdrawn-reports.json","utf8")); if (!Array.isArray(list) || !list.every(x=>typeof x==="string")) throw new Error("Invalid withdrawal list"); process.stdout.write(String(list.includes("nanya-1303")));' > "$RUNNER_TEMP/nanya-held"; then
+            if [ "$(cat "$RUNNER_TEMP/nanya-held")" = "true" ]; then
+              echo "Nanya report is withdrawn; no public report layout to verify."
+            else
+              npm run report:qc -- nanya-1303
+            fi
+          else
+            exit 1
+          fi
       # Deliberately do not call research:publish --remote, wrangler, or deploy.
       # This workflow never receives Cloudflare credentials and never touches production D1.
