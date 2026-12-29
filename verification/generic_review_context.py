@@ -113,7 +113,7 @@ def prepare_generic_citations(context,root):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
     def compact(text):return '\n'.join(re.sub(r'[ \t]+',' ',x).strip() for x in text.splitlines() if x.strip())
-    evidence=context['sourceEvidence'];selected=[]
+    evidence=context['sourceEvidence'];selected=[];kinsus_statements={};kinsus_period_values={}
     if len(evidence)!=len(srcs) or {e['id'] for e in evidence}!=set(srcs):raise fail()
     try:recompute_study(root,p)
     except (OSError,KeyError,ValueError,TypeError,ArithmeticError,ImportError):raise fail() from None
@@ -161,7 +161,22 @@ def prepare_generic_citations(context,root):
             pages=sorted(n for n in cited if n in by_page and by_page[n].strip());
             if not pages:raise fail()
             excerpt='Original cited PDF pages (physical):\n'+'\n\n'.join(f'[Page {n}]\n{compact(by_page[n])}' for n in pages)
+        if slug=='kinsus-3189' and p['company']['ticker']=='3189':
+            from .kinsus_scanned_income import SOURCES,scanned_income_statement
+            if sid in SOURCES:
+                try:
+                    original=locators[sid]['resolvedPath'].read_bytes()
+                    assert hashlib.sha256(original).hexdigest()==digest==SOURCES[sid][0]
+                    addition,n,period_values=scanned_income_statement(sid,original);kinsus_period_values[sid]=period_values
+                    assert n not in pages
+                    excerpt+='\n\n'+addition;pages=sorted([*pages,n])
+                    kinsus_statements[sid]={**e,'excerpt':addition,'citedPdfPages':[n],'citedExcerptSha256':sha256_text(addition),'coverage':'dual_dpi_scanned_income_statement'}
+                except (OSError,ValueError,KeyError,TypeError,AssertionError,ImportError):raise fail() from None
         selected.append({**e,'excerpt':excerpt,'citedPdfPages':pages,'citedExcerptSha256':sha256_text(excerpt),'coverage':'cited_official_pages'})
+    if slug=='kinsus-3189' and p['company']['ticker']=='3189':
+        from .kinsus_scanned_income import check_financial_projection
+        try:check_financial_projection(p,kinsus_period_values)
+        except (KeyError,TypeError,ValueError,ArithmeticError):raise fail() from None
     # Scope quarter reconciliation to the exact cited income-statement page.
     # Full original cited pages remain in source/actual/claim review batches.
     isolated_checks={}; by_id={e['id']:e for e in selected}; claims={c['id']:c for c in p['claims']}
@@ -177,6 +192,9 @@ def prepare_generic_citations(context,root):
                 continue
             except (KeyError,TypeError,ValueError,StopIteration,IndexError):raise fail() from None
         for sid in row.get('sourceIds',[]):
+            if sid in kinsus_statements:
+                proof[sid]=kinsus_statements[sid]
+                continue
             e=by_id.get(sid)
             if not e or not e.get('citedPdfPages'):continue
             bridge=[claims[c] for c in row.get('claimIds',[]) if c in claims and 'bridge' in c and sid in claims[c].get('sourceIds',[])]
