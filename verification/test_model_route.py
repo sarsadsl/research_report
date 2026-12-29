@@ -54,6 +54,11 @@ class RoutePolicyTests(unittest.TestCase):
             record_usage(route=SOL,stage="research_author",report_key="2404",started="2026-01-01T00:00:00Z",duration=1,
                          telemetry=t,before={"paidCredits":0},after={"paidCredits":0},status="SUCCESS",ledger_dir=d)
             day=next(Path(d).iterdir()).name;s=daily_summary(d,day);self.assertEqual(s["calls"],1);self.assertEqual(s["models"][SOL.model]["knownTokens"],17)
+            args=dict(route=SOL,stage="holistic_quality",report_key="2404",started="2026-01-01T00:05:00Z",before={"paidCredits":0},ledger_dir=d,attempt_id="a"*32)
+            record_usage(**args,duration=0,telemetry=None,after=None,status="STARTED")
+            self.assertEqual(daily_summary(d,day)["calls"],2)
+            record_usage(**args,duration=2,telemetry=t,after={"paidCredits":0},status="SUCCESS")
+            self.assertEqual(daily_summary(d,day)["calls"],2);self.assertEqual(daily_summary(d,day)["models"][SOL.model]["knownTokens"],34)
             self.assertEqual(len(s["reports"]),1)
         with patch("verification.model_route.preflight",side_effect=RoutePolicyError("CODEX_QUOTA_STOP")):
             with self.assertRaises(RoutePolicyError):routed_transport(SOL,"fake",{},Path.cwd(),lambda: self.fail("unexpected model"),stage="research_author",report_key="x")

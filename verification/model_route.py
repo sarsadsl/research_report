@@ -156,16 +156,25 @@ def after_quota(executable,env,cwd):
     try:return quota_projection(_read_rpc(executable,env,cwd),enforce=False)
     except (RoutePolicyError,OSError,subprocess.SubprocessError):return {"status":"UNAVAILABLE","checkedAtUtc":datetime.now(timezone.utc).isoformat()}
 
-def record_usage(*,route,stage,report_key,started,duration,telemetry,before,after,status,ledger_dir=None):
+def record_usage(*,route,stage,report_key,started,duration,telemetry,before,after,status,ledger_dir=None,attempt_id=None):
     # Private filesystem only. No prompts, raw source, tokens/keys, user account IDs, or paths.
     root=Path(ledger_dir) if ledger_dir is not None else Path(os.environ.get("LOCALAPPDATA") or Path.home())/"ResearchReportAutomation"/"model-routing-pilot"/"usage"
-    day=datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    day=datetime.fromisoformat(started.replace("Z","+00:00")).astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     directory=root/day;directory.mkdir(parents=True,exist_ok=True)
     record={"schema":POLICY,"stage":stage,"reportKeyHash":hashlib.sha256(str(report_key).encode()).hexdigest(),
             "startedAtUtc":started,"elapsedSeconds":round(duration,3),"route":profile(route),"transport":telemetry,
             "quotaBefore":before,"quotaAfter":after,"status":status}
-    out=directory/(uuid.uuid4().hex+".json")
-    with out.open("x",encoding="utf8") as f:json.dump(record,f,ensure_ascii=False)
+    attempt_id=attempt_id or uuid.uuid4().hex
+    require(re.fullmatch("[a-f0-9]{32}",attempt_id),"USAGE_ATTEMPT_ID_INVALID")
+    out=directory/(attempt_id+".json")
+    if out.exists():
+        prior=json.loads(out.read_bytes())
+        require(prior.get("status")=="STARTED" and all(prior.get(k)==record.get(k) for k in ("schema","stage","reportKeyHash","startedAtUtc","route","quotaBefore")),"USAGE_ATTEMPT_LEDGER_MISMATCH")
+        tmp=out.with_suffix(".tmp")
+        with tmp.open("x",encoding="utf8") as f:json.dump(record,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+        os.replace(tmp,out)
+    else:
+        with out.open("x",encoding="utf8") as f:json.dump(record,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
     return record
 def daily_summary(ledger_dir,day):
     items=[json.loads(x.read_bytes()) for x in sorted((Path(ledger_dir)/day).glob("*.json"))]
@@ -187,7 +196,11 @@ def routed_transport(route,executable,env,cwd,invoke,*,stage,report_key,real=Tru
     """Call exactly the supplied transport, with a live quota check before each genuine call."""
     require(route_for(stage)==route,"RESEARCH_MODEL_ROUTE_MISMATCH")
     before=preflight(route,executable,env,cwd) if real else None
-    started=datetime.now(timezone.utc).isoformat();tick=time.monotonic();telemetry=None;status="FAILED"
+    started=datetime.now(timezone.utc).isoformat();tick=time.monotonic();telemetry=None;status="FAILED";attempt_id=uuid.uuid4().hex
+    if real:
+        # Persist intent before any model invocation; an interrupted call remains visible.
+        record_usage(route=route,stage=stage,report_key=report_key,started=started,duration=0,
+                     telemetry=None,before=before,after=None,status="STARTED",attempt_id=attempt_id)
     try:
         result=invoke()
         if result.returncode==0:
@@ -198,4 +211,4 @@ def routed_transport(route,executable,env,cwd,invoke,*,stage,report_key,real=Tru
         if real:
             after=after_quota(executable,env,cwd)
             record_usage(route=route,stage=stage,report_key=report_key,started=started,duration=time.monotonic()-tick,
-                         telemetry=telemetry,before=before,after=after,status=status)
+                         telemetry=telemetry,before=before,after=after,status=status,attempt_id=attempt_id)
