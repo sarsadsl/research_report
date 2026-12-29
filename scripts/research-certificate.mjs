@@ -767,6 +767,10 @@ export async function runSignCommand({
 
   const reviewDoc = JSON.parse(reviewBytes.toString("utf8"));
   const validated = validateReviewRecord(reviewDoc, slug, current);
+  // Historical legacy certificates remain verifiable. New signing must always
+  // use the independently authenticated GPT-6 Luna primary review.
+  if (validated.reviewProvider !== "codex-primary" || validated.model !== "gpt-6-luna")
+    throw new Error("New signing requires GPT-6 Luna primary review; legacy provider disabled");
   if (validated.reviewProvider === "codex-primary") {
     const candidatePackage=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
     const candidateHtml=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
