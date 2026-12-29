@@ -858,6 +858,13 @@ def run_review_command(
           "unattemptedBatches", "incompleteBatches", "newTransportCalls", "replayedExactBatches", "replayedPriorRevisionBatches")
           if k in gemini_result.summary and type(gemini_result.summary[k]) is int}
           if gemini_result and provider == "codex-primary" else {})
+    route_rows=[b.get("routeTelemetry") for b in batches_dicts if b.get("wrapperStatus")=="CODEX_SUCCESS"]
+    route_summary=({"transportConfirmed":sum(bool(x and x.get("serviceTierEvidence")=="TRANSPORT_CONFIRMED") for x in route_rows),
+        "configuredNotRuntimeConfirmed":sum(bool(x and x.get("serviceTierEvidence")=="CONFIGURED_NOT_RUNTIME_CONFIRMED") for x in route_rows),
+        "legacyTierNotConfirmed":sum(x is None or x.get("serviceTierEvidence")=="LEGACY_TIER_NOT_CONFIRMED" for x in route_rows),
+        "receiptTokensKnown":sum((x or {}).get("usageTokens") or 0 for x in route_rows),
+        "receiptTokensUnknown":sum(x is None or x.get("usageTokens") is None for x in route_rows),
+        "receiptTokensIncludeHistoricalReplays":True} if provider=="codex-primary" and route_rows else None)
     record_payload: dict[str, Any] = {
         "schemaVersion": "1.0.0",
         "policyVersion": policy_version_for_slug(slug),
@@ -875,6 +882,7 @@ def run_review_command(
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
         **({"reviewExecution": execution_counts} if execution_counts else {}),
+        **({"routeTelemetrySummary":route_summary} if route_summary else {}),
         **({"priorExactManifestSha256":gemini_result.metadata["priorExactManifestSha256"]} if gemini_result and gemini_result.metadata.get("priorExactManifestSha256") else {}),
         "fallbackSafe": fallback_safe,
         "startedAtUtc": gemini_result.started_at_utc if gemini_result else started_at_utc,
@@ -931,6 +939,7 @@ def run_review_command(
         "modelInvoked": model_invoked,
         "reviewFailureCode": review_failure_code,
         **({"reviewExecution": execution_counts} if execution_counts else {}),
+        **({"routeTelemetrySummary":route_summary} if route_summary else {}),
         **({"priorExactManifestSha256":gemini_result.metadata["priorExactManifestSha256"]} if gemini_result and gemini_result.metadata.get("priorExactManifestSha256") else {}),
         "fallbackSafe": fallback_safe,
         "startedAtUtc": record_payload["startedAtUtc"],

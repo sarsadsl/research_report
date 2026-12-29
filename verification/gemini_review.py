@@ -246,6 +246,7 @@ class ReviewBatchTrace:
     parsed_response: dict[str, Any] | None
     findings: list[ReviewFinding] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    route_telemetry: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -267,6 +268,7 @@ class ReviewBatchTrace:
             "parsedResponse": self.parsed_response,
             "findings": [f.to_dict() for f in self.findings],
             "errors": list(self.errors),
+            **({"routeTelemetry":self.route_telemetry} if self.route_telemetry is not None else {}),
         }
 
 

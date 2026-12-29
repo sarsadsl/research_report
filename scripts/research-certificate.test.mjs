@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createPrivateKey, sign as cryptoSign } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -64,7 +65,7 @@ async function createTempFixture(t) {
     company: { slug: SLUG, ticker: "2300", market: "TWSE", name: "Acme Corp" },
     report: { slug: SLUG, version: "v1.0", status: "published" },
     sources: [
-      { id: "src-mops-1", evidenceClass: "official", provider: "MOPS", title: "Q3 Financial Report" },
+      { id: "src-mops-1", evidenceClass: "official", provider: "MOPS", title: "Q3 Financial Report", url:"https://mopsov.twse.com.tw/example" },
     ],
   };
   const profilesDoc = {
@@ -146,13 +147,14 @@ async function createTempFixture(t) {
       status: "PASS",
       ok: true,
       deterministicStatus: "PASS",
-      model: "gemini-4-argon-low",
-      agyVersion: "agy 1.2.3",
-      agyMetadata: {
-        model: "gemini-4-argon-low",
-        agyVersion: "agy 1.2.3",
-        executable: "agy",
-      },
+      model: "gpt-6-luna",
+      reviewProvider:"codex-primary",
+      assuranceLevel:"internal-primary-review",
+      fallbackReason:"",
+      reviewerVersion:"codex-cli 1.0.0-test",
+      reviewedReportHash:sha256Bytes(Buffer.from(reportHtml,"utf8")),
+      reviewExecution:{plannedBatches:1},
+      agyVersion:"",
       modelInvoked: true,
       startedAtUtc: "2026-11-14T10:00:00Z",
       completedAtUtc: "2026-11-14T10:01:00Z",
@@ -217,6 +219,15 @@ async function createTempFixture(t) {
     computeValidatorOutput,
     buildReviewRecord,
   };
+}
+
+// Explicit temp-key test fixture only. The actual production CLI cannot inject
+// a synthetic replay callback. All new signing policy still runs.
+async function signSyntheticFixture(options){
+  const raw=await readFile(options.review);
+  const record=JSON.parse(raw);
+  const proof={ok:true,reviewRecordHash:sha256Bytes(raw),completedBatches:record.reviewExecution?.plannedBatches,newTransportCalls:0};
+  return runSignCommand({...options,finalReviewReplay:()=>proof});
 }
 
 test("resolvePythonCommand uses RESEARCH_VERIFICATION_PYTHON or platform default", () => {
@@ -317,7 +328,8 @@ test("sign and verify happy path with PASS and no raw sensitive review fields in
     ],
     { stdout: signIo.stdout, stderr: signIo.stderr, validatorRunner: fx.validatorRunner },
   );
-  assert.equal(signCode, 0, signIo.getStderr());
+  assert.notEqual(signCode, 0, "CLI must refuse synthetic review without genuine private replay");
+  await signSyntheticFixture({root:fx.repoRoot,slug:SLUG,review:fx.reviewPath,privateKey:fx.privateKeyPath,validatorRunner:fx.validatorRunner,stdout:captureIo().stdout});
 
   const certPath = path.join(fx.repoRoot, "research", SLUG, CERTIFICATE_FILENAME);
   const certRaw = await readFile(certPath, "utf8");
@@ -328,7 +340,7 @@ test("sign and verify happy path with PASS and no raw sensitive review fields in
   assert.equal(certDoc.payload.slug, SLUG);
   assert.equal(certDoc.payload.policyVersion, "1.1.0");
   assert.equal(certDoc.payload.status, "PASS");
-  assert.equal(certDoc.payload.model, "gemini-4-argon-low");
+  assert.equal(certDoc.payload.model, "gpt-6-luna");
   assert.equal(certDoc.payload.modelInvoked, true);
   assert.equal(certDoc.payload.reviewRecordHash, sha256Bytes(await readFile(fx.reviewPath)));
 
@@ -374,8 +386,7 @@ test("PASS_WITH_P2 is permitted when P2 >= 1 and P0/P1 are 0", async (t) => {
   const fx = await createTempFixture(t);
   const p2Review = fx.buildReviewRecord({
     status: "PASS_WITH_P2",
-    model: "gemini-4-argon-high",
-    agyMetadata: { model: "gemini-4-argon-high", agyVersion: "agy 1.2.3" },
+
     findingSummary: {
       totalBatches: 1,
       totalFindings: 1,
@@ -386,7 +397,7 @@ test("PASS_WITH_P2 is permitted when P2 >= 1 and P0/P1 are 0", async (t) => {
   });
   await writeFile(fx.reviewPath, JSON.stringify(p2Review, null, 2) + "\n", "utf8");
 
-  const { certificate } = await runSignCommand({
+  const { certificate } = await signSyntheticFixture({
     root: fx.repoRoot,
     slug: SLUG,
     review: fx.reviewPath,
@@ -407,7 +418,7 @@ test("PASS_WITH_P2 is permitted when P2 >= 1 and P0/P1 are 0", async (t) => {
   assert.equal(verifyRes.ok, true);
 });
 
-test("sign rejects invalid review status, modelInvoked=false, disallowed model, missing Agy version, or hash mismatch", async (t) => {
+test("sign rejects invalid review status, modelInvoked=false, disallowed model, missing reviewer version, or hash mismatch", async (t) => {
   const fx = await createTempFixture(t);
 
   const badCases = [
@@ -417,7 +428,7 @@ test("sign rejects invalid review status, modelInvoked=false, disallowed model, 
     { name: "deterministicStatus BLOCKED", patch: { deterministicStatus: "BLOCKED" } },
     { name: "modelInvoked false", patch: { modelInvoked: false } },
     { name: "disallowed model", patch: { model: "gemini-2.5-pro", agyMetadata: { model: "gemini-2.5-pro", agyVersion: "1.0" } } },
-    { name: "missing agyVersion", patch: { agyVersion: "", agyMetadata: { model: "gemini-4-argon-low", agyVersion: "" } } },
+    { name: "missing reviewerVersion", patch: { reviewerVersion:"" } },
     { name: "mismatched evidenceHash", patch: { evidenceHash: makeHex("wrong"), hashes: { ...(await fx.validatorRunner()).result.hashes, evidenceHash: makeHex("wrong") } } },
   ];
 
@@ -482,7 +493,7 @@ test("sign rejects invalid review status, modelInvoked=false, disallowed model, 
 
 test("verify rejects missing public key, tampered signature/payload, wrong slug, non-PASS validator, and stale hashes", async (t) => {
   const fx = await createTempFixture(t);
-  await runSignCommand({
+  await signSyntheticFixture({
     root: fx.repoRoot,
     slug: SLUG,
     review: fx.reviewPath,
@@ -594,7 +605,7 @@ test("verify rejects missing public key, tampered signature/payload, wrong slug,
   await t.test("stale package sources (sourceHash) fails", async () => {
     const origPkg = JSON.parse(await readFile(fx.pkgPath, "utf8"));
     const modifiedPkg = structuredClone(origPkg);
-    modifiedPkg.sources.push({ id: "src-2", evidenceClass: "official", provider: "TWSE", title: "Extra" });
+    modifiedPkg.sources.push({ id: "src-2", evidenceClass: "official", provider: "TWSE", title: "Extra", url:"https://www.twse.com.tw/example" });
     await writeFile(fx.pkgPath, JSON.stringify(modifiedPkg, null, 2), "utf8");
     await assert.rejects(
       runVerifyCommand({
@@ -755,43 +766,33 @@ function CertificateTraversalPath() {
 }
 
 
-test("signed Codex failover keeps explicitly reduced assurance and rejects provenance spoofing", async (t) => {
-  const fx = await createTempFixture(t);
-  const codex = fx.buildReviewRecord({
-    reviewProvider: "codex-fallback",
-    assuranceLevel: "internal-fallback-review",
-    fallbackReason: "AGY_NOT_FOUND",
-    model: "codex-cli-default",
-    agyVersion: "codex-cli 1.0.0-test",
-    agyMetadata: { model: "codex-cli-default", agyVersion: "codex-cli 1.0.0-test" },
-  });
-  await writeFile(fx.reviewPath, JSON.stringify(codex, null, 2) + "\n", "utf8");
-  const { certificate } = await runSignCommand({
-    root: fx.repoRoot, slug: SLUG, review: fx.reviewPath,
-    privateKey: fx.privateKeyPath, validatorRunner: fx.validatorRunner,
-    stdout: captureIo().stdout,
-  });
-  assert.equal(certificate.payload.reviewProvider, "codex-fallback");
-  assert.equal(certificate.payload.assuranceLevel, "internal-fallback-review");
-  assert.equal(certificate.payload.fallbackReason, "AGY_NOT_FOUND");
-  assert.equal((await runVerifyCommand({
-    root: fx.repoRoot, slug: SLUG, publicKey: fx.publicKeyPath,
-    validatorRunner: fx.validatorRunner, stdout: captureIo().stdout,
-  })).ok, true);
-
-  for (const patch of [
-    {reviewProvider:"agy-gemini"},
-    {assuranceLevel:"independent-model-review"},
-    {fallbackReason:"P1_FINDING"},
-    {fallbackReason:""},
-  ]) {
-    await writeFile(fx.reviewPath, JSON.stringify({...codex, ...patch}), "utf8");
-    await assert.rejects(runSignCommand({
-      root: fx.repoRoot, slug: SLUG, review: fx.reviewPath,
-      privateKey: fx.privateKeyPath, validatorRunner: fx.validatorRunner,
-      stdout: captureIo().stdout,
-    }), /provenance|provider|model|assurance|fallback/i);
+test("new signing rejects legacy providers, historical legacy synthetic certificates remain verifiable", async (t) => {
+  const fx=await createTempFixture(t);
+  const sign={root:fx.repoRoot,slug:SLUG,review:fx.reviewPath,privateKey:fx.privateKeyPath,validatorRunner:fx.validatorRunner,stdout:captureIo().stdout};
+  const verify={root:fx.repoRoot,slug:SLUG,publicKey:fx.publicKeyPath,validatorRunner:fx.validatorRunner,stdout:captureIo().stdout};
+  const primary=fx.buildReviewRecord();
+  const {certificate}=await signSyntheticFixture(sign);
+  const legacyPatches=[
+    {reviewProvider:"agy-gemini",assuranceLevel:"independent-model-review",fallbackReason:"",model:"gemini-4-argon-low",agyVersion:"agy 1.2.3",reviewerVersion:undefined},
+    {reviewProvider:"codex-fallback",assuranceLevel:"internal-fallback-review",fallbackReason:"AGY_NOT_FOUND",model:"codex-cli-default",agyVersion:"codex-cli 1.0.0-test",reviewerVersion:undefined}
+  ];
+  for(const legacy of legacyPatches){
+    const review={...primary,...legacy,agyMetadata:{model:legacy.model,agyVersion:legacy.agyVersion}};
+    await writeFile(fx.reviewPath,JSON.stringify(review));
+    await assert.rejects(signSyntheticFixture(sign),/legacy provider disabled/);
+    // Construct historical envelope solely in the temp fixture with its fresh test key.
+    // No legacy production signing API/flag exists. Signature verifier stays compatible.
+    const payload={...certificate.payload,...legacy,reviewRecordHash:sha256Bytes(await readFile(fx.reviewPath))};
+    delete payload.reviewerVersion;
+    const bytes=Buffer.from(canonicalJson(payload),"utf8");
+    const syntheticLegacy={...certificate,payload,payloadHash:sha256Bytes(bytes),
+      signature:cryptoSign(null,bytes,createPrivateKey(await readFile(fx.privateKeyPath))).toString("base64")};
+    await writeFile(path.join(fx.repoRoot,"research",SLUG,CERTIFICATE_FILENAME),JSON.stringify(syntheticLegacy));
+    const verified=await runVerifyCommand(verify);
+    assert.equal(verified.ok,true);assert.equal(verified.certificate.payload.reviewProvider,legacy.reviewProvider);
   }
+  await writeFile(fx.reviewPath,JSON.stringify({...primary,model:"gpt-6.2-sol"}));
+  await assert.rejects(signSyntheticFixture(sign),/legacy provider disabled/);
 });
 
 test("Codex primary issues a labelled certificate and binds exactly the reviewed public HTML", async (t) => {

@@ -11,6 +11,7 @@ import { chmod, lstat, mkdir, open, readFile, realpath, rename, rm, stat } from 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertPublicResearch, assertNoVerifierMaterial } from "./public-evidence-guard.mjs";
+import { assertSemanticQuality } from "./semantic-quality.mjs";
 import { assertSafeSlug, canonicalJson, sha256 } from "./research-lib.mjs";
 
 export const CERTIFICATE_SCHEMA_VERSION = "1.0.0";
@@ -766,9 +767,16 @@ export async function runSignCommand({
 
   const reviewDoc = JSON.parse(reviewBytes.toString("utf8"));
   const validated = validateReviewRecord(reviewDoc, slug, current);
+  // Historical legacy certificates remain verifiable. New signing must always
+  // use the independently authenticated GPT-6 Luna primary review.
+  if (validated.reviewProvider !== "codex-primary" || validated.model !== "gpt-6-luna")
+    throw new Error("New signing requires GPT-6 Luna primary review; legacy provider disabled");
   if (validated.reviewProvider === "codex-primary") {
-    assertPublicResearch(JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8")));
-    assertNoVerifierMaterial(await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8"),"public HTML");
+    const candidatePackage=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
+    const candidateHtml=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
+    assertPublicResearch(candidatePackage);
+    assertNoVerifierMaterial(candidateHtml,"public HTML");
+    assertSemanticQuality(candidatePackage,candidateHtml);
   }
   const reviewRecordHash = sha256Bytes(reviewBytes);
   if (validated.reviewProvider === "codex-primary") {
@@ -953,8 +961,11 @@ export async function runVerifyCommand({
   }
 
   if (payload.reviewProvider === "codex-primary") {
-    assertPublicResearch(JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8")));
-    assertNoVerifierMaterial(await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8"),"public HTML");
+    const candidatePackage=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
+    const candidateHtml=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
+    assertPublicResearch(candidatePackage);
+    assertNoVerifierMaterial(candidateHtml,"public HTML");
+    assertSemanticQuality(candidatePackage,candidateHtml);
   }
   const fc = payload.findingCounts;
   if (

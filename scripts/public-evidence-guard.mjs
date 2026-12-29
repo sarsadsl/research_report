@@ -238,12 +238,105 @@ acterDisclosures.set("acter-2024q1", "https://www.acter.com.tw/investors/financi
 acterDisclosures.set("acter-2024q2", "https://www.acter.com.tw/investors/financial-report/report/download/0Rv/%E8%81%96%E6%9A%89113Q2%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-%E7%94%A8%E5%8D%B0.pdf");
 acterDisclosures.set("acter-2024q4-news", "https://www.acter.com.tw/news/ojz");
 acterDisclosures.set("acter-2025q4-news", "https://www.acter.com.tw/news/D8Y");
+
+// Exact official supplier/issuer documents, scoped to the two public issuers.
+const kinsusRestoreDisclosures = new Map([
+  [
+    "113Q4",
+    "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q4.pdf"
+  ],
+  [
+    "114Q4",
+    "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q4.pdf"
+  ],
+  [
+    "115Q1",
+    "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q1.pdf"
+  ],
+  [
+    "115Q2",
+    "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q2.pdf"
+  ],
+  [
+    "115Q3",
+    "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/115/115Q3.pdf"
+  ],
+  [
+    "ks-month",
+    "https://www.kinsus.com.tw/zh-tw/annual/monthly_revenue"
+  ],
+  [
+    "ks-expansion",
+    "https://www.kinsus.com.tw/zh-tw/news/newsroom/detail/news_category1/news_20261118"
+  ],
+  [
+    "ks-nvidia",
+    "https://blogs.nvidia.com.tw/blog/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout/"
+  ]
+]);
+const nanyaPcbRestoreDisclosures = new Map([
+  [
+    "npc-src-company-profile",
+    "https://www.nanyapcb.com.tw/nypcb/Chinese/AboutNanYaPCB/CompanyProfile/Company"
+  ],
+  [
+    "npc-src-company-ir",
+    "https://www.nanyapcb.com.tw/nypcb/Chinese/InvestorRelations/FinancialReports"
+  ],
+  [
+    "npc-src-annual-2025",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q4.pdf"
+  ],
+  [
+    "npc-src-annual-2024",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q4.pdf"
+  ],
+  [
+    "npc-src-q1-2026",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q1.pdf"
+  ],
+  [
+    "npc-src-q2-2026",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q2.pdf"
+  ],
+  [
+    "npc-src-q3-2026",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/115Q3.pdf"
+  ],
+  [
+    "npc-src-ir-presentation-2026h1",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20260506.pdf"
+  ],
+  [
+    "npc-nov-forum",
+    "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/NYPCBCH20261126.pdf"
+  ]
+]);
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q1.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q2.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2025q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/114/114Q3.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q1", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q1.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q2", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q2.pdf");
+kinsusRestoreDisclosures.set("kinsus-3189-official-2024q3", "https://www.kinsus.com.tw/upload/media/ir/financial-information/financial-report/113/113Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q2.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2025q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/114Q1.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q3", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q3.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q2", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q2.pdf");
+nanyaPcbRestoreDisclosures.set("nanya-pcb-8046-official-2024q1", "https://www.nanyapcb.com.tw/nypcb/images/InvestorRelations/FinancialReport/113Q1.pdf");
 const restricted = /(?:drive|docs)\.google\.com|drive\.usercontent\.google\.com|file:\/\/|private[-_\s]?evidence|reviewer[-_\s]?only|auditableSourceEvidence|originalSourceExtracts|research-automation[\\/]credentials/i;
 
 export function assertNoVerifierMaterial(value, kind="candidate") {
   // Do not include matched text, source URLs, or private identifiers in error logs.
   const text = String(value ?? "").replace(/\\u002f|&#x0*2f;|&#0*47;/gi,"/").replace(/\\u002e|&#x0*2e;|&#0*46;/gi,".");
-  if (restricted.test(text)) throw new Error("Public release blocked: verifier-only material in " + kind);
+  // Public prose must not expose internal-reading labels; decode ordinary JSON/HTML
+  // escapes so both embedded metadata and visible content are checked.
+  const normalized = text.replace(/\\+u([0-9a-f]{4})|&#x([0-9a-f]+);|&#([0-9]+);/gi, (m, j, x, d) => {
+    const code = j || x ? parseInt(j || x,16) : Number(d);
+    return Number.isSafeInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+  const internalReading = /(?:限(?:供)?|僅供)\s*內部(?:人員)?\s*(?:閱覽|閱讀|使用)/u;
+  if (restricted.test(normalized) || internalReading.test(normalized)) throw new Error("Public release blocked: verifier-only material in " + kind);
 }
 
 export function assertPublicResearch(pkg) {
@@ -251,12 +344,19 @@ export function assertPublicResearch(pkg) {
   if (!Array.isArray(pkg.sources) || pkg.sources.length === 0)
     throw new Error("Public release blocked: no approved public evidence");
   assertNoVerifierMaterial(JSON.stringify(pkg),"research package");
+  // Legacy free-form brokerReview arrays have no verifiable anonymous-attribution
+  // contract. New publication must migrate them to source-bound anonymous broker
+  // studies, rather than assume that changing a heading sanitizes the body.
+  if (Array.isArray(pkg.dashboard?.brokerReview) && pkg.dashboard.brokerReview.length)
+    throw new Error("Public release blocked: legacy broker-review prose requires anonymous source migration");
   const allowed = new Set();
   for (const s of pkg.sources) {
     let url;
     try { url=new URL(s.url); } catch {}
     if (!url || url.protocol!=="https:" || url.username || url.password || url.port ||
         !(((["micron-mu","mu"].includes(pkg.company?.slug)) && pkg.company?.ticker === "MU" && pkg.company?.market === "NASDAQ" && ((s.id === MICRON_ISSUER_FY27Q1.id && s.url === MICRON_ISSUER_FY27Q1.url)||(history.sources[s.id]?.url===s.url && s.notes?.includes(history.sources[s.id].sha256))||(s.id===micronDetails.source.id&&s.url===micronDetails.source.url&&s.notes?.includes(micronDetails.source.sha256)))) || publicHosts.has(url.hostname.toLowerCase()) || s.url === "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O" ||
+          (pkg.company?.slug === "kinsus-3189" && pkg.company?.ticker === "3189" && kinsusRestoreDisclosures.get(s.id) === s.url) ||
+          (pkg.company?.slug === "nanya-pcb-8046" && pkg.company?.ticker === "8046" && nanyaPcbRestoreDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "mpi-6223" && pkg.company?.ticker === "6223" && mpiDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "delta-2308" && pkg.company?.ticker === "2308" && deltaDisclosures.get(s.id) === s.url) ||
           (pkg.company?.slug === "emc-2383" && pkg.company?.ticker === "2383" && emcDisclosures.get(s.id) === s.url) ||

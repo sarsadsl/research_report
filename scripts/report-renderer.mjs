@@ -42,7 +42,7 @@ export function validateReportProfiles(doc){
     if(!/^(?:public\/research\/reports|\.research-drafts\/reports)\/[a-z0-9-]+\.html$/.test(p.output??""))errors.push(`${name}: invalid output path`);
     if(p.expectedPages!==undefined&&(!Number.isInteger(p.expectedPages)||p.expectedPages<1))errors.push(`${name}: invalid expectedPages`);
     if(p.layout!==undefined&&p.layout!=="research-standard-v2")errors.push(`${name}: invalid layout`);
-    for(const key of ["omitEmptyCapacityPage","brokerReportHeadings"]){
+    for(const key of ["omitEmptyCapacityPage","brokerReportHeadings","splitHistoricalActuals"]){
       if(p[key]!==undefined&&(typeof p[key]!=="boolean"||p.layout!=="research-standard-v2"))errors.push(`${name}: invalid ${key}`);
     }
     if(!Array.isArray(p.sections)||!p.sections.length)errors.push(`${name}: sections are required`);
@@ -709,7 +709,7 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
     const group = quarters.slice(i, i + 2);
     const period = group.map(row => row.period).join("、");
     const content = group.map(row =>
-      module(vm.profile.brokerReportHeadings ? "券商報告" : "狼友小站券商研究", row.period, bullets(row.reports), "wide") +
+      module("券商報告", row.period, bullets(row.reports), "wide") +
       module("財報核對", "實績與仍待驗證的假設", esc(row.assessment), "note")
     ).join("");
     pages.splice(pages.length - 1, 0, {
@@ -856,6 +856,19 @@ content:`${module("PROFITABILITY",`毛利、營益與${netMarginLabel(vm)}對照
   if(vm.profile.omitEmptyCapacityPage && !vm.capacity.length){
     const capacityIndex=pages.findIndex(({section})=>section.id==="standard-capacity");
     if(capacityIndex>=0)pages.splice(capacityIndex,1);
+    pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
+  }
+  if(vm.profile.splitHistoricalActuals){
+    const rows=orderedActuals(vm);
+    if(rows.length<12 || rows.length>20 || pages[1].section.id!=="standard-actuals") throw new Error("Invalid dense historical actuals profile");
+    const recent={...vm,actuals:rows.slice(-7)},older={...vm,actuals:rows.slice(0,-7)};
+    pages[1].content=financialMetrics+financialChangeMetrics(vm)+module("ACTUALS","近期季度／年度財務實績",`<div data-actuals-history="recent">${actualTable(recent)}</div>`,"wide")+
+      module("BRIDGE","營收、EPS 與獲利橋接",actualBridge(vm),"wide");
+    const annualQuarterTable=table(["年度","Q1","Q2","Q3","Q4"],quarterlyEpsGrid(rows).map(({year,values})=>`<tr><td>${year}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join(""),"historical-quarterly-eps");
+    pages.splice(2,0,{section:standardSection("standard-actuals-history","已實現財務表現｜歷史明細",["actuals"],false),
+      content:module("HISTORICAL ACTUALS","歷史季度／年度財務實績",`<div data-actuals-history="older">${actualTable(older)}</div>`,"wide")+
+      module("QUARTERLY EPS",`單季法定基本 EPS（${vm.company.currency}/股）`,annualQuarterTable+
+        "<small>未核實為尚無獨立單季法定基本 EPS；推導估值不列作法定實績。</small>","wide")});
     pages[0].content=pages[0].content.replace(outlineGrid(forecastYearA,forecastYearB),outlineGrid(forecastYearA,forecastYearB,pages.map(row=>row.section.title)));
   }
   return pages;

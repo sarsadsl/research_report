@@ -59,7 +59,7 @@ export function assertQcResult(result, { expectedPages, profile }) {
   return true;
 }
 
-export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile, slug, brokerExpectations }) {
+export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile, slug, brokerExpectations, historicalExpectations }) {
   const userDataDir=await mkdtemp(join(tmpdir(),"research-qc-"));
   let browser;
   try{
@@ -138,6 +138,11 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
       const actual=await page.evaluate(()=>({quarters:[...document.querySelectorAll("table.historical-quarterly-eps tbody tr")].map(r=>[...r.cells].map(c=>c.textContent.trim())),scenario:document.querySelector('table[aria-label="EPS三情境"] th')?.textContent,matrix:document.querySelector('table[aria-label="EPS × P/E 九格"] th')?.textContent}));
       if(JSON.stringify(actual.quarters)!==JSON.stringify(brokerExpectations.quarters)||!actual.scenario?.includes(brokerExpectations.year)||!actual.matrix?.includes(brokerExpectations.year))throw new Error("Quarterly EPS coverage or explicit forecast year mismatch");
     }
+    if(historicalExpectations){
+      const actual=await page.evaluate(()=>({periods:[...document.querySelectorAll('[data-actuals-history] tbody tr')].map(r=>r.cells[0].textContent.trim()).sort(),quarters:[...document.querySelectorAll("table.historical-quarterly-eps tbody tr")].map(r=>[...r.cells].map(c=>c.textContent.trim()))}));
+      if(JSON.stringify(actual.periods)!==JSON.stringify(historicalExpectations.periods)||JSON.stringify(actual.quarters)!==JSON.stringify(historicalExpectations.quarters))
+        throw new Error("Dense historical actuals or statutory quarterly EPS rows missing or duplicated");
+    }
     const qc=await page.evaluate(()=>window.__researchLayout.collectQc());
     qc.runtimeErrors=runtimeErrors;
     try {
@@ -160,9 +165,11 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
   const browser=chromePath??findChrome();
   const pkg=JSON.parse(await readFile(join(rootDir,"research",slug,"research-package.json"),"utf8"));
   const brokerExpectations=pkg.dashboard?.brokerStudy?{quarters:quarterlyEpsGrid(pkg.actuals).map(r=>[String(r.year),...r.values]),year:`${pkg.dashboard.brokerEpsSensitivity.year}F`}:undefined;
+  const profileDoc=JSON.parse(await readFile(join(rootDir,"research",slug,"report-profiles.json"),"utf8"));
+  const historicalExpectations=profileDoc.profiles?.["full-research"]?.splitHistoricalActuals?{periods:pkg.actuals.map(r=>r.period).sort(),quarters:quarterlyEpsGrid(pkg.actuals).map(r=>[String(r.year),...r.values])}:undefined;
   const results=[];
   for(const viewport of profiles) {
-    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research",slug,brokerExpectations})); }
+    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research",slug,brokerExpectations,historicalExpectations})); }
     catch (error) {
       error.qc = {slug,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:[...results,...(error.qc?[error.qc]:[])]};
       throw error;
