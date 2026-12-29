@@ -464,3 +464,5 @@ test("compact source cards only expose the specifically allowed official issuer 
   for(const wrong of [{id:"other"},{url:"https://example.invalid"},{evidenceClass:"third_party_fact"},{notes:"【跨表差異揭露】wrong SHA"},{notes:source.notes+" unrelated suffix"}])assert.equal(officialCrossTableDisclosure(company,{...source,...wrong}),"");
   assert.equal(officialCrossTableDisclosure({slug:"other"},source),"");
 });
+
+test("quarterly EPS grid includes annual-only years and never derives missing quarters",async()=>{const {quarterlyEpsGrid}=await import("./report-renderer.mjs");const row=(period,eps,evidenceClass="official")=>({period,eps,evidenceClass,epsCalculation:{basis:"basic"}});assert.deepEqual(quarterlyEpsGrid([row("2023FY",10),row("2024FY",20),row("2024Q3",5),row("2024YTD",15),row("2024Q4",7,"estimated")]),[{year:2023,values:["未核實","未核實","未核實","未核實"]},{year:2024,values:["未核實","未核實","5.00","未核實"]}]);assert.throws(()=>quarterlyEpsGrid([row("2024Q3",5),row("2024Q3",5)]),/Duplicate/);});

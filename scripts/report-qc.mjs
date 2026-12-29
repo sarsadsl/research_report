@@ -4,6 +4,7 @@ import { launch } from "puppeteer-core";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { quarterlyEpsGrid } from "./report-renderer.mjs";
 import { exportStandaloneReport } from "./report-exporter.mjs";
 
 const profiles = [
@@ -58,7 +59,7 @@ export function assertQcResult(result, { expectedPages, profile }) {
   return true;
 }
 
-export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile, slug }) {
+export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPages, profile, slug, brokerExpectations }) {
   const userDataDir=await mkdtemp(join(tmpdir(),"research-qc-"));
   let browser;
   try{
@@ -133,6 +134,10 @@ export async function runHeadlessQc({ chromePath, htmlPath, viewport, expectedPa
       }),matrixSelector);
       if(!details.length||details.some(d=>d.rows!==3||d.columns.some(n=>n!==4)||!d.populated||!d.visible))throw new Error("Valuation matrix is not a fully visible 3×3 grid: "+JSON.stringify({pageNumber,details}));
     }
+    if(brokerExpectations){
+      const actual=await page.evaluate(()=>({quarters:[...document.querySelectorAll("table.historical-quarterly-eps tbody tr")].map(r=>[...r.cells].map(c=>c.textContent.trim())),scenario:document.querySelector('table[aria-label="EPS三情境"] th')?.textContent,matrix:document.querySelector('table[aria-label="EPS × P/E 九格"] th')?.textContent}));
+      if(JSON.stringify(actual.quarters)!==JSON.stringify(brokerExpectations.quarters)||!actual.scenario?.includes(brokerExpectations.year)||!actual.matrix?.includes(brokerExpectations.year))throw new Error("Quarterly EPS coverage or explicit forecast year mismatch");
+    }
     const qc=await page.evaluate(()=>window.__researchLayout.collectQc());
     qc.runtimeErrors=runtimeErrors;
     try {
@@ -153,9 +158,11 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
   const exported=await exportStandaloneReport({rootDir,slug,materialize});
   const expectedPages=exported.pages;
   const browser=chromePath??findChrome();
+  const pkg=JSON.parse(await readFile(join(rootDir,"research",slug,"research-package.json"),"utf8"));
+  const brokerExpectations=pkg.dashboard?.brokerStudy?{quarters:quarterlyEpsGrid(pkg.actuals).map(r=>[String(r.year),...r.values]),year:`${pkg.dashboard.brokerEpsSensitivity.year}F`}:undefined;
   const results=[];
   for(const viewport of profiles) {
-    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research",slug})); }
+    try { results.push(await runHeadlessQc({chromePath:browser,htmlPath:exported.outputPath,viewport,expectedPages,profile:"full-research",slug,brokerExpectations})); }
     catch (error) {
       error.qc = {slug,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:[...results,...(error.qc?[error.qc]:[])]};
       throw error;
