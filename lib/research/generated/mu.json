@@ -1,0 +1,1013 @@
+{
+  "company": {
+    "id": "mu",
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "market": "NASDAQ",
+    "slug": "mu",
+    "currency": "USD",
+    "industry": "半導體／記憶體",
+    "description": "US fiscal quarterly research; GAAP actuals and explicitly separated broker forecast cohorts."
+  },
+  "dashboard": {
+    "currentView": "US GAAP fiscal actuals and source-linked historical EPS; broker estimates separated by accounting and share basis.",
+    "verificationChain": [
+      "原始官方HTML SHA-256",
+      "同期間USD稀釋EPS精度區間",
+      "券商預估口徑與可比樣本限制"
+    ],
+    "conclusion": "Official fiscal quarterly and annual GAAP figures are source-linked; broker forecast references have limited comparability and no strict consensus or target valuation is asserted.",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "eps",
+      "label": "US GAAP diluted EPS (USD)"
+    },
+    "monthlyRevenue": null,
+    "quarterlyRevenue": {
+      "reason": "既有公司正式財務來源只提供逐季數字；未取得官方逐月營收，不將季度營收除以3或估填。",
+      "sourceIds": [
+        "micron-fy27q1-issuer"
+      ],
+      "unitLabel": "USD million"
+    },
+    "cagrCards": [],
+    "estimateNote": "FY/CY, GAAP/non-GAAP, basic/diluted kept separate; sample 1 reference only; valuation illustrative.",
+    "usFiscalResearch": {
+      "scope": "US-GAAP-fiscal-quarters",
+      "brokerCoverage": {
+        "taskSources": 38,
+        "independentlyReviewed": 38,
+        "validBrokerReports": 23,
+        "directReports": 23,
+        "latestFinancialRelease": "2026-12-17"
+      },
+      "cohorts": [
+        {
+          "fiscalYear": 2027,
+          "periodScope": "FY",
+          "currency": "USD",
+          "accountingBasis": "unclear",
+          "shareBasis": "diluted",
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-12-18",
+          "sampleDateTo": "2026-12-18",
+          "median": null,
+          "descriptiveMedian": null,
+          "singleEstimate": 189,
+          "min": 189,
+          "max": 189,
+          "strictComparable": false,
+          "interpretation": "single_broker_reference"
+        },
+        {
+          "fiscalYear": 2028,
+          "periodScope": "FY",
+          "currency": "USD",
+          "accountingBasis": "unclear",
+          "shareBasis": "diluted",
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-12-18",
+          "sampleDateTo": "2026-12-18",
+          "median": null,
+          "descriptiveMedian": null,
+          "singleEstimate": 200,
+          "min": 200,
+          "max": 200,
+          "strictComparable": false,
+          "interpretation": "single_broker_reference"
+        }
+      ],
+      "issuerFacts": {
+        "period": "2027Q1",
+        "fiscalPeriodEnd": "2026-12-03",
+        "currency": "USD",
+        "amountScale": "million",
+        "nonGaapDilutedEps": 39.93,
+        "nonGaapNetIncome": 45895,
+        "segments": [
+          {
+            "name": "Cloud Memory",
+            "revenue": 20909,
+            "grossMargin": 83,
+            "operatingMargin": 78
+          },
+          {
+            "name": "Core Data Center",
+            "revenue": 20892,
+            "grossMargin": 90,
+            "operatingMargin": 86
+          },
+          {
+            "name": "Mobile and Client",
+            "revenue": 13485,
+            "grossMargin": 90,
+            "operatingMargin": 89
+          },
+          {
+            "name": "Automotive and Embedded",
+            "revenue": 8323,
+            "grossMargin": 85,
+            "operatingMargin": 83
+          }
+        ],
+        "productMix": {
+          "dramRevenueApprox": 46500,
+          "nandRevenueApprox": 16600
+        },
+        "cashFlow": {
+          "cashFromOperations": 48248,
+          "grossCapex": 13210,
+          "netCapex": 11733,
+          "adjustedFreeCashFlow": 36515,
+          "customerDepositsFinancingApprox": 13700
+        },
+        "balance": {
+          "cash": 62493,
+          "shortTermInvestments": 8911,
+          "assets": 265285,
+          "liabilities": 81088,
+          "equity": 184197,
+          "currentAssets": 131143,
+          "currentLiabilities": 31923
+        },
+        "guidance": {
+          "period": "2027Q2",
+          "revenueLow": 66500,
+          "revenueHigh": 69500,
+          "gaapDilutedEpsLow": 42.15,
+          "gaapDilutedEpsHigh": 44.15,
+          "nonGaapDilutedEpsLow": 42.5,
+          "nonGaapDilutedEpsHigh": 44.5
+        },
+        "nonOperating": {
+          "interestIncome": 1064,
+          "otherNonOperatingNet": 1422,
+          "pretaxIncome": 55249,
+          "equityInvestmentAdjustment": -1537,
+          "shareBasedCompensationAdjustment": 409,
+          "estimatedTaxAdjustment": -193,
+          "status": "PARTIAL_NO_NORMALIZED_EPS"
+        },
+        "sca": {
+          "signed": 29,
+          "priorQuarterEnd": 19,
+          "previousCall": 26,
+          "remainingPerformanceObligationsApprox": 172000,
+          "fy27H1CapexGuidanceApprox": 24000,
+          "financialCommitmentsApprox": 41000
+        },
+        "locators": {
+          "segments": "Issuer release table 3, FY27Q1 column",
+          "guidance": "Issuer release tables 4,11; company guidance",
+          "cashBalance": "Issuer release table 7 (balance sheet), tables 8 and 10 (cash flow/adjusted FCF); Prepared Remarks p8 (cash flow and financing deposits), p9 (cash/debt summary).",
+          "productMixAndSca": "Prepared remarks p7",
+          "capexAndProcess": "Prepared remarks pp2,10",
+          "nonOperating": "Issuer release table 6 and 9; gross/tax bridge not fully penetrated"
+        }
+      },
+      "sourceIds": [
+        "micron-fy27q1-issuer",
+        "micron-fy27q1-remarks"
+      ]
+    }
+  },
+  "actuals": [
+    {
+      "id": "mu-2023q1",
+      "period": "2023Q1",
+      "fiscalYear": 2023,
+      "revenue": 4085,
+      "grossProfit": 893,
+      "operatingIncome": -209,
+      "netIncome": -195,
+      "grossMargin": 21.8605,
+      "operatingMargin": -5.1163,
+      "netMargin": -4.7736,
+      "eps": -0.18,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -195,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy23q1-filing",
+          "location": "PDF p6, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1090,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy23q1-filing",
+          "location": "PDF p6, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 1,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2023q2",
+      "period": "2023Q2",
+      "fiscalYear": 2023,
+      "revenue": 3693,
+      "grossProfit": -1206,
+      "operatingIncome": -2303,
+      "netIncome": -2312,
+      "grossMargin": -32.6564,
+      "operatingMargin": -62.3612,
+      "netMargin": -62.6049,
+      "eps": -2.12,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -2312,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy23q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1091,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy23q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 2,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2023q3",
+      "period": "2023Q3",
+      "fiscalYear": 2023,
+      "revenue": 3752,
+      "grossProfit": -668,
+      "operatingIncome": -1761,
+      "netIncome": -1896,
+      "grossMargin": -17.8038,
+      "operatingMargin": -46.935,
+      "netMargin": -50.533,
+      "eps": -1.73,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -1896,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy23q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1094,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy23q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 3,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2023q4",
+      "period": "2023Q4",
+      "fiscalYear": 2023,
+      "revenue": 4010,
+      "grossProfit": -435,
+      "operatingIncome": -1472,
+      "netIncome": -1430,
+      "grossMargin": -10.8479,
+      "operatingMargin": -36.7082,
+      "netMargin": -35.6608,
+      "eps": -1.31,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -1430,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy23q4-deck",
+          "location": "PDF p27, GAAP net income, quarterly column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1095,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy23q4-deck",
+          "location": "PDF p28, GAAP diluted shares/EPS, quarterly column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 4,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2023fy",
+      "period": "2023FY",
+      "fiscalYear": 2023,
+      "revenue": 15540,
+      "grossProfit": -1416,
+      "operatingIncome": -5745,
+      "netIncome": -5833,
+      "grossMargin": -9.112,
+      "operatingMargin": -36.9691,
+      "netMargin": -37.5354,
+      "eps": -5.34,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -5833,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy23q4-filing",
+          "location": "PDF p57, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1093,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy23q4-filing",
+          "location": "PDF p57, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2024q1",
+      "period": "2024Q1",
+      "fiscalYear": 2024,
+      "revenue": 4726,
+      "grossProfit": -35,
+      "operatingIncome": -1128,
+      "netIncome": -1234,
+      "grossMargin": -0.7406,
+      "operatingMargin": -23.868,
+      "netMargin": -26.1109,
+      "eps": -1.12,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": -1234,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy24q1-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1100,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy24q1-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 1,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2024q2",
+      "period": "2024Q2",
+      "fiscalYear": 2024,
+      "revenue": 5824,
+      "grossProfit": 1079,
+      "operatingIncome": 191,
+      "netIncome": 793,
+      "grossMargin": 18.5268,
+      "operatingMargin": 3.2795,
+      "netMargin": 13.6161,
+      "eps": 0.71,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 793,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy24q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1114,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy24q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 2,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2024q3",
+      "period": "2024Q3",
+      "fiscalYear": 2024,
+      "revenue": 6811,
+      "grossProfit": 1832,
+      "operatingIncome": 719,
+      "netIncome": 332,
+      "grossMargin": 26.8977,
+      "operatingMargin": 10.5565,
+      "netMargin": 4.8745,
+      "eps": 0.3,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 332,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy24q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1123,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy24q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 3,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2024q4",
+      "period": "2024Q4",
+      "fiscalYear": 2024,
+      "revenue": 7750,
+      "grossProfit": 2737,
+      "operatingIncome": 1522,
+      "netIncome": 887,
+      "grossMargin": 35.3161,
+      "operatingMargin": 19.6387,
+      "netMargin": 11.4452,
+      "eps": 0.79,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 887,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy24q4-deck",
+          "location": "PDF p34, GAAP net income, quarterly column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1125,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy24q4-deck",
+          "location": "PDF p35, GAAP diluted shares/EPS, quarterly column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 4,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2024fy",
+      "period": "2024FY",
+      "fiscalYear": 2024,
+      "revenue": 25111,
+      "grossProfit": 5613,
+      "operatingIncome": 1304,
+      "netIncome": 778,
+      "grossMargin": 22.3528,
+      "operatingMargin": 5.1929,
+      "netMargin": 3.0982,
+      "eps": 0.7,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 778,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy24q4-filing",
+          "location": "PDF p59, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1118,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy24q4-filing",
+          "location": "PDF p59, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2025q1",
+      "period": "2025Q1",
+      "fiscalYear": 2025,
+      "revenue": 8709,
+      "grossProfit": 3348,
+      "operatingIncome": 2174,
+      "netIncome": 1870,
+      "grossMargin": 38.443,
+      "operatingMargin": 24.9627,
+      "netMargin": 21.472,
+      "eps": 1.67,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 1870,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy25q1-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1122,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy25q1-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 1,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2025q2",
+      "period": "2025Q2",
+      "fiscalYear": 2025,
+      "revenue": 8053,
+      "grossProfit": 2963,
+      "operatingIncome": 1773,
+      "netIncome": 1583,
+      "grossMargin": 36.7937,
+      "operatingMargin": 22.0166,
+      "netMargin": 19.6573,
+      "eps": 1.41,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 1583,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy25q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1123,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy25q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 2,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2025q3",
+      "period": "2025Q3",
+      "fiscalYear": 2025,
+      "revenue": 9301,
+      "grossProfit": 3508,
+      "operatingIncome": 2169,
+      "netIncome": 1885,
+      "grossMargin": 37.7164,
+      "operatingMargin": 23.3201,
+      "netMargin": 20.2666,
+      "eps": 1.68,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 1885,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy25q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1125,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy25q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 3,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2025q4",
+      "period": "2025Q4",
+      "fiscalYear": 2025,
+      "revenue": 11315,
+      "grossProfit": 5054,
+      "operatingIncome": 3654,
+      "netIncome": 3201,
+      "grossMargin": 44.6664,
+      "operatingMargin": 32.2934,
+      "netMargin": 28.2899,
+      "eps": 2.83,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 3201,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy25q4-deck",
+          "location": "PDF p43, GAAP net income, quarterly column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1131,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy25q4-deck",
+          "location": "PDF p44, GAAP diluted shares/EPS, quarterly column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 4,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2025fy",
+      "period": "2025FY",
+      "fiscalYear": 2025,
+      "revenue": 37378,
+      "grossProfit": 14873,
+      "operatingIncome": 9770,
+      "netIncome": 8539,
+      "grossMargin": 39.7908,
+      "operatingMargin": 26.1384,
+      "netMargin": 22.845,
+      "eps": 7.59,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 8539,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy25q4-filing",
+          "location": "PDF p64, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1125,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy25q4-filing",
+          "location": "PDF p64, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2026q1",
+      "period": "2026Q1",
+      "fiscalYear": 2026,
+      "quarter": 1,
+      "revenue": 13643,
+      "grossProfit": 7646,
+      "grossMargin": 56.0434,
+      "operatingIncome": 6136,
+      "operatingMargin": 44.9754,
+      "netIncome": 5240,
+      "netMargin": 38.408,
+      "eps": 4.6,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "issuer-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 5240,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 21, issuer column 3"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1138,
+          "scale": "million",
+          "label": "Shares used in diluted EPS calculation (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 29, issuer column 3"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2026q2",
+      "period": "2026Q2",
+      "fiscalYear": 2026,
+      "revenue": 23860,
+      "grossProfit": 17755,
+      "operatingIncome": 16135,
+      "netIncome": 13785,
+      "grossMargin": 74.4132,
+      "operatingMargin": 67.6236,
+      "netMargin": 57.7745,
+      "eps": 12.07,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 13785,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy26q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1142,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy26q2-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 2,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "revenue": 41456,
+      "grossProfit": 35056,
+      "operatingIncome": 33318,
+      "netIncome": 28243,
+      "grossMargin": 84.5619,
+      "operatingMargin": 80.3695,
+      "netMargin": 68.1277,
+      "eps": 24.67,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 28243,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy26q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1145,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy26q3-filing",
+          "location": "PDF p5, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "quarter": 3,
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2026q4",
+      "period": "2026Q4",
+      "fiscalYear": 2026,
+      "quarter": 4,
+      "revenue": 54229,
+      "grossProfit": 47047,
+      "grossMargin": 86.7562,
+      "operatingIncome": 43751,
+      "operatingMargin": 80.6782,
+      "netIncome": 37701,
+      "netMargin": 69.5218,
+      "eps": 32.87,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "issuer-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 37701,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 21, issuer column 2"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1147,
+          "scale": "million",
+          "label": "Shares used in diluted EPS calculation (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 29, issuer column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2026fy",
+      "period": "2026FY",
+      "fiscalYear": 2026,
+      "revenue": 133188,
+      "grossProfit": 107504,
+      "operatingIncome": 99340,
+      "netIncome": 84969,
+      "grossMargin": 80.716,
+      "operatingMargin": 74.5863,
+      "netMargin": 63.7963,
+      "eps": 74.33,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "micron-historical-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 84969,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (source rounded)",
+          "sourceId": "micron-fy26q4-filing",
+          "location": "PDF p67, Consolidated Statements of Operations, column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1143,
+          "scale": "million",
+          "label": "US GAAP weighted diluted shares (source rounded)",
+          "sourceId": "micron-fy26q4-filing",
+          "location": "PDF p67, Consolidated Statements of Operations, column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    },
+    {
+      "id": "mu-2027q1",
+      "period": "2027Q1",
+      "fiscalYear": 2027,
+      "quarter": 1,
+      "revenue": 63613,
+      "grossProfit": 55165,
+      "grossMargin": 86.7197,
+      "operatingIncome": 52763,
+      "operatingMargin": 82.9437,
+      "netIncome": 47211,
+      "netMargin": 74.216,
+      "eps": 41.19,
+      "epsCalculation": {
+        "basis": "diluted",
+        "accountingBasis": "US GAAP consolidated",
+        "sourcePrecision": "issuer-rounded-millions-v1",
+        "numerator": {
+          "kind": "dilutedProfitForEPS",
+          "value": 47211,
+          "currency": "USD",
+          "scale": "million",
+          "label": "US GAAP net income (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 21, issuer column 1"
+        },
+        "denominator": {
+          "kind": "weightedAverageDilutedShares",
+          "value": 1146,
+          "scale": "million",
+          "label": "Shares used in diluted EPS calculation (millions; source rounded)",
+          "sourceId": "micron-fy27q1-issuer",
+          "location": "Issuer original HTML table 1, row 29, issuer column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "mu"
+    }
+  ],
+  "monthlyRevenue": [],
+  "segments": [],
+  "forecasts": [],
+  "signals": [],
+  "capacity": [],
+  "catalysts": [],
+  "risks": [],
+  "reports": [
+    {
+      "id": "mu-draft",
+      "title": "Micron Technology MU | Full Research Report",
+      "slug": "mu",
+      "summary": "US GAAP fiscal actuals and source-linked historical EPS; broker estimates separated by accounting and share basis.",
+      "thesis": "GAAP actuals, source-linked quarterly history, separate forecast basis, sensitivity only.",
+      "status": "published",
+      "version": "1.0.0",
+      "htmlPath": "/research/reports/mu.html",
+      "pdfPath": null,
+      "publishedAt": "2026-12-29"
+    }
+  ]
+}
