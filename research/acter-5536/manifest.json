@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "ticker": "5536",
+  "market": "TPEX",
+  "slug": "acter-5536",
+  "reportVersion": "1.0.0",
+  "output": {
+    "dashboard": true,
+    "fullReport": true,
+    "standalone": true
+  },
+  "quality": {
+    "checkOverflow": true,
+    "checkOverlap": true,
+    "checkSources": true,
+    "desktopTest": true,
+    "mobileTest": true,
+    "offlineStandaloneTest": true
+  }
+}
