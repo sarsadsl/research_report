@@ -80,10 +80,18 @@ def extract_pdf_text(pdf_path: Path) -> str:
     """使用 pypdf 從本機 PDF 證據檔抽取纯文字，不複製或修改原始檔。"""
     if PdfReader is None:
         raise RuntimeError("未安裝 pypdf，無法抽取 PDF 文字；請安裝 requirements-verification.txt。")
+    # Do not turn scanned pages into blank independent evidence. Only the exact
+    # pinned public issuer source has reproducible image-only page supplements.
+    from .kinsus_scanned_context import RAW_SHA256,scanned_excerpt
+    raw=pdf_path.read_bytes()
+    scan_context=scanned_excerpt(raw) if sha256_bytes(raw)==RAW_SHA256 else {}
     reader = PdfReader(str(pdf_path))
     pages_text: list[str] = []
     for index, page in enumerate(reader.pages):
         extracted = page.extract_text() or ""
+        if index+1 in scan_context:
+            if extracted.strip():raise ValueError("KINSUS_SCAN_NATIVE_TEXT_DISAGREEMENT")
+            extracted=scan_context[index+1]
         pages_text.append(f"[Page {index + 1}]\n{extracted.strip()}")
     return "\n\n".join(pages_text).strip()
 
