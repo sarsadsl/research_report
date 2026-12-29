@@ -1275,6 +1275,11 @@ def split_review_context_into_batches(
             parts = []
             def add(start, end):
                 sub_source = dict(source, excerpt=excerpt[start:end], excerptRange=[start,end])
+                if (data_key=="claims" and source.get("id")=="micron-fy27q1-issuer"
+                        and isinstance(value,list) and len(value)==1 and start==0 and end==13997
+                        and value[0].get("id") in ("mu-2026q1-issuer","mu-2026q4-issuer","mu-2027q1-issuer")):
+                    from .micron_review_context import prepare_micron_issuer_claim_scope
+                    sub_source=prepare_micron_issuer_claim_scope(source,claim_id=value[0]["id"])
                 sub_scope = dict(scope)
                 sub_unit = {**unit, "scope": sub_scope, "sourceEvidence": [sub_source]}
                 test = {"batch":{"batchId":"batch-999","batchIndex":999,"totalBatches":999,"scope":sub_scope},
@@ -1316,6 +1321,18 @@ def split_review_context_into_batches(
             extra_ids = [sid for sid in ref_sids if sid not in fixed]
             groups = [[*fixed, sid] for sid in extra_ids] or [fixed]
             for ev_idx, group in enumerate(groups):
+                if (mu_us_scope and data_key == "dashboard" and len(group)==1
+                        and group[0]=="micron-fy27q1-issuer"
+                        and unit_evidence[group[0]].get("fileSha256")=="1f811f2a246899eb6a9a7fc2d0f60391a08db22b806f681b33f73e516d43e52e"):
+                    from .micron_review_context import prepare_micron_issuer_dashboard_scope
+                    grouped_evidence=[prepare_micron_issuer_dashboard_scope(unit_evidence[group[0]],review_focus=focus) for focus in ("segment-revenue-and-margins","non-operating-and-basis-reconciliation")]
+                elif (mu_us_scope and data_key=="dashboard" and len(group)==1
+                        and group[0]=="micron-fy27q1-remarks"
+                        and unit_evidence[group[0]].get("fileSha256")=="73dabf49c126aa2dccb37d1441842459bfb6eb35c16f2aba2e898d3da7f0c32e"):
+                    from .micron_review_context import prepare_micron_remarks_dashboard_scope
+                    grouped_evidence=[prepare_micron_remarks_dashboard_scope(unit_evidence[group[0]],review_focus=focus) for focus in ("product-mix-and-customer-agreements","financing-cash-deposits-capex-and-process")]
+                else:
+                    grouped_evidence=[unit_evidence[sid] for sid in group]
                 if not group:
                     raise GeminiReviewError("Empty evidence group", code="BATCH_COVERAGE_INCOMPLETE")
                 sub_scope = {
@@ -1329,15 +1346,25 @@ def split_review_context_into_batches(
                     **proof_context,
                     "packageSlice": {data_key: value} if data_key else {},
                     "reportSections": [value] if unit_kind == "report-section" else list(linked_sections),
-                    "sourceEvidence": [unit_evidence[sid] for sid in group],
+                    "sourceEvidence": grouped_evidence,
                 }
                 sub_test = {
                     "batch": {"batchId": "batch-999", "batchIndex": 999, "totalBatches": 999, "scope": sub_scope},
                     "header": base_header,
                     **sub_unit,
                 }
+                if len(grouped_evidence)==2 and all(e.get("excerptRanges") for e in grouped_evidence):
+                    # Two distinct exact-source views preserve the two original
+                    # dashboard review slots and all other exact receipt identities.
+                    for focused_evidence in grouped_evidence:
+                        focused_unit={**sub_unit,"sourceEvidence":[focused_evidence]}
+                        focused_test={**sub_test,**focused_unit}
+                        if len(_build_prompt_from_batch_payload(with_section_context(focused_test)))>max_prompt_chars:
+                            raise GeminiReviewError("US issuer dashboard evidence exceeds batch cap",code="BATCH_SPLIT_EXCEEDS_LIMIT")
+                        units.append(retain_origins(focused_unit))
+                    continue
                 if len(_build_prompt_from_batch_payload(with_section_context(sub_test))) > max_prompt_chars:
-                    parts = split_mu_bound_excerpt(sub_unit, unit_evidence[group[0]], sub_scope) if len(group)==1 else None
+                    parts = split_mu_bound_excerpt(sub_unit, grouped_evidence[0], sub_scope) if len(group)==1 and not grouped_evidence[0].get("excerptRanges") else None
                     if parts is not None:
                         units.extend(parts)
                         continue
@@ -1544,6 +1571,16 @@ def split_review_context_into_batches(
         if len(_build_prompt_from_batch_payload(with_section_context(measured))) <= max_prompt_chars:
             merged_groups[-1] = candidate_merged
         else:
+            # Retain the established MU historical Q4 claim slot if the exact
+            # cited financial rows fit; never compact unrelated batches.
+            if mu_us_scope and couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText')):
+                from .micron_review_context import compact_micron_q4_claim_group
+                compact=compact_micron_q4_claim_group(candidate_merged)
+                if compact is not None:
+                    test={**test_payload,'sourceEvidence':compact['sourceEvidence']}
+                    if len(_build_prompt_from_batch_payload(with_section_context(test)))<=max_prompt_chars:
+                        merged_groups[-1]=compact
+                        continue
             merged_groups.append(unit)
 
     total_batches = len(merged_groups)

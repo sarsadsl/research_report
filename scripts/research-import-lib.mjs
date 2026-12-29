@@ -46,6 +46,29 @@ export async function requireRemoteCertificate(options, verifyCertificate) {
   return result.summary ?? { status: result.certificate.payload.status };
 }
 
+// Exact officially pinned MU source IDs are intentionally stable across the
+// formal ID namespace. Prove D1 global PK ownership before any report-row write.
+export function micronSourceCollisionSql(pkg) {
+  if (pkg.company?.slug!=="mu" || !pkg.dashboard?.usFiscalResearch) return null;
+  const ids=new Set(["micron-fy27q1-issuer","micron-fy27q1-remarks",
+    ...[23,24,25].flatMap(y=>[1,2,3,4].map(q=>`micron-fy${y}q${q}-filing`)),
+    ...[2,3,4].map(q=>`micron-fy26q${q}-filing`),
+    ...[23,24,25].map(y=>`micron-fy${y}q4-deck`)]);
+  const rows=pkg.sources??[];
+  if(pkg.company.id!=="mu" || pkg.company.ticker!=="MU" ||
+     pkg.company.market!=="NASDAQ" || pkg.company.currency!=="USD" ||
+     rows.length!==ids.size || new Set(rows.map(r=>r.id)).size!==ids.size ||
+     rows.some(r=>r.evidenceClass!=="official" || !ids.has(r.id)))
+    throw new Error("MU D1 source identity mismatch");
+  return `SELECT COUNT(*) AS collisions FROM research_sources WHERE id IN (${[...ids].map(v=>"'"+v+"'").join(",")}) AND company_id <> 'mu';`;
+}
+
+export function assertMicronSourceCollisionReadback(rows) {
+  if(!Array.isArray(rows) || rows.length!==1 || typeof rows[0]?.collisions!=="number" ||
+     !Number.isSafeInteger(rows[0].collisions) || rows[0].collisions!==0)
+    throw new Error("MU D1 source ID collision or invalid readback");
+}
+
 export function expectedRowCounts(pkg) {
   return Object.fromEntries(Object.entries(IMPORT_COLLECTIONS).map(([table, key]) => {
     if (key === "report") return [table, 1];

@@ -4,6 +4,8 @@ import {
   buildRunMetadata,
   expectedRowCounts,
   extractWranglerRows,
+  micronSourceCollisionSql,
+  assertMicronSourceCollisionReadback,
   parseImportArgs,
   requireRemoteCertificate,
   runRecordSql,
@@ -101,4 +103,20 @@ test("EQ-01 import expects one report-scoped row if an audit exists", () => {
 
 test("Wrangler JSON extraction supports direct execute output", () => {
   assert.deepEqual(extractWranglerRows(JSON.stringify([{ results: [{ run_count: 1 }] }])), [{ run_count: 1 }]);
+});
+
+test("MU preserved official source ID ownership is checked before import",()=>{
+  const ids=["micron-fy27q1-issuer","micron-fy27q1-remarks",
+    ...[23,24,25].flatMap(y=>[1,2,3,4].map(q=>`micron-fy${y}q${q}-filing`)),
+    ...[2,3,4].map(q=>`micron-fy26q${q}-filing`),...[23,24,25].map(y=>`micron-fy${y}q4-deck`)];
+  const pkg={company:{slug:"mu",id:"mu",ticker:"MU",market:"NASDAQ",currency:"USD"},
+    dashboard:{usFiscalResearch:{}},sources:ids.map(id=>({id,evidenceClass:"official"}))};
+  const query=micronSourceCollisionSql(pkg);
+  assert.match(query,/^SELECT COUNT\(\*\) AS collisions FROM research_sources WHERE id IN/);
+  assert.ok(query.endsWith("AND company_id <> 'mu';"));
+  for(const id of ids)assert.ok(query.includes("'"+id+"'"));
+  assertMicronSourceCollisionReadback([{collisions:0}]);
+  for(const rows of [[],[{collisions:1}],[{collisions:"0"}],[{}]])assert.throws(()=>assertMicronSourceCollisionReadback(rows));
+  const bad=structuredClone(pkg);bad.sources[0].id="other";assert.throws(()=>micronSourceCollisionSql(bad));
+  assert.equal(micronSourceCollisionSql({company:{slug:"uis-2404"}}),null);
 });

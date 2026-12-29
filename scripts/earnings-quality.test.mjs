@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { evaluateEarningsQuality } from "./earnings-quality.mjs";
+import { evaluateEarningsQuality, validateEarningsQuality } from "./earnings-quality.mjs";
 import { validateResearch } from "./research-lib.mjs";
 
 const load = async () => {
@@ -109,5 +109,34 @@ test("EQ-01: disclosed optional L2 may publish statutory numbers only",async()=>
     () => {eq.l2.claimIds=[]},
   ]){
     const snapshot=structuredClone(eq);invalid();assert.equal(validateResearch(x).ok,false);Object.assign(eq,snapshot);Object.assign(p,snapshot.periods[0]);eq.periods=[p];
+  }
+});
+
+test("exact US fiscal issuer partial earnings quality is not synthetic Taiwan EQ-01",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const detail=JSON.parse(await readFile(new URL("./fixtures/micron-public-fy27q1-details.json",import.meta.url),"utf8"));
+  const pkg={
+    asOfDate:"2026-12-25",report:{status:"published",publishedAt:"2026-12-29"},
+    company:{slug:"mu",ticker:"MU",market:"NASDAQ",currency:"USD"},
+    dashboard:{usFiscalResearch:{scope:"US-GAAP-fiscal-quarters",issuerFacts:detail.facts,sourceIds:["micron-fy27q1-issuer","micron-fy27q1-remarks"]}},
+    sources:[
+      {id:"micron-fy27q1-issuer",evidenceClass:"official",notes:"1f811f2a246899eb6a9a7fc2d0f60391a08db22b806f681b33f73e516d43e52e"},
+      {id:"micron-fy27q1-remarks",evidenceClass:"official",notes:detail.source.sha256}
+    ]
+  };
+  const manifest={output:{fullReport:true}};
+  const errs=(p)=>{const e=[];validateEarningsQuality(p,manifest,e);return e};
+  assert.deepEqual(errs(pkg),[]);
+  for(const change of [
+    p=>{p.company.slug="other"},
+    p=>{p.company.market="TWSE"},
+    p=>{p.dashboard.usFiscalResearch.issuerFacts.nonOperating.status="PASS"},
+    p=>{p.dashboard.usFiscalResearch.issuerFacts.nonOperating.normalizedEps=40},
+    p=>{p.sources[0].notes="wrong hash"},
+    p=>{p.dashboard.usFiscalResearch.issuerFacts.locators.nonOperating="missing disclosure"},
+    p=>{p.dashboard.micronPrivatePreview={status:"NOT_REVIEWED"}}
+  ]) {
+    const bad=structuredClone(pkg);change(bad);
+    assert.match(errs(bad).join("\n"),/requires earningsQuality/);
   }
 });

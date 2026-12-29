@@ -81,13 +81,13 @@
       "priorQuarterEnd": 19,
       "previousCall": 26,
       "remainingPerformanceObligationsApprox": 172000,
-      "cashCommitmentsApprox": 41000,
+      "financialCommitmentsApprox": 41000,
       "fy27H1CapexGuidanceApprox": 24000
     },
     "locators": {
       "segments": "Issuer release table 3, FY27Q1 column",
       "guidance": "Issuer release tables 4,11; company guidance",
-      "cashBalance": "Issuer release tables 7,10; remarks p8",
+      "cashBalance": "Issuer release table 7 (balance sheet), tables 8 and 10 (cash flow/adjusted FCF); Prepared Remarks p8 (cash flow and financing deposits), p9 (cash/debt summary).",
       "productMixAndSca": "Prepared remarks p7",
       "capexAndProcess": "Prepared remarks pp2,10",
       "nonOperating": "Issuer release table 6 and 9; gross/tax bridge not fully penetrated"
