@@ -5,15 +5,8 @@ import * as schema from "@/db/research-schema";
 import { gogolookSeed, jinguSeed, stlSeed, vpecSeed } from "./seed";
 import withdrawnReports from "./withdrawn-reports.json";
 import { latestActual } from "./calculations";
-import type { DashboardConfig, EarningsQualityAudit, ResearchDetail, ResearchListItem, ResearchRepository, SignalStatus } from "./types";
-
-function parseDashboardConfig(value: string | null | undefined): DashboardConfig | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value) as DashboardConfig;
-    return parsed && Array.isArray(parsed.headlineForecastYears) && parsed.monthlyRevenue ? parsed : null;
-  } catch { return null; }
-}
+import { parseDashboardConfig, headlineForecastYear } from "./dashboard-config";
+import type { EarningsQualityAudit, ResearchDetail, ResearchListItem, ResearchRepository, SignalStatus } from "./types";
 
 function createSeedRepository(): ResearchRepository {
   const seeds = [vpecSeed, stlSeed, jinguSeed, gogolookSeed].filter(seed => !withdrawnReports.includes(seed.company.slug));
@@ -22,7 +15,7 @@ function createSeedRepository(): ResearchRepository {
       return seeds.flatMap((seed) => {
         const report = seed.reports.find((item) => item.status === "published");
         if (!report) return [];
-        const year=Math.max(...seed.dashboard.headlineForecastYears);
+        const year=headlineForecastYear(seed.dashboard);
         return [{ company:seed.company, report, latestActual:latestActual(seed.actuals),
           headlineForecast:seed.forecasts.find((item)=>item.fiscalYear===year&&item.scenario===seed.dashboard.forecastScenario), signals:seed.signals }];
       });
@@ -42,10 +35,10 @@ function createD1Repository(db: DrizzleD1Database<typeof schema>): ResearchRepos
         if(!reports[0]) continue;
         const actuals=await db.select().from(schema.researchFinancialActuals).where(eq(schema.researchFinancialActuals.companyId,company.id)).orderBy(desc(schema.researchFinancialActuals.period));
         const dashboardRows=await db.select().from(schema.researchReportSections).where(and(eq(schema.researchReportSections.reportId,reports[0].id),eq(schema.researchReportSections.sectionKey,"dashboard-config"))).limit(1);
-        const dashboard=parseDashboardConfig(dashboardRows[0]?.contentJson);
+        const dashboard=parseDashboardConfig(dashboardRows[0]?.contentJson, company);
         if(!dashboard)throw new Error(`Missing dashboard-config for published report ${reports[0].id}`);
-        const headlineYear=Math.max(...dashboard.headlineForecastYears);
-        const forecasts=await db.select().from(schema.researchForecasts).where(and(eq(schema.researchForecasts.companyId,company.id),eq(schema.researchForecasts.fiscalYear,headlineYear),eq(schema.researchForecasts.scenario,dashboard.forecastScenario)));
+        const headlineYear=headlineForecastYear(dashboard);
+        const forecasts=headlineYear===undefined?[]:await db.select().from(schema.researchForecasts).where(and(eq(schema.researchForecasts.companyId,company.id),eq(schema.researchForecasts.fiscalYear,headlineYear),eq(schema.researchForecasts.scenario,dashboard.forecastScenario)));
         const dates=await db.select({asOfDate:schema.researchSignalSnapshots.asOfDate}).from(schema.researchSignalSnapshots).where(eq(schema.researchSignalSnapshots.companyId,company.id)).orderBy(desc(schema.researchSignalSnapshots.asOfDate)).limit(1);
         const signals=dates[0]?await db.select().from(schema.researchSignalSnapshots).where(and(eq(schema.researchSignalSnapshots.companyId,company.id),eq(schema.researchSignalSnapshots.asOfDate,dates[0].asOfDate))):[];
         results.push({company,report:reports[0],latestActual:actuals[0],headlineForecast:forecasts[0],signals:signals.map(s=>({...s,status:s.status as SignalStatus}))});
@@ -72,7 +65,7 @@ function createD1Repository(db: DrizzleD1Database<typeof schema>): ResearchRepos
         db.select().from(schema.researchReportSections).where(and(eq(schema.researchReportSections.reportId,reports[0].id),eq(schema.researchReportSections.sectionKey,"dashboard-config"))).limit(1),
         db.select().from(schema.researchEarningsQuality).where(eq(schema.researchEarningsQuality.reportId,reports[0].id)).limit(1),
       ]);
-      const dashboard=parseDashboardConfig(dashboardRows[0]?.contentJson);
+      const dashboard=parseDashboardConfig(dashboardRows[0]?.contentJson, company);
       if(!dashboard) throw new Error(`Missing dashboard-config for published report ${reports[0].id}`);
       const signalRows=dates[0]?await db.select().from(schema.researchSignalSnapshots).where(and(eq(schema.researchSignalSnapshots.companyId,company.id),eq(schema.researchSignalSnapshots.asOfDate,dates[0].asOfDate))):[];
       const earningsQuality=earningsRows[0] ? JSON.parse(earningsRows[0].payloadJson) as EarningsQualityAudit : null;
