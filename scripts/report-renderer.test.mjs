@@ -466,3 +466,16 @@ test("compact source cards only expose the specifically allowed official issuer 
 });
 
 test("quarterly EPS grid includes annual-only years and never derives missing quarters",async()=>{const {quarterlyEpsGrid}=await import("./report-renderer.mjs");const row=(period,eps,evidenceClass="official")=>({period,eps,evidenceClass,epsCalculation:{basis:"basic"}});assert.deepEqual(quarterlyEpsGrid([row("2023FY",10),row("2024FY",20),row("2024Q3",5),row("2024YTD",15),row("2024Q4",7,"estimated")]),[{year:2023,values:["未核實","未核實","未核實","未核實"]},{year:2024,values:["未核實","未核實","5.00","未核實"]}]);assert.throws(()=>quarterlyEpsGrid([row("2024Q3",5),row("2024Q3",5)]),/Duplicate/);});
+
+test("opt-in dense historical presentation preserves both actual tables and explicit statutory EPS grid",async()=>{
+  const pkg=JSON.parse(await readFile(new URL("../research/kinsus-3189/research-package.json",import.meta.url),"utf8"));
+  delete pkg.dashboard.brokerReview;pkg.dashboard.estimateNote="Synthetic fixture, not a public source.";
+  const official=structuredClone(pkg.actuals.find(r=>r.evidenceClass==="official"));
+  for(let q=1;q<=5;q++){pkg.actuals.push({...structuredClone(official),id:"synthetic-"+q,period:`20${10+q}Q1`,fiscalYear:2010+q,quarter:1});}
+  const profile={kind:"generated",output:"public/research/reports/kinsus-3189.html",layout:"research-standard-v2",sections:["package-sections"],splitHistoricalActuals:true,layoutRepair:"compact-sources",expectedPages:18};
+  const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
+  assert.match(html,/data-actuals-history="recent"/);assert.match(html,/data-actuals-history="older"/);
+  assert.match(html,/historical-quarterly-eps/);assert.match(html,/未核實/);
+  assert.match(html,/2011Q1/);assert.match(html,/2026Q3/);
+  assert.throws(()=>renderGeneratedReport(buildReportViewModel({...pkg,actuals:pkg.actuals.slice(0,3)},"full-research",profile)),/Invalid dense historical actuals/);
+});
