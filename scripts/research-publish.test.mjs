@@ -10,7 +10,7 @@ import { signedReportAssetPins, assertSignedReportAssets } from "./signed-report
 import { checkProduction } from "./research-release.mjs";
 import { assertUnchanged, executeRelease, parsePublishArgs } from "./research-publish-lib.mjs";
 import { expectedReportPages, hashFiles, parseDeployment, treeFiles } from "./research-publish.mjs";
-import { assertSingleReportPaths, classifyPush, isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
+import { assertSingleRestoreTransition, withdrawalListPath, assertSingleReportPaths, classifyPush, isDocumentationOnly, isWithdrawalOnly, researchSlugs } from "./ci-scope.mjs";
 
 const candidate = { reportHash: "report-sha", expectedPages: 14, buildHash: "build-sha" };
 const qcResult = () => ({
@@ -468,4 +468,68 @@ test("bulk publication pins every nonwithdrawn signed report asset and rejects b
 
 test("matrix code plus signed asset protection is staging-only and never chooses a publish slug",()=>{
   assert.deepEqual(classifyPush(["scripts/report-components.mjs","scripts/report-qc.mjs","scripts/broker-study-display.mjs","scripts/materialize-reports.mjs","scripts/signed-report-assets.mjs","scripts/research-publish.mjs","scripts/research-publish.test.mjs","scripts/ci-scope.mjs"]),{kind:"staging",slug:""});
+});
+test("single held slug restore requires exact list transition and newly signed report artifacts",()=>{
+  const slug="test-1234",pkg={company:{slug,ticker:"1234"}};
+  const profile={profiles:{"full-research":{output:`public/research/reports/${slug}.html`}}};
+  const before=["older-1111",slug,"held-2222"],after=["older-1111","held-2222"];
+  const restore=assertSingleRestoreTransition(slug,before,after);
+  const files=[withdrawalListPath,`research/${slug}/manifest.json`,`research/${slug}/research-package.json`,
+    `research/${slug}/verification-certificate.json`,`public/research/reports/${slug}.html`,"db/seed/1234.sql",`lib/research/generated/${slug}.json`];
+  assert.deepEqual(classifyPush(files),{kind:"publish",slug});
+  assert.doesNotThrow(()=>assertSingleReportPaths(files,slug,pkg,profile,restore));
+  assert.throws(()=>assertSingleReportPaths(files,slug,pkg,profile),/Unrelated\/unknown paths/);
+  for(const bad of [[],before,["held-2222","older-1111"],[...after,"new-3333"],["older-1111"],[...after,"held-2222"]])
+    assert.throws(()=>assertSingleRestoreTransition(slug,before,bad),/exactly the selected/);
+  assert.throws(()=>assertSingleRestoreTransition(slug,after,after),/exactly the selected/);
+  for(const omitted of files)assert.throws(()=>assertSingleReportPaths(files.filter(f=>f!==omitted),slug,pkg,profile,restore),/new signed package/);
+  assert.throws(()=>assertSingleReportPaths([...files,"public/research/reports/other-5678.html"],slug,pkg,profile,restore),/Unrelated\/unknown paths/);
+  assert.throws(()=>assertSingleReportPaths([...files,"scripts/report-renderer.mjs"],slug,pkg,profile,restore),/Unrelated\/unknown paths/);
+});
+
+test("restore readback requires exact signed HTML, selected index entry, dynamic reader and other holds", async()=>{
+  const slug="test-1234",body="signed restored report",hash=createHash("sha256").update(body).digest("hex");
+  const restore=assertSingleRestoreTransition(slug,["held-2222",slug],["held-2222"]);
+  const makeFetch=({heldStatus=404,duplicate=false,staticBody=body,dynamicStatus=200}={})=>async url=>{
+    if(url.endsWith("/research")) return new Response('<a href="/research/test-1234">Report</a>'+ (duplicate?'<a href="/research/test-1234">Duplicate</a>':""));
+    if(url.endsWith("/research/test-1234")) return new Response("dynamic",{status:dynamicStatus});
+    if(url.includes("held-2222")) return new Response("held",{status:heldStatus});
+    if(url.endsWith(".html"))return new Response(staticBody);
+    return new Response(body);
+  };
+  let time=0;
+  const opts=fetchImpl=>({restore,fetchImpl,now:()=>time,sleep:async ms=>{time+=ms},timeoutSignal:()=>({})});
+  const result=await checkProduction(slug,hash,opts(makeFetch()));
+  assert.equal(result.restored,true);assert.equal(result.otherHoldsVerified,1);
+  for(const bad of [{heldStatus:200},{duplicate:true},{staticBody:"tampered"},{dynamicStatus:404}]){
+    time=0;await assert.rejects(checkProduction(slug,hash,opts(makeFetch(bad))),/Production report hash or archive listing/);
+  }
+});
+
+test("actual CI push gate distinguishes atomic signed restoration from list-only or multi-hold changes", async t=>{
+  const root=await mkdtemp(join(tmpdir(),"restore-scope-"));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const git=args=>{const x=spawnSync("git",args,{cwd:root,encoding:"utf8"});assert.equal(x.status,0,x.stderr);return x.stdout.trim();};
+  const put=async(file,body)=>{await mkdir(join(root,...file.split("/").slice(0,-1)),{recursive:true});await writeFile(join(root,file),body);};
+  const commit=()=>{git(["add","."]);git(["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","fixture"]);return git(["rev-parse","HEAD"]);};
+  git(["init"]);const slug="restore-1234";
+  await put(withdrawalListPath,JSON.stringify([slug,"held-2222"]));await put("README.md","fixture");
+  await put(`research/${slug}/research-package.json`,JSON.stringify({company:{slug,ticker:"1234"},report:{version:"old"}}));
+  await put(`research/${slug}/manifest.json`,"old");await put(`research/${slug}/verification-certificate.json`,"old");
+  await put(`research/${slug}/report-profiles.json`,JSON.stringify({profiles:{"full-research":{output:`public/research/reports/${slug}.html`}}}));
+  const before=commit();
+  const event=root+"-event.json",output=root+"-out";t.after(async()=>{await rm(event,{force:true});await rm(output,{force:true});});
+  const check=async(after)=>{await rm(output,{force:true});await writeFile(event,JSON.stringify({before,after}));return spawnSync(process.execPath,[fileURLToPath(new URL("./ci-scope.mjs",import.meta.url))],{cwd:root,encoding:"utf8",env:{...process.env,GITHUB_EVENT_NAME:"push",GITHUB_EVENT_PATH:event,GITHUB_OUTPUT:output}});};
+  await put(withdrawalListPath,JSON.stringify(["held-2222"]));const listOnly=commit();
+  let result=await check(listOnly);assert.notEqual(result.status,0);assert.match(result.stderr,/Withdrawal-only changes/);
+  git(["reset","--hard",before]);
+  await put(withdrawalListPath,JSON.stringify(["held-2222"]));
+  await put(`research/${slug}/research-package.json`,JSON.stringify({company:{slug,ticker:"1234"},report:{version:"new"}}));
+  await put(`research/${slug}/manifest.json`,"new");await put(`research/${slug}/verification-certificate.json`,"new signed candidate placeholder");
+  await put(`public/research/reports/${slug}.html`,"new candidate");await put("db/seed/1234.sql","-- new seed");await put(`lib/research/generated/${slug}.json`,"{}");
+  const restore=commit();result=await check(restore);assert.equal(result.status,0,result.stderr);assert.equal(await readFile(output,"utf8"),`publish=true
+slug=${slug}
+withdraw=false
+`);
+  await put(withdrawalListPath,"[]");result=await check(commit());assert.notEqual(result.status,0);assert.match(result.stderr,/exactly the selected/);
 });

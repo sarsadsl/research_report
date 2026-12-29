@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertSafeSlug, sha256 as canonicalHash } from "./research-lib.mjs";
 import { assertReleaseQc } from "./research-publish-lib.mjs";
+import { assertSingleRestoreTransition, withdrawalListPath } from "./ci-scope.mjs";
 import { runReportQc } from "./report-qc.mjs";
 import { defaultValidatorRunner, runCertificateCli } from "./research-certificate.mjs";
 
@@ -88,7 +89,7 @@ async function waitForWorkflow(workflow, sha, event) {
 }
 
 export async function checkProduction(slug, expectedHash, {
-  fetchImpl = fetch, now = Date.now, sleep = pause, timeoutSignal = milliseconds => AbortSignal.timeout(milliseconds),
+  fetchImpl = fetch, now = Date.now, sleep = pause, timeoutSignal = milliseconds => AbortSignal.timeout(milliseconds), restore = null,
 } = {}) {
   assertSafeSlug(slug);
   if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new Error("Invalid production report SHA-256");
@@ -106,7 +107,20 @@ export async function checkProduction(slug, expectedHash, {
       if (report.ok && index.ok) {
         const [bytes, html] = await Promise.all([report.arrayBuffer(), index.text()]);
         if (now() <= deadline && sha256(Buffer.from(bytes)) === expectedHash && html.includes(`href="/research/${slug}"`)) {
-          return { reportUrl, indexUrl, reportHash: expectedHash };
+          if(!restore) return { reportUrl, indexUrl, reportHash: expectedHash };
+          const transition=assertSingleRestoreTransition(slug,restore.before,restore.after);
+          // Verify the restored dynamic page, exact index entry, and all other
+          // held dynamic/static routes before marking the restoration complete.
+          const listingCount=html.split(`href="/research/${slug}"`).length-1;
+          if(listingCount===1 && transition.after.every(other=>!html.includes(`href="/research/${other}"`))){
+            const [dynamic,staticReport,...held]=await Promise.all([
+              get(`${production}/research/${slug}`), get(`${reportUrl}.html`),
+              ...transition.after.flatMap(other=>[get(`${production}/research/${other}`),get(`${production}/research/reports/${other}.html`)])
+            ]);
+            if(dynamic.ok&&staticReport.ok&&sha256(Buffer.from(await staticReport.arrayBuffer()))===expectedHash &&
+              held.every(response=>[404,410].includes(response.status))&&now()<=deadline)
+              return {reportUrl,indexUrl,reportHash:expectedHash,restored:true,otherHoldsVerified:transition.after.length};
+          }
         }
       }
     } catch (error) {
@@ -134,6 +148,10 @@ async function publishThroughGitHub({ slug, files, record, save }) {
     const outside = changed.split("\0").filter(file => file && !files.includes(file));
     if (outside.length) throw new Error(`Unrelated paths in release branch or index: ${outside.join(", ")}`);
   };
+  if(record.restore){
+    const verified=assertSingleRestoreTransition(slug,JSON.parse(git("show","origin/main:"+withdrawalListPath)),await readJson(withdrawalListPath));
+    if (canonicalHash(verified)!==canonicalHash(record.restore)) throw new Error("Restore list changed since reviewed candidate");
+  }
   const branchFiles = git("diff", "--name-only", "-z", "origin/main...HEAD");
   assertOnlyReleaseFiles(branchFiles);
   assertOnlyReleaseFiles(git("diff", "--cached", "--name-only", "-z"));
@@ -154,7 +172,7 @@ async function publishThroughGitHub({ slug, files, record, save }) {
   if (!record.mergeCommit) throw new Error("GitHub did not confirm the merge commit");
   await save();
   record.deployment = await waitForWorkflow("deploy-cloudflare.yml", record.mergeCommit, "push");
-  record.production = await checkProduction(slug, record.qc.reportHash);
+  record.production = await checkProduction(slug, record.qc.reportHash, {restore:record.restore??null});
 }
 
 export async function loadVerifiedRelease(root, slug, runId) {
@@ -195,7 +213,7 @@ export async function loadVerifiedRelease(root, slug, runId) {
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    publish: { type: "boolean" }, "from-verified-run": { type: "string" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" }, "max-review-calls": { type: "string" },
+    publish: { type: "boolean" }, "restore-withdrawn": {type:"boolean"}, "from-verified-run": { type: "string" }, "evidence-dir": { type: "string" }, "codex-model": { type: "string" }, "max-review-calls": { type: "string" },
   } });
   const [slug] = positionals;
   const maxCalls = values["max-review-calls"];
@@ -203,13 +221,22 @@ async function main() {
     throw new Error("--max-review-calls requires a dry-run and 0..20 new transport calls (0 is exact replay only)");
   if (values["from-verified-run"] && (!values.publish || values["codex-model"]))
     throw new Error("--from-verified-run requires --publish and uses the recorded model");
-  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--publish [--from-verified-run UUID]]");
+  if (positionals.length !== 1) throw new Error("Usage: npm run research:release -- <slug> [--evidence-dir DIR] [--codex-model MODEL] [--restore-withdrawn] [--publish [--from-verified-run UUID]]");
   assertSafeSlug(slug);
+  let restore=null;
+  if(values["restore-withdrawn"]){
+    if(values.publish&&!values["from-verified-run"]) throw new Error("Restoration requires a completed verified dry-run before signing");
+    const branch=git("branch","--show-current");
+    if(!branch||branch==="main") throw new Error("Restoration requires an isolated release branch");
+    git("fetch","origin","main");
+    if(git("merge-base","origin/main","HEAD")!==git("rev-parse","origin/main")) throw new Error("Restore candidate must be based on current approved main");
+    restore=assertSingleRestoreTransition(slug,JSON.parse(git("show","origin/main:"+withdrawalListPath)),await readJson(withdrawalListPath));
+  }
   const dir = `research/${slug}`;
   const releases = `.research-verification/${slug}/releases`;
   const auditDir = `${releases}/${randomUUID()}`;
   await mkdir(auditDir, { recursive: true });
-  const record = { slug, status: "BLOCKED", reviews: [], repairs: [] };
+  const record = { slug, status: "BLOCKED", reviews: [], repairs: [], ...(restore?{restore}:{}) };
   const save = () => writeFile(`${auditDir}/release.json`, JSON.stringify(record, null, 2) + "\n");
   const validationArgs = values["evidence-dir"] ? ["--evidence-dir", values["evidence-dir"]] : [];
   const modelArgs = values["codex-model"] ? ["--model", values["codex-model"]] : [];
@@ -218,6 +245,7 @@ async function main() {
     let generated;
     if (values["from-verified-run"]) {
       const earlier = await loadVerifiedRelease(process.cwd(), slug, values["from-verified-run"]);
+      if(canonicalHash(earlier.restore??null)!==canonicalHash(restore)) throw new Error("Verified receipt does not match the exact restoration transition");
       record.review = earlier.review;
       record.reviewReusedFrom = values["from-verified-run"];
       generated = JSON.parse(node("research-generate", [slug, "--check"]));
@@ -285,6 +313,7 @@ async function main() {
     record.certificate = verified;
     const files = [`${dir}/manifest.json`, `${dir}/research-package.json`, `${dir}/report-profiles.json`,
       `${dir}/verification-certificate.json`, report, ...generated.targets.map(file => file.replaceAll("\\", "/"))];
+    if(restore) files.push(withdrawalListPath);
     if (signed.ok !== true) throw new Error("Signing did not confirm success");
     await save();
     await publishThroughGitHub({ slug, files, record, save });

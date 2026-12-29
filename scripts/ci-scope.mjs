@@ -72,9 +72,23 @@ export function classifyPush(files) {
   return { kind:"publish", slug };
 }
 
+export const withdrawalListPath = "lib/research/withdrawn-reports.json";
+
+// Only an already-held selected slug may be removed, in the same signed release.
+// All other entries must remain byte-order equivalent as a list; no additions,
+// duplicates, skipped holds, or unrelated removals are accepted.
+export function assertSingleRestoreTransition(slug, before, after) {
+  const valid = list => Array.isArray(list) && list.every(x => typeof x === "string" && safeSlug.test(x)) && new Set(list).size === list.length;
+  if (!safeSlug.test(slug) || !valid(before) || !valid(after) || !before.includes(slug) ||
+      JSON.stringify(after) !== JSON.stringify(before.filter(x=>x!==slug))) {
+    throw new Error("Restore must remove exactly the selected previously withdrawn slug");
+  }
+  return { before:[...before], after:[...after] };
+}
+
 // A signed release must not carry unrelated report assets, seed rows or unknown
 // runtime paths. It still runs the complete existing signature/QC/D1 gate.
-export function assertSingleReportPaths(files, slug, pkg, profileDocument) {
+export function assertSingleReportPaths(files, slug, pkg, profileDocument, restore = null) {
   if (!safeSlug.test(slug) || pkg?.company?.slug !== slug ||
       typeof pkg.company.ticker !== "string" || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(pkg.company.ticker))
     throw new Error("Changed report package identity mismatch: " + slug);
@@ -95,7 +109,16 @@ export function assertSingleReportPaths(files, slug, pkg, profileDocument) {
       throw new Error("Report profile output is outside the release slug: " + profile?.output);
     expected.add(profile.output);
   }
-  const unrelated = files.filter(file=>!expected.has(file) && !isStagingPath(file));
+  if (restore) {
+    assertSingleRestoreTransition(slug,restore.before,restore.after);
+    const required = [withdrawalListPath,`research/${slug}/research-package.json`,
+      `research/${slug}/manifest.json`,`research/${slug}/verification-certificate.json`,
+      `public/research/reports/${slug}.html`,`db/seed/${pkg.company.ticker}.sql`,`lib/research/generated/${slug}.json`];
+    if (!required.every(file=>files.includes(file)))
+      throw new Error("Restore requires a new signed package, generated data and HTML in the same release");
+    expected.add(withdrawalListPath);
+  }
+  const unrelated = files.filter(file=>!expected.has(file) && (restore || !isStagingPath(file)));
   if (unrelated.length) throw new Error("Unrelated/unknown paths in signed report release: " + unrelated.join(", "));
 }
 
@@ -144,7 +167,13 @@ async function main() {
     } else if (scope.kind === "publish") {
       const pkg = JSON.parse(await readFile(`research/${scope.slug}/research-package.json`, "utf8"));
       const profiles = JSON.parse(await readFile(`research/${scope.slug}/report-profiles.json`, "utf8"));
-      assertSingleReportPaths(files, scope.slug, pkg, profiles);
+      let restore=null;
+      if(files.includes(withdrawalListPath)){
+        const prior=spawnSync("git",["show",event.before+":"+withdrawalListPath],{encoding:"utf8"});
+        if(prior.status!==0) throw new Error("Cannot read prior withdrawal list for signed restore");
+        restore=assertSingleRestoreTransition(scope.slug,JSON.parse(prior.stdout),JSON.parse(await readFile(withdrawalListPath,"utf8")));
+      }
+      assertSingleReportPaths(files, scope.slug, pkg, profiles, restore);
     }
   } else {
     throw new Error("Unsupported deployment event; refusing to guess deployment scope");
