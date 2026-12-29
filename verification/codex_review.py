@@ -14,6 +14,8 @@ import time
 from typing import Any, Callable, Mapping, Sequence
 
 from .hashing import sha256_canonical, compute_verifier_code_hash
+from .model_route import (LUNA, RoutePolicyError, cli_overrides, identity_fields, legacy_telemetry,
+    routed_transport, validate_telemetry, transport_telemetry, sanitized_header)
 from .gemini_review import (
     GeminiReviewError, GeminiReviewResult, ReviewBatchTrace, MAX_PROMPT_CHARS,
     REVIEW_STATUS_BLOCKED, build_safe_env,
@@ -160,6 +162,15 @@ def _checkpoint_read(file: Path, identity: Mapping[str, Any]) -> dict[str, Any] 
             not isinstance(payload["transportErrors"], list) or
             not all(isinstance(x, str) for x in payload["transportErrors"])):
             raise ValueError("invalid receipt")
+        route_fields=identity_fields(LUNA)
+        if any(k in identity for k in route_fields):
+            if any(identity.get(k)!=v for k,v in route_fields.items()):
+                raise ValueError("invalid route identity")
+            validate_telemetry(LUNA,payload.get("routeTelemetry"))
+            if transport_telemetry(LUNA,payload.get("transportHeader",""))!=payload["routeTelemetry"]:
+                raise ValueError("transport header route receipt mismatch")
+        elif "routeTelemetry" in payload or "transportHeader" in payload:
+            raise ValueError("legacy receipt cannot assert new profile")
         return payload
     except (ValueError, KeyError, TypeError, OSError) as exc:
         raise _codex_error("CODEX_CHECKPOINT_INVALID", "Exact review checkpoint failed integrity check") from exc
@@ -265,6 +276,12 @@ def _load_prior_exact_review(manifest: Path, *, depth: int = 0, expected_partial
                 b["startedAtUtc"] != saved["startedAt"] or b["completedAtUtc"] != saved["completedAt"] or
                 "reasoning effort: max" not in b["rawStderr"] or identity["batchId"] in found):
                 raise ValueError("prior transport provenance")
+            recorded_route=b.get("routeTelemetry")
+            saved_route=saved.get("routeTelemetry")
+            if saved_route is not None and (recorded_route!=saved_route or b.get("rawStderr")!=saved.get("transportHeader")):
+                raise ValueError("prior model route mismatch")
+            if saved_route is None and recorded_route is not None and recorded_route!=legacy_telemetry():
+                raise ValueError("legacy model route mismatch")
             if partial:
                 parsed=_strict_response(saved["response"],identity["batchId"],b["scope"])
                 if parsed!=b["parsedResponse"] or len(parsed["findings"])!=len(b["findings"]):
@@ -354,7 +371,7 @@ def run_codex_review(
             checkpoint_binding = {"contextHash": sha256_canonical(review_context),
                 "verifierCodeHash": compute_verifier_code_hash(Path(__file__).parent.parent),
                 "schemaHash": sha256_canonical(_RESPONSE_SCHEMA), "requestedModel": model_id,
-                "requestedReasoningEffort": CODEX_REASONING_EFFORT, "provider": provider}
+                "requestedReasoningEffort": CODEX_REASONING_EFFORT, "provider": provider, **identity_fields(LUNA)}
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
         attempts_allowed = primary_transport_attempts if primary else 1
         batch_specs = split_review_context_into_batches(review_context, couple_claims_to_sources=primary,
@@ -373,6 +390,7 @@ def run_codex_review(
                 nonlocal new_calls, replayed_batches, prior_replayed
                 traces, all_findings, unfinished = [], [], []
                 actual_model = None
+                route_telemetry = None
                 started_trace_count = len(traces)
                 attempt_errors = []
                 batch_started = utc_now_iso()
@@ -397,12 +415,12 @@ def run_codex_review(
                             executable, "--ask-for-approval", "never", "exec",
                             "--ignore-user-config", "--ignore-rules", "--ephemeral", "--sandbox", "read-only",
                             "--disable", "plugins", "--disable", "remote_plugin", "--disable", "hooks",
-                            "--disable", "shell_tool", "-c", "mcp_servers={}", "-c", 'web_search="disabled"',
+                            "--disable", "shell_tool", "--no-subagents", "-c", "mcp_servers={}", "-c", 'web_search="disabled"',
                             "--skip-git-repo-check", "--output-schema", str(schema_path),
                             "--output-last-message", str(answer_path), "-"
                         ]
                         # Always pin the independent reviewer profile; ignore desktop defaults.
-                        command[4:4] = ["--model", model_id, "-c", 'model_reasoning_effort="max"']
+                        command[4:4] = cli_overrides(LUNA)
                         identity = receipt_file = saved = None
                         if checkpoint_dir is not None:
                             identity = {**checkpoint_binding, "cliVersion": cli_version,
@@ -418,6 +436,11 @@ def run_codex_review(
                             if saved is None and spec.batch_id in prior_index:
                                 prior_file, prior_identity = prior_index[spec.batch_id]
                                 ignored = {"contextHash", "verifierCodeHash"}
+                                # Only explicitly authenticated older prior receipts may be
+                                # replayed without the new route fields; never call them Fast.
+                                route_keys=set(identity_fields(LUNA))
+                                if not route_keys.intersection(prior_identity):
+                                    ignored|=route_keys
                                 if {k:v for k,v in identity.items() if k not in ignored} == {k:v for k,v in prior_identity.items() if k not in ignored}:
                                     saved = _checkpoint_read(prior_file, prior_identity)
                                     prior_used = True
@@ -427,15 +450,29 @@ def run_codex_review(
                             actual_effort = saved["actualReasoningEffort"]
                             batch_started, batch_ended = saved["startedAt"], saved["completedAt"]
                             attempt_errors = list(saved["transportErrors"])
+                            route_telemetry=saved.get("routeTelemetry") or legacy_telemetry()
                         else:
                             batch_started = utc_now_iso()
                             for attempt in range(attempts_allowed):
                                 if max_new_calls is not None and new_calls >= max_new_calls:
                                     raise _codex_error("CODEX_REVIEW_BUDGET_STOP", "Review transport budget reached; resume exact receipts")
-                                new_calls += 1
                                 try:
-                                    proc = _exec(command, cwd=batch_dir, env=env,
-                                                 timeout_seconds=timeout_seconds, input_text=prompt, runner=runner)
+                                    def invoke():
+                                        nonlocal new_calls
+                                        new_calls += 1
+                                        return _exec(command, cwd=batch_dir, env=env,
+                                            timeout_seconds=timeout_seconds, input_text=prompt, runner=runner)
+                                    stage="formal_review" if review_context.get("fullReport") else "canonical_review"
+                                    try:
+                                        proc,route_telemetry=routed_transport(LUNA,executable,env,batch_dir,invoke,
+                                            stage=stage,report_key=(review_context.get("package",{}).get("company",{}).get("ticker") or review_context.get("package",{}).get("company",{}).get("slug") or checkpoint_dir or "unknown"),
+                                            real=runner is None)
+                                    except RoutePolicyError as route_error:
+                                        route_code=str(route_error)
+                                        code=(route_code if route_code in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED")
+                                              else "CODEX_QUOTA_EXHAUSTED" if route_code in ("CODEX_QUOTA_STOP","CODEX_QUOTA_BELOW_FLOOR")
+                                              else "CODEX_ROUTE_POLICY_BLOCKED")
+                                        raise _codex_error(code,str(route_error)) from route_error
                                     if proc.returncode != 0:
                                         # Persist only allowlisted categories, never subprocess stderr.
                                         detail = proc.stderr or ""
@@ -485,9 +522,9 @@ def run_codex_review(
                                 started_at_utc=batch_started, completed_at_utc=batch_ended,
                                 prompt=prompt, prompt_char_length=len(prompt),
                                 prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                                raw_stderr=f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
+                                raw_stderr=sanitized_header(route_telemetry) if route_telemetry else f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
                                 wrapper_status="CODEX_REJECTED", parsed_response=None,
-                                findings=[], errors=[*attempt_errors, exc.code],
+                                findings=[], errors=[*attempt_errors, exc.code],route_telemetry=route_telemetry,
                             ))
                             raise
                         normalized = [
@@ -504,7 +541,8 @@ def run_codex_review(
                                 _checkpoint_write(receipt_file, identity, {"response": result_text,
                                     "responseHash": response_hash, "actualModel": actual_model,
                                     "actualReasoningEffort": actual_effort, "startedAt": batch_started,
-                                    "completedAt": batch_ended, "transportErrors": attempt_errors})
+                                    "completedAt": batch_ended, "transportErrors": attempt_errors,
+                                    "routeTelemetry":route_telemetry,"transportHeader":sanitized_header(route_telemetry)})
                             else:
                                 replayed_batches += 1
                                 if prior_used:prior_replayed += 1
@@ -516,9 +554,9 @@ def run_codex_review(
                             started_at_utc=batch_started, completed_at_utc=batch_ended,
                             prompt=prompt, prompt_char_length=len(prompt),
                             prompt_sha256=sha256_text(prompt), raw_stdout=result_text,
-                            raw_stderr=f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
+                            raw_stderr=sanitized_header(route_telemetry) if route_telemetry else f"model: {actual_model}\nreasoning effort: {actual_effort}", response_sha256=response_hash,
                             wrapper_status="CODEX_SUCCESS", parsed_response=parsed,
-                            findings=normalized, errors=attempt_errors,
+                            findings=normalized, errors=attempt_errors,route_telemetry=route_telemetry,
                         ))
                 except (GeminiReviewError, ValueError, OSError) as exc:
                     if not primary:
@@ -547,13 +585,13 @@ def run_codex_review(
                 traces.extend(replies)
                 all_findings.extend(checked_findings)
                 unfinished.extend(failures)
-                if any(e.endswith(":quota") for t in replies for e in t.errors):
+                if any(e.endswith(":quota") or e=="CODEX_QUOTA_EXHAUSTED" for t in replies for e in t.errors):
                     quota_stopped = True
                     break
                 if any(e == "CODEX_REVIEW_BUDGET_STOP" for t in replies for e in t.errors):
                     budget_stopped = True
                     break
-                if any(e in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED","CODEX_CHECKPOINT_INVALID") for t in replies for e in t.errors):
+                if any(e in ("CODEX_MODEL_UNCONFIRMED","CODEX_REASONING_UNCONFIRMED","CODEX_CHECKPOINT_INVALID","CODEX_ROUTE_POLICY_BLOCKED") for t in replies for e in t.errors):
                     break  # Do not burn quota under an unconfirmed profile.
                 if observed:
                     if actual_model and observed!=actual_model:
@@ -588,6 +626,7 @@ def run_codex_review(
             metadata={"provider":provider, "model":actual_model, "requestedReasoningEffort":CODEX_REASONING_EFFORT,
                       "agyVersion":"" if primary else cli_version, "reviewerVersion":cli_version, "executable":"codex",
                       "fallbackReason":fallback_reason, "verifiedAtUtc":utc_now_iso(),
+                      "routePolicy":identity_fields(LUNA)["routePolicy"],
                       **({"priorExactManifestSha256": prior_manifest_sha} if prior_manifest_sha is not None else {}),
                       **({"errorCode":"CODEX_QUOTA_EXHAUSTED" if quota_stopped else "CODEX_REVIEW_BUDGET_STOP" if budget_stopped else "CODEX_BATCHES_INCOMPLETE"} if unfinished else {})},
         )

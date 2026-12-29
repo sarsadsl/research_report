@@ -218,7 +218,7 @@ def compare_final_replay(original, replay):
             "reviewedReportHash","fallbackReason","agyVersion","reviewFailureCode",
             "hashes","promptSha256","responseSha256","findingSummary","findings","p3Notes",
             "blockedReasons","restrictedSourceIds","unavailableSourceIds","sourceEvidenceSummary","batches",
-            "priorExactManifestSha256")
+            "priorExactManifestSha256","routeTelemetrySummary")
     require(all(original.get(k)==replay.get(k) for k in stable))
     require(original.get("deterministicStatus")=="PASS" and original.get("modelInvoked") is True)
     a,b=original.get("reviewExecution",{}),replay.get("reviewExecution",{})

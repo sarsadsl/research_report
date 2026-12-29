@@ -9,6 +9,7 @@ from .gemini_review import GeminiReviewError
 
 def load_canonical_prior_review(manifest, *, expected_package_hash, depth=0):
     from .codex_review import _checkpoint_read,CODEX_MODEL,CODEX_REASONING_EFFORT
+    from .model_route import legacy_telemetry
     def fail():raise ValueError('canonical prior proof')
     def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
     try:
@@ -47,6 +48,8 @@ def load_canonical_prior_review(manifest, *, expected_package_hash, depth=0):
             if file.is_symlink() or file.name!='batch-'+sha256_canonical(identity)+'.json':fail()
             saved=_checkpoint_read(file,identity); row=by_id[identity['batchId']]
             if (not saved or row['wrapperStatus']!='CODEX_SUCCESS' or row['model']!=CODEX_MODEL or identity['provider']!='codex-primary' or identity['requestedModel']!=CODEX_MODEL or identity['requestedReasoningEffort']!=CODEX_REASONING_EFFORT or (not inherited_receipt and (identity['contextHash']!=b['contextHash'] or identity['verifierCodeHash']!=review['verifierCodeHash'] or identity['cliVersion']!=b['cliVersion'])) or row['batchIndex']!=identity['batchIndex'] or row['agyVersion']!=identity['cliVersion'] or sha256_canonical(row['scope'])!=identity['scopeHash'] or sha256_text(row['prompt'])!=row['promptSha256'] or row['promptSha256']!=identity['promptHash'] or row['rawStdout']!=saved['response'] or row['responseSha256']!=saved['responseHash'] or row['startedAtUtc']!=saved['startedAt'] or row['completedAtUtc']!=saved['completedAt'] or 'reasoning effort: max' not in row['rawStderr'] or identity['batchId'] in found):fail()
+            if saved.get('routeTelemetry') is not None and (row.get('routeTelemetry')!=saved['routeTelemetry'] or row.get('rawStderr')!=saved.get('transportHeader')):fail()
+            if saved.get('routeTelemetry') is None and row.get('routeTelemetry') not in (None,legacy_telemetry()):fail()
             found[identity['batchId']]=(file,identity)
         for f in cp.glob('batch-*.json'):validate(f,json.loads(f.read_bytes())['identity'])
         local=len(found)
@@ -205,6 +208,7 @@ def load_isolated_micron_prior(manifest,m,*,expected_package_hash,depth):
     The original artifact/transport chain remains unchanged.
     """
     from .codex_review import _checkpoint_read,CODEX_MODEL,CODEX_REASONING_EFFORT,_RESPONSE_SCHEMA
+    from .model_route import legacy_telemetry
     base=manifest.parent.resolve()
     def fail():raise ValueError('isolated MU prior proof')
     def require(value):
@@ -380,6 +384,7 @@ def load_isolated_micron_prior(manifest,m,*,expected_package_hash,depth):
                 and row['responseSha256']==saved['responseHash']
                 and row['startedAtUtc']==saved['startedAt'] and row['completedAtUtc']==saved['completedAt']
                 and 'reasoning effort: max' in row['rawStderr'] and identity['batchId'] not in found)
+        require((row.get('routeTelemetry')==saved.get('routeTelemetry') and row.get('rawStderr')==saved.get('transportHeader')) if saved.get('routeTelemetry') is not None else row.get('routeTelemetry') in (None,legacy_telemetry()))
         found[identity['batchId']]=(file,identity)
     for file in cp.glob('batch-*.json'):
         identity=json.loads(file.read_bytes())['identity'];require(identity['batchId'] in fresh)
