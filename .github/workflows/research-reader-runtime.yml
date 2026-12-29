@@ -77,7 +77,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
       - name: Build reader code and compare every signed HTML asset
         run: |
-          node node_modules/@opennextjs/cloudflare/dist/cli/index.js build
+          npm run research:check
+          # OpenNext's default npm build materializes every historical report.
+          # This is a reader-only build, so compile Next without regenerating
+          # authenticated static HTML. The hash gate still runs afterwards.
+          cat > .runtime-reader-open-next.config.ts <<'EOF'
+          import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+          export default { ...defineCloudflareConfig(), buildCommand: "node ./node_modules/next/dist/bin/next build" };
+          EOF
+          node node_modules/@opennextjs/cloudflare/dist/cli/index.js build --openNextConfigPath .runtime-reader-open-next.config.ts
           node scripts/check-runtime-signed-assets.mjs --built
           git diff --exit-code -- research db lib/research/generated public/research/reports
       - name: Deploy Worker runtime only (never migrate or import D1)
