@@ -1,0 +1,1419 @@
+{
+  "company": {
+    "id": "acter-5536",
+    "ticker": "5536",
+    "name": "聖暉",
+    "market": "TPEX",
+    "slug": "acter-5536",
+    "currency": "TWD",
+    "description": "公司主要經營空氣調節、環境控制、潔淨室、冰水主機、儲能設備、通風換氣工程、能源技術服務及相關機電、管線工程之設計、安裝及維護，並於民國九十九年十一月十日上櫃。"
+  },
+  "dashboard": {
+    "currentView": "2026Q3 營收 14,277.917 百萬元、法定基本 EPS 12.86 元。2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。",
+    "verificationChain": [
+      "官方財報與同期間 EPS 重算",
+      "券商來源獨立核對與匿名統計",
+      "未核實資料明確揭露",
+      "整體獨立審查及發布驗收另行進行"
+    ],
+    "conclusion": "券商預估與情境矩陣僅供研究參考，並非目標價。",
+    "forecastScenario": "public-disclosures-only",
+    "headlineForecastYears": [],
+    "focusMetric": {
+      "field": "eps",
+      "label": "法定基本 EPS"
+    },
+    "monthlyRevenue": {
+      "focusYear": 2026,
+      "cumulativeThroughMonth": 11,
+      "unitDivisor": 1000,
+      "unitLabel": "新台幣百萬元",
+      "historyStartYear": 2023,
+      "reportedCumulative": 53095852,
+      "reportedCumulativeYoy": 41.84
+    },
+    "cagrCards": [],
+    "estimateNote": "2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。 官方資料證據截止 2026-12-28；券商樣本截止 2026-12-23。 業外加分項未完整核實，未推算正常化EPS。 月報回推 2026YTDQ3 39,262,316 千元，法定財報 39,262,316 千元；差 0 千元（0.000%），在1%容許內，月報與法定財報分開保留，差額原因未確認。",
+    "brokerStudy": {
+      "asOf": "2026-12-23",
+      "latestFinancialRelease": "2026-11-09",
+      "allCandidateDocuments": 13,
+      "independentlyReviewedDocuments": 10,
+      "validBrokerReports": 10,
+      "excludedOrUnverifiedDocuments": 3,
+      "historicalReference": [
+        {
+          "fiscalYear": 2026,
+          "sampleCount": 3,
+          "sampleDateFrom": "2026-03-24",
+          "sampleDateTo": "2026-11-23",
+          "median": 51.06,
+          "singleEstimate": null,
+          "min": 45.49,
+          "max": 56.23
+        },
+        {
+          "fiscalYear": 2027,
+          "sampleCount": 3,
+          "sampleDateFrom": "2026-03-24",
+          "sampleDateTo": "2026-11-23",
+          "median": 69.6,
+          "singleEstimate": null,
+          "min": 64.23,
+          "max": 72.1
+        },
+        {
+          "fiscalYear": 2028,
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-11-23",
+          "sampleDateTo": "2026-11-23",
+          "median": null,
+          "singleEstimate": 79.38,
+          "min": null,
+          "max": null
+        }
+      ],
+      "latestComparable": [
+        {
+          "fiscalYear": 2026,
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-11-23",
+          "sampleDateTo": "2026-11-23",
+          "median": null,
+          "singleEstimate": 51.06,
+          "min": null,
+          "max": null
+        },
+        {
+          "fiscalYear": 2027,
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-11-23",
+          "sampleDateTo": "2026-11-23",
+          "median": null,
+          "singleEstimate": 69.6,
+          "min": null,
+          "max": null
+        },
+        {
+          "fiscalYear": 2028,
+          "sampleCount": 1,
+          "sampleDateFrom": "2026-11-23",
+          "sampleDateTo": "2026-11-23",
+          "median": null,
+          "singleEstimate": 79.38,
+          "min": null,
+          "max": null
+        }
+      ],
+      "sensitivityCohort": "latestComparable",
+      "basis": "ordinary",
+      "method": "同年度同券商取最新一筆；日期及樣本分開；單筆不是共識。"
+    },
+    "brokerEpsSensitivity": {
+      "year": 2027,
+      "eps": [
+        62.64,
+        69.6,
+        76.56
+      ],
+      "multiples": [
+        10,
+        15,
+        20
+      ],
+      "note": "以可核實券商預估中位數或單筆歷史參考為中心，±10%為試算假設；10/15/20倍為假設本益比，不是券商目標價。"
+    }
+  },
+  "earningsQuality": {
+    "standard": "EQ-01-v1",
+    "reviewStatus": "WARN",
+    "reviewer": "deterministic EQ-01 draft completeness check; independent review NOT_RUN",
+    "reviewedAt": "2026-12-28",
+    "coverageNote": "期間列含單季、年度、累計與部分僅具稅前附註的期間；不宣稱完整損益或 L2 已驗證。",
+    "periods": [
+      {
+        "id": "acter-5536-eq-2022fy",
+        "period": "2022FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 28262.385,
+        "operatingIncome": 3322.529,
+        "nonOperatingNet": 97.417,
+        "pretaxIncome": 3419.946,
+        "incomeTax": 920.61,
+        "netIncomeAttributable": 1933.122,
+        "reportedEps": 16.84,
+        "normalizedEps": null,
+        "weightedAverageShares": 114.81,
+        "shareholdersEquity": 7584.732,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2023fy"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2022fy",
+          "acter-5536-bridge-2022fy"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2023fy",
+        "period": "2023FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 25060.741,
+        "operatingIncome": 3263.821,
+        "nonOperatingNet": 252.18,
+        "pretaxIncome": 3516.001,
+        "incomeTax": 916.428,
+        "netIncomeAttributable": 1838.104,
+        "reportedEps": 15.03,
+        "normalizedEps": null,
+        "weightedAverageShares": 122.317,
+        "shareholdersEquity": 8811.847,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2023fy",
+          "acter-5536-acter-2024fy"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2023fy",
+          "acter-5536-bridge-2023fy"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024fy",
+        "period": "2024FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 30253.853,
+        "operatingIncome": 4406.995,
+        "nonOperatingNet": 450.224,
+        "pretaxIncome": 4857.219,
+        "incomeTax": 1269.208,
+        "netIncomeAttributable": 2617.188,
+        "reportedEps": 21.09,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10970.12,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2024fy",
+          "acter-5536-acter-2025fy",
+          "acter-5536-acter-2025q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024fy",
+          "acter-5536-bridge-2024fy"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024q3",
+        "period": "2024Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 7620.525,
+        "operatingIncome": 1144.54,
+        "nonOperatingNet": 111.159,
+        "pretaxIncome": 1255.699,
+        "incomeTax": 311.147,
+        "netIncomeAttributable": 627.961,
+        "reportedEps": 5.06,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10625.976,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024q3",
+          "acter-5536-bridge-2024q3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2024ytdq3",
+        "period": "2024YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 20756.843,
+        "operatingIncome": 3096.466,
+        "nonOperatingNet": 307.786,
+        "pretaxIncome": 3404.252,
+        "incomeTax": 905.335,
+        "netIncomeAttributable": 1872.664,
+        "reportedEps": 15.09,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10625.976,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2024ytdq3",
+          "acter-5536-bridge-2024ytdq3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025fy",
+        "period": "2025FY",
+        "periodType": "annual",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 41481.912,
+        "operatingIncome": 5703.335,
+        "nonOperatingNet": 359.159,
+        "pretaxIncome": 6062.494,
+        "incomeTax": 1458.16,
+        "netIncomeAttributable": 3526.877,
+        "reportedEps": 28.42,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 13118.953,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025fy",
+          "acter-5536-acter-2026q1",
+          "acter-5536-acter-2026q2",
+          "acter-5536-acter-2026q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025fy",
+          "acter-5536-bridge-2025fy"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025q1",
+        "period": "2025Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 8556.023,
+        "operatingIncome": 1023.66,
+        "nonOperatingNet": 109.273,
+        "pretaxIncome": 1132.933,
+        "incomeTax": 256.474,
+        "netIncomeAttributable": 642.853,
+        "reportedEps": 5.18,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10242.54,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q1"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025q1",
+          "acter-5536-bridge-2025q1"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025q2",
+        "period": "2025Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 10907.882,
+        "operatingIncome": 1568.645,
+        "nonOperatingNet": -37.621,
+        "pretaxIncome": 1531.024,
+        "incomeTax": 433.17,
+        "netIncomeAttributable": 861.85,
+        "reportedEps": 6.95,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10743.951,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q2"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025q2",
+          "acter-5536-bridge-2025q2"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025q3",
+        "period": "2025Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 11041.635,
+        "operatingIncome": 1578.203,
+        "nonOperatingNet": 179.198,
+        "pretaxIncome": 1757.401,
+        "incomeTax": 400.596,
+        "netIncomeAttributable": 1020.393,
+        "reportedEps": 8.22,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 12425.171,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025q3",
+          "acter-5536-acter-2026q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025q3",
+          "acter-5536-bridge-2025q3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025ytdq2",
+        "period": "2025YTDQ2",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 19463.905,
+        "operatingIncome": 2592.305,
+        "nonOperatingNet": 71.652,
+        "pretaxIncome": 2663.957,
+        "incomeTax": 689.644,
+        "netIncomeAttributable": 1504.703,
+        "reportedEps": 12.13,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 10743.951,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q2"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025ytdq2",
+          "acter-5536-bridge-2025ytdq2"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2025ytdq3",
+        "period": "2025YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 30505.54,
+        "operatingIncome": 4170.508,
+        "nonOperatingNet": 250.85,
+        "pretaxIncome": 4421.358,
+        "incomeTax": 1090.24,
+        "netIncomeAttributable": 2525.096,
+        "reportedEps": 20.35,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 12425.171,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2025q3",
+          "acter-5536-acter-2026q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2025ytdq3",
+          "acter-5536-bridge-2025ytdq3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2026q1",
+        "period": "2026Q1",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 11603.182,
+        "operatingIncome": 2299.598,
+        "nonOperatingNet": 71.626,
+        "pretaxIncome": 2371.224,
+        "incomeTax": 547.967,
+        "netIncomeAttributable": 1583.203,
+        "reportedEps": 12.76,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 13101.534,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q1"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2026q1",
+          "acter-5536-bridge-2026q1"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2026q2",
+        "period": "2026Q2",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 13381.217,
+        "operatingIncome": 2125.655,
+        "nonOperatingNet": 106.132,
+        "pretaxIncome": 2231.787,
+        "incomeTax": 497.476,
+        "netIncomeAttributable": 1360.622,
+        "reportedEps": 10.97,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 16612.189,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q2"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2026q2",
+          "acter-5536-bridge-2026q2"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2026q3",
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 14277.917,
+        "operatingIncome": 2693.851,
+        "nonOperatingNet": 173.463,
+        "pretaxIncome": 2867.314,
+        "incomeTax": 757.073,
+        "netIncomeAttributable": 1596.086,
+        "reportedEps": 12.86,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 17882.451,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2026q3",
+          "acter-5536-bridge-2026q3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2026ytdq2",
+        "period": "2026YTDQ2",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 24984.399,
+        "operatingIncome": 4425.253,
+        "nonOperatingNet": 177.758,
+        "pretaxIncome": 4603.011,
+        "incomeTax": 1045.443,
+        "netIncomeAttributable": 2943.825,
+        "reportedEps": 23.73,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 16612.189,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q2"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2026ytdq2",
+          "acter-5536-bridge-2026ytdq2"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      },
+      {
+        "id": "acter-5536-eq-2026ytdq3",
+        "period": "2026YTDQ3",
+        "periodType": "ytd",
+        "currency": "TWD",
+        "scale": "million",
+        "revenue": 39262.316,
+        "operatingIncome": 7119.104,
+        "nonOperatingNet": 351.221,
+        "pretaxIncome": 7470.325,
+        "incomeTax": 1802.516,
+        "netIncomeAttributable": 4539.911,
+        "reportedEps": 36.59,
+        "normalizedEps": null,
+        "weightedAverageShares": 124.081,
+        "shareholdersEquity": 17882.451,
+        "adjustments": [],
+        "sourceIds": [
+          "acter-5536-acter-2026q3"
+        ],
+        "claimIds": [
+          "acter-5536-eps-2026ytdq3",
+          "acter-5536-bridge-2026ytdq3"
+        ],
+        "normalizationNote": "逐項稅額、歸母分攤及實現狀態未確認；不估填正常化 EPS，也不以有效稅率代理項目稅額。"
+      }
+    ],
+    "qualitativeFlags": [
+      "other"
+    ],
+    "l2": {
+      "status": "NOT_RUN",
+      "summary": "業外穿透未驗證：個別業外項目稅額、歸母分攤或實現分類缺證據，僅保留可查證的法定數字，不提供正常化 EPS、調整幅度或基於它們的估值。",
+      "sourceIds": [
+        "acter-5536-acter-2025q3",
+        "acter-5536-acter-2026q1",
+        "acter-5536-acter-2026q2",
+        "acter-5536-acter-2026q3",
+        "acter-5536-acter-2023fy",
+        "acter-5536-acter-2024fy",
+        "acter-5536-acter-2025fy",
+        "acter-5536-official-monthly-tpex"
+      ],
+      "claimIds": [
+        "acter-5536-evidence-gaps"
+      ]
+    },
+    "valuation": {
+      "epsBasis": "not_applicable",
+      "doubleCountChecked": true,
+      "notes": "未提出估值、目標價或正常化 EPS；無調整可重複扣減。"
+    },
+    "notes": "reviewedAt 為本次確定性機器檢查日期，不是獨立審查日期。未證明實現分類的稅前項目保留於 claims 與 normalizationNote，不假填 adjustments 的分類、稅額或 EPS 影響。"
+  },
+  "actuals": [
+    {
+      "id": "acter-5536-actual-2022fy",
+      "period": "2022FY",
+      "fiscalYear": 2022,
+      "quarter": null,
+      "revenue": 28262.385,
+      "grossProfit": 4778.151,
+      "grossMargin": 16.9064,
+      "operatingIncome": 3322.529,
+      "operatingMargin": 11.756,
+      "netIncome": 1933.122,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 6.8399,
+      "eps": 16.84,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1933122,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2023fy",
+          "location": "PDF p.51; 2022FY; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 114810,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2023fy",
+          "location": "PDF p.51; 2022FY; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2023fy",
+      "period": "2023FY",
+      "fiscalYear": 2023,
+      "quarter": null,
+      "revenue": 25060.741,
+      "grossProfit": 4917.748,
+      "grossMargin": 19.6233,
+      "operatingIncome": 3263.821,
+      "operatingMargin": 13.0236,
+      "netIncome": 1838.104,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 7.3346,
+      "eps": 15.03,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1838104,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2023fy",
+          "location": "PDF p.51; 2023FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 122317,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2023fy",
+          "location": "PDF p.51; 2023FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2024fy",
+      "period": "2024FY",
+      "fiscalYear": 2024,
+      "quarter": null,
+      "revenue": 30253.853,
+      "grossProfit": 6577.847,
+      "grossMargin": 21.7422,
+      "operatingIncome": 4406.995,
+      "operatingMargin": 14.5667,
+      "netIncome": 2617.188,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 8.6508,
+      "eps": 21.09,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 2617188,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2024fy",
+          "location": "PDF p.51; 2024FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2024fy",
+          "location": "PDF p.51; 2024FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2024q3",
+      "period": "2024Q3",
+      "fiscalYear": 2024,
+      "quarter": 3,
+      "revenue": 7620.525,
+      "grossProfit": 1733.797,
+      "grossMargin": 22.7517,
+      "operatingIncome": 1144.54,
+      "operatingMargin": 15.0192,
+      "netIncome": 627.961,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 8.2404,
+      "eps": 5.06,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 627961,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2025q3",
+          "location": "PDF p.26; 2024Q3; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2025q3",
+          "location": "PDF p.26; 2024Q3; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2025fy",
+      "period": "2025FY",
+      "fiscalYear": 2025,
+      "quarter": null,
+      "revenue": 41481.912,
+      "grossProfit": 7848.108,
+      "grossMargin": 18.9193,
+      "operatingIncome": 5703.335,
+      "operatingMargin": 13.749,
+      "netIncome": 3526.877,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 8.5022,
+      "eps": 28.42,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 3526877,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2025fy",
+          "location": "PDF p.50; 2025FY; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2025fy",
+          "location": "PDF p.50; 2025FY; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2025q1",
+      "period": "2025Q1",
+      "fiscalYear": 2025,
+      "quarter": 1,
+      "revenue": 8556.023,
+      "grossProfit": 1536.448,
+      "grossMargin": 17.9575,
+      "operatingIncome": 1023.66,
+      "operatingMargin": 11.9642,
+      "netIncome": 642.853,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 7.5135,
+      "eps": 5.18,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 642853,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2026q1",
+          "location": "PDF p.26; 2025Q1; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2026q1",
+          "location": "PDF p.26; 2025Q1; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2025q2",
+      "period": "2025Q2",
+      "fiscalYear": 2025,
+      "quarter": 2,
+      "revenue": 10907.882,
+      "grossProfit": 2100.786,
+      "grossMargin": 19.2593,
+      "operatingIncome": 1568.645,
+      "operatingMargin": 14.3808,
+      "netIncome": 861.85,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 7.9012,
+      "eps": 6.95,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 861850,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2026q2",
+          "location": "PDF p.27; 2025Q2; basic-EPS note column 2",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2026q2",
+          "location": "PDF p.27; 2025Q2; basic-EPS note column 2"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2025q3",
+      "period": "2025Q3",
+      "fiscalYear": 2025,
+      "quarter": 3,
+      "revenue": 11041.635,
+      "grossProfit": 1968.283,
+      "grossMargin": 17.826,
+      "operatingIncome": 1578.203,
+      "operatingMargin": 14.2932,
+      "netIncome": 1020.393,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 9.2413,
+      "eps": 8.22,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1020393,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2025q3",
+          "location": "PDF p.26; 2025Q3; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2025q3",
+          "location": "PDF p.26; 2025Q3; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2026q1",
+      "period": "2026Q1",
+      "fiscalYear": 2026,
+      "quarter": 1,
+      "revenue": 11603.182,
+      "grossProfit": 2944.832,
+      "grossMargin": 25.3795,
+      "operatingIncome": 2299.598,
+      "operatingMargin": 19.8187,
+      "netIncome": 1583.203,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 13.6446,
+      "eps": 12.76,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1583203,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2026q1",
+          "location": "PDF p.26; 2026Q1; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2026q1",
+          "location": "PDF p.26; 2026Q1; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2026q2",
+      "period": "2026Q2",
+      "fiscalYear": 2026,
+      "quarter": 2,
+      "revenue": 13381.217,
+      "grossProfit": 2761.612,
+      "grossMargin": 20.638,
+      "operatingIncome": 2125.655,
+      "operatingMargin": 15.8854,
+      "netIncome": 1360.622,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 10.1681,
+      "eps": 10.97,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1360622,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2026q2",
+          "location": "PDF p.27; 2026Q2; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2026q2",
+          "location": "PDF p.27; 2026Q2; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    },
+    {
+      "id": "acter-5536-actual-2026q3",
+      "period": "2026Q3",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "revenue": 14277.917,
+      "grossProfit": 3462.785,
+      "grossMargin": 24.2527,
+      "operatingIncome": 2693.851,
+      "operatingMargin": 18.8673,
+      "netIncome": 1596.086,
+      "netIncomeBasis": "parentOrdinary",
+      "netMargin": 11.1787,
+      "eps": 12.86,
+      "epsCalculation": {
+        "basis": "basic",
+        "accountingBasis": "TIFRS consolidated",
+        "numerator": {
+          "kind": "parentProfitForEPS",
+          "value": 1596086,
+          "scale": "thousand",
+          "label": "歸屬於母公司普通股股東之本期淨利",
+          "sourceId": "acter-5536-acter-2026q3",
+          "location": "PDF p.28; 2026Q3; basic-EPS note column 1",
+          "currency": "TWD"
+        },
+        "denominator": {
+          "kind": "weightedAverageOrdinaryShares",
+          "value": 124081,
+          "scale": "thousand",
+          "label": "基本每股盈餘之普通股加權平均股數（千股）",
+          "sourceId": "acter-5536-acter-2026q3",
+          "location": "PDF p.28; 2026Q3; basic-EPS note column 1"
+        },
+        "roundingDecimals": 2,
+        "roundingMode": "half-up"
+      },
+      "companyId": "acter-5536"
+    }
+  ],
+  "monthlyRevenue": [
+    {
+      "year": 2023,
+      "month": 1,
+      "revenue": 1431622,
+      "mom": -48.37,
+      "yoy": -10.41
+    },
+    {
+      "year": 2023,
+      "month": 2,
+      "revenue": 1829658,
+      "mom": 27.8,
+      "yoy": 36.22
+    },
+    {
+      "year": 2023,
+      "month": 3,
+      "revenue": 2315394,
+      "mom": 26.54,
+      "yoy": -4.08
+    },
+    {
+      "year": 2023,
+      "month": 4,
+      "revenue": 2238198,
+      "mom": -3.33,
+      "yoy": 19.78
+    },
+    {
+      "year": 2023,
+      "month": 5,
+      "revenue": 2056208,
+      "mom": -8.13,
+      "yoy": 4.11
+    },
+    {
+      "year": 2023,
+      "month": 6,
+      "revenue": 2102555,
+      "mom": 2.25,
+      "yoy": -22.12
+    },
+    {
+      "year": 2023,
+      "month": 7,
+      "revenue": 1917166,
+      "mom": -8.81,
+      "yoy": -31.75
+    },
+    {
+      "year": 2023,
+      "month": 8,
+      "revenue": 1964154,
+      "mom": 2.45,
+      "yoy": -29.04
+    },
+    {
+      "year": 2023,
+      "month": 9,
+      "revenue": 2581760,
+      "mom": 31.44,
+      "yoy": -6.47
+    },
+    {
+      "year": 2023,
+      "month": 10,
+      "revenue": 2018897,
+      "mom": -21.8,
+      "yoy": -12.73
+    },
+    {
+      "year": 2023,
+      "month": 11,
+      "revenue": 2237861,
+      "mom": 10.84,
+      "yoy": -23.85
+    },
+    {
+      "year": 2023,
+      "month": 12,
+      "revenue": 2367268,
+      "mom": 5.78,
+      "yoy": -14.63
+    },
+    {
+      "year": 2024,
+      "month": 1,
+      "revenue": 2023189,
+      "mom": -14.53,
+      "yoy": 41.32
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "revenue": 1326179,
+      "mom": -34.45,
+      "yoy": -27.51
+    },
+    {
+      "year": 2024,
+      "month": 3,
+      "revenue": 2127367,
+      "mom": 60.41,
+      "yoy": -8.12
+    },
+    {
+      "year": 2024,
+      "month": 4,
+      "revenue": 2449292,
+      "mom": 15.13,
+      "yoy": 9.43
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "revenue": 2432746,
+      "mom": -0.67,
+      "yoy": 18.31
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "revenue": 2777545,
+      "mom": 14.17,
+      "yoy": 32.1
+    },
+    {
+      "year": 2024,
+      "month": 7,
+      "revenue": 2205562,
+      "mom": -20.59,
+      "yoy": 15.04
+    },
+    {
+      "year": 2024,
+      "month": 8,
+      "revenue": 2379433,
+      "mom": 7.88,
+      "yoy": 21.14
+    },
+    {
+      "year": 2024,
+      "month": 9,
+      "revenue": 3035530,
+      "mom": 27.57,
+      "yoy": 17.57
+    },
+    {
+      "year": 2024,
+      "month": 10,
+      "revenue": 2716737,
+      "mom": -10.5,
+      "yoy": 34.56
+    },
+    {
+      "year": 2024,
+      "month": 11,
+      "revenue": 3105028,
+      "mom": 14.29,
+      "yoy": 38.74
+    },
+    {
+      "year": 2024,
+      "month": 12,
+      "revenue": 3675245,
+      "mom": 18.36,
+      "yoy": 55.25
+    },
+    {
+      "year": 2025,
+      "month": 1,
+      "revenue": 2641579,
+      "mom": -28.12,
+      "yoy": 30.56
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "revenue": 2671767,
+      "mom": 1.14,
+      "yoy": 101.46
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "revenue": 3242677,
+      "mom": 21.36,
+      "yoy": 52.42
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "revenue": 3549566,
+      "mom": 9.46,
+      "yoy": 44.92
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "revenue": 3535929,
+      "mom": -0.38,
+      "yoy": 45.34
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "revenue": 3822387,
+      "mom": 8.1,
+      "yoy": 37.61
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "revenue": 3757320,
+      "mom": -1.7,
+      "yoy": 70.35
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "revenue": 3375272,
+      "mom": -10.16,
+      "yoy": 41.85
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "revenue": 3909043,
+      "mom": 15.81,
+      "yoy": 28.77
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "revenue": 3201612,
+      "mom": -18.09,
+      "yoy": 17.84
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "revenue": 3726875,
+      "mom": 16.4,
+      "yoy": 20.02
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "revenue": 4047885,
+      "mom": 8.61,
+      "yoy": 10.13
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "revenue": 3666241,
+      "mom": -9.42,
+      "yoy": 38.78
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "revenue": 2744753,
+      "mom": -25.13,
+      "yoy": 2.73
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "revenue": 5192188,
+      "mom": 89.16,
+      "yoy": 60.12
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "revenue": 4088049,
+      "mom": -21.26,
+      "yoy": 15.17
+    },
+    {
+      "year": 2026,
+      "month": 5,
+      "revenue": 4518885,
+      "mom": 10.53,
+      "yoy": 27.79
+    },
+    {
+      "year": 2026,
+      "month": 6,
+      "revenue": 4774283,
+      "mom": 5.65,
+      "yoy": 24.9
+    },
+    {
+      "year": 2026,
+      "month": 7,
+      "revenue": 3885491,
+      "mom": -18.61,
+      "yoy": 3.41
+    },
+    {
+      "year": 2026,
+      "month": 8,
+      "revenue": 4878663,
+      "mom": 25.56,
+      "yoy": 44.54
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "revenue": 5513763,
+      "mom": 13.01,
+      "yoy": 41.05
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "revenue": 5108342,
+      "mom": -7.35,
+      "yoy": 59.55
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "revenue": 8725194,
+      "mom": 70.8,
+      "yoy": 134.12
+    }
+  ],
+  "segments": [],
+  "forecasts": [],
+  "signals": [
+    {
+      "asOfDate": "2026-12-23",
+      "metric": "evidence_completeness",
+      "status": "yellow",
+      "valueText": "法定實績核對；個別業外加分項及整體獨立審查仍待完成",
+      "notes": null
+    }
+  ],
+  "capacity": [],
+  "catalysts": [],
+  "risks": [
+    {
+      "title": "會計師查核／核閱範圍",
+      "impact": "會計師作成保留結論：除保留結論基礎段所述被投資公司財務報告若經核閱可能產生調整之影響外，未發現合併財務報告在所有重大方面有未依規定編製而無法允當表達之情事。",
+      "probability": "不推定",
+      "status": "公開揭露",
+      "notes": "依據公司財報，非投資評級。"
+    },
+    {
+      "title": "財務及市場風險",
+      "impact": "民國一一五年九月底，新台幣相對美元、人民幣、日圓及新加坡幣貶值或升值1%，其他因素不變，前九月稅前淨利將增加或減少11,508千元。",
+      "probability": "不推定",
+      "status": "公開揭露",
+      "notes": "依據公司財報，非投資評級。"
+    },
+    {
+      "title": "個別業外項目稅額尚未核對",
+      "impact": "個別業外項目缺證據，不作正常化 EPS 或估值依據",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。"
+    },
+    {
+      "title": "個別業外項目歸母與非控制權益分攤尚未核對",
+      "impact": "個別業外項目缺證據，不作正常化 EPS 或估值依據",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。"
+    },
+    {
+      "title": "部分歷史財報的原始公告日期未完全確認；取得日與原始公告日分開",
+      "impact": "仍須查核",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。"
+    },
+    {
+      "title": "已實現／未實現拆分尚未核對",
+      "impact": "個別業外項目缺證據，不作正常化 EPS 或估值依據",
+      "probability": "已確認為本包待辦",
+      "status": "待核對",
+      "notes": "此為資料與程序風險，不是股票投資評級。"
+    }
+  ],
+  "reports": [
+    {
+      "id": "acter-5536-draft",
+      "title": "聖暉 5536｜完整研究報告",
+      "slug": "acter-5536",
+      "summary": "2026Q3 營收 14,277.917 百萬元、法定基本 EPS 12.86 元。2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。",
+      "thesis": "2026Q3 營收 14,277.917 百萬元、法定基本 EPS 12.86 元。2027F 財報公布後券商預估 EPS 69.60 元，樣本 1 家（單筆，非共識）。",
+      "status": "published",
+      "version": "1.0.0",
+      "htmlPath": "/research/reports/acter-5536.html",
+      "pdfPath": null,
+      "publishedAt": "2026-12-28"
+    }
+  ]
+}
