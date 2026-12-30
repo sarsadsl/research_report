@@ -211,7 +211,7 @@ export async function publishResearch(options, rootDir = process.cwd()) {
     },
     async import(candidate) {
       const run = buildRunMetadata(pkg, { ...candidate, importedAt: new Date().toISOString() });
-      const output = node(["scripts/research-import.mjs", slug, "--remote"], { RESEARCH_D1_DATABASE: record.database.name });
+      const output = node(["scripts/research-import.mjs", slug, "--remote", ...(pkg.schemaVersion==="1.1.0"?["--skip-migrations"]:[])], { RESEARCH_D1_DATABASE: record.database.name });
       if (!output.includes(`D1 import verified: ${run.id}`) || !output.includes("RESULT: IMPORTED")) throw new Error("Importer did not confirm verification");
       return { status: "VERIFIED", runId: run.id, rowCounts: run.rowCounts, reportHash: candidate.reportHash };
     },

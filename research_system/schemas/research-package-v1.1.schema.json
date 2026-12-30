@@ -1,0 +1,5614 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://research-report.local/schemas/research-package-v1.1.schema.json",
+  "title": "Research Package v1.1 (proposed, not live)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packageVersion",
+    "asOfDate",
+    "company",
+    "report",
+    "thesis",
+    "dashboard",
+    "actuals",
+    "monthlyRevenue",
+    "segments",
+    "forecasts",
+    "capacity",
+    "catalysts",
+    "risks",
+    "signalRules",
+    "signalSnapshots",
+    "sections",
+    "sources",
+    "claims",
+    "industryProfiles",
+    "industryMetrics",
+    "segmentGroups",
+    "estimateCohorts",
+    "priceSnapshots",
+    "valuationReferences",
+    "reportCoverage",
+    "sectionEligibility",
+    "publicFindings",
+    "brokerCoveragePublic",
+    "sourcePrivacy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1.0"
+    },
+    "packageVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asOfDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "company": {
+      "$ref": "#/$defs/company"
+    },
+    "report": {
+      "$ref": "#/$defs/report"
+    },
+    "thesis": {
+      "$ref": "#/$defs/thesis"
+    },
+    "dashboard": {
+      "$ref": "#/$defs/dashboard"
+    },
+    "actuals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actual"
+      }
+    },
+    "monthlyRevenue": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/monthlyRevenue"
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    },
+    "forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/forecast"
+      }
+    },
+    "capacity": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capacity"
+      }
+    },
+    "catalysts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/catalyst"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/risk"
+      }
+    },
+    "signalRules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/signalRule"
+      }
+    },
+    "signalSnapshots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/signalSnapshot"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "earningsQuality": {
+      "$ref": "#/$defs/earningsQuality"
+    },
+    "industryProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profileSelection"
+      },
+      "minItems": 1
+    },
+    "industryMetrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/industryMetric"
+      },
+      "minItems": 0
+    },
+    "segmentGroups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/segmentGroup"
+      },
+      "minItems": 0
+    },
+    "estimateCohorts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/estimateCohort"
+      },
+      "minItems": 0
+    },
+    "priceSnapshots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/priceSnapshot"
+      },
+      "minItems": 0
+    },
+    "valuationReferences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/valuationReference"
+      },
+      "minItems": 0
+    },
+    "reportCoverage": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/coverageStatus"
+      },
+      "minItems": 1
+    },
+    "sectionEligibility": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sectionGate"
+      },
+      "minItems": 0
+    },
+    "publicFindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/publicFinding"
+      },
+      "minItems": 0
+    },
+    "brokerCoveragePublic": {
+      "$ref": "#/$defs/brokerCoveragePublic"
+    },
+    "sourcePrivacy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourcePrivacyClass"
+      },
+      "minItems": 1
+    },
+    "epcContractRealization": {
+      "$ref": "#/$defs/epcModule"
+    }
+  },
+  "$defs": {
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentView",
+        "verificationChain",
+        "conclusion",
+        "forecastScenario",
+        "headlineForecastYears",
+        "focusMetric",
+        "monthlyRevenue",
+        "cagrCards",
+        "estimateNote"
+      ],
+      "properties": {
+        "currentView": {
+          "type": "string"
+        },
+        "currentThesis": {
+          "type": "string"
+        },
+        "verificationChain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "conclusion": {
+          "type": "string"
+        },
+        "forecastScenario": {
+          "type": "string"
+        },
+        "headlineForecastYears": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "focusMetric": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "label"
+          ],
+          "properties": {
+            "field": {
+              "enum": [
+                "revenue",
+                "grossMargin",
+                "netIncome",
+                "eps",
+                "optoShare"
+              ]
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        },
+        "monthlyRevenue": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "focusYear",
+            "cumulativeThroughMonth",
+            "unitDivisor",
+            "unitLabel"
+          ],
+          "properties": {
+            "focusYear": {
+              "type": "integer"
+            },
+            "cumulativeThroughMonth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "unitDivisor": {
+              "type": "number",
+              "minimum": 1e-06
+            },
+            "unitLabel": {
+              "type": "string"
+            },
+            "historyStartYear": {
+              "type": "integer",
+              "minimum": 1900
+            },
+            "reportedCumulative": {
+              "type": "number"
+            },
+            "reportedCumulativeYoy": {
+              "type": "number"
+            }
+          }
+        },
+        "usFiscalResearch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "brokerCoverage",
+            "cohorts",
+            "sourceIds",
+            "issuerFacts"
+          ],
+          "properties": {
+            "scope": {
+              "const": "US-GAAP-fiscal-quarters"
+            },
+            "issuerFacts": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "period": {
+                  "type": "string"
+                },
+                "fiscalPeriodEnd": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "amountScale": {
+                  "type": "string"
+                },
+                "nonGaapDilutedEps": {
+                  "type": "number"
+                },
+                "nonGaapNetIncome": {
+                  "type": "number"
+                },
+                "segments": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "revenue",
+                      "grossMargin",
+                      "operatingMargin"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "revenue": {
+                        "type": "number"
+                      },
+                      "grossMargin": {
+                        "type": "number"
+                      },
+                      "operatingMargin": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "productMix": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "dramRevenueApprox",
+                    "nandRevenueApprox"
+                  ],
+                  "properties": {
+                    "dramRevenueApprox": {
+                      "type": "number"
+                    },
+                    "nandRevenueApprox": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "cashFlow": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "cashFromOperations",
+                    "grossCapex",
+                    "netCapex",
+                    "adjustedFreeCashFlow",
+                    "customerDepositsFinancingApprox"
+                  ],
+                  "properties": {
+                    "cashFromOperations": {
+                      "type": "number"
+                    },
+                    "grossCapex": {
+                      "type": "number"
+                    },
+                    "netCapex": {
+                      "type": "number"
+                    },
+                    "adjustedFreeCashFlow": {
+                      "type": "number"
+                    },
+                    "customerDepositsFinancingApprox": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "balance": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "cash",
+                    "shortTermInvestments",
+                    "assets",
+                    "liabilities",
+                    "equity",
+                    "currentAssets",
+                    "currentLiabilities"
+                  ],
+                  "properties": {
+                    "cash": {
+                      "type": "number"
+                    },
+                    "shortTermInvestments": {
+                      "type": "number"
+                    },
+                    "assets": {
+                      "type": "number"
+                    },
+                    "liabilities": {
+                      "type": "number"
+                    },
+                    "equity": {
+                      "type": "number"
+                    },
+                    "currentAssets": {
+                      "type": "number"
+                    },
+                    "currentLiabilities": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "guidance": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "period",
+                    "revenueLow",
+                    "revenueHigh",
+                    "gaapDilutedEpsLow",
+                    "gaapDilutedEpsHigh",
+                    "nonGaapDilutedEpsLow",
+                    "nonGaapDilutedEpsHigh"
+                  ],
+                  "properties": {
+                    "period": {
+                      "type": "string"
+                    },
+                    "revenueLow": {
+                      "type": "number"
+                    },
+                    "revenueHigh": {
+                      "type": "number"
+                    },
+                    "gaapDilutedEpsLow": {
+                      "type": "number"
+                    },
+                    "gaapDilutedEpsHigh": {
+                      "type": "number"
+                    },
+                    "nonGaapDilutedEpsLow": {
+                      "type": "number"
+                    },
+                    "nonGaapDilutedEpsHigh": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "nonOperating": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "interestIncome",
+                    "otherNonOperatingNet",
+                    "pretaxIncome",
+                    "equityInvestmentAdjustment",
+                    "shareBasedCompensationAdjustment",
+                    "estimatedTaxAdjustment",
+                    "status"
+                  ],
+                  "properties": {
+                    "interestIncome": {
+                      "type": "number"
+                    },
+                    "otherNonOperatingNet": {
+                      "type": "number"
+                    },
+                    "pretaxIncome": {
+                      "type": "number"
+                    },
+                    "equityInvestmentAdjustment": {
+                      "type": "number"
+                    },
+                    "shareBasedCompensationAdjustment": {
+                      "type": "number"
+                    },
+                    "estimatedTaxAdjustment": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "sca": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "signed",
+                    "priorQuarterEnd",
+                    "previousCall",
+                    "remainingPerformanceObligationsApprox",
+                    "financialCommitmentsApprox",
+                    "fy27H1CapexGuidanceApprox"
+                  ],
+                  "properties": {
+                    "signed": {
+                      "type": "number"
+                    },
+                    "priorQuarterEnd": {
+                      "type": "number"
+                    },
+                    "previousCall": {
+                      "type": "number"
+                    },
+                    "remainingPerformanceObligationsApprox": {
+                      "type": "number"
+                    },
+                    "financialCommitmentsApprox": {
+                      "type": "number"
+                    },
+                    "fy27H1CapexGuidanceApprox": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "locators": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "segments",
+                    "guidance",
+                    "cashBalance",
+                    "productMixAndSca",
+                    "capexAndProcess",
+                    "nonOperating"
+                  ],
+                  "properties": {
+                    "segments": {
+                      "type": "string"
+                    },
+                    "guidance": {
+                      "type": "string"
+                    },
+                    "cashBalance": {
+                      "type": "string"
+                    },
+                    "productMixAndSca": {
+                      "type": "string"
+                    },
+                    "capexAndProcess": {
+                      "type": "string"
+                    },
+                    "nonOperating": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "period",
+                "fiscalPeriodEnd",
+                "currency",
+                "amountScale",
+                "nonGaapDilutedEps",
+                "nonGaapNetIncome",
+                "segments",
+                "productMix",
+                "cashFlow",
+                "balance",
+                "guidance",
+                "nonOperating",
+                "sca",
+                "locators"
+              ]
+            },
+            "brokerCoverage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "taskSources",
+                "independentlyReviewed",
+                "validBrokerReports",
+                "directReports",
+                "latestFinancialRelease"
+              ],
+              "properties": {
+                "taskSources": {
+                  "type": "integer",
+                  "minimum": 5
+                },
+                "independentlyReviewed": {
+                  "type": "integer",
+                  "minimum": 5
+                },
+                "validBrokerReports": {
+                  "type": "integer",
+                  "minimum": 5
+                },
+                "directReports": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "latestFinancialRelease": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            },
+            "cohorts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "periodScope",
+                  "currency",
+                  "accountingBasis",
+                  "shareBasis",
+                  "sampleCount",
+                  "sampleDateFrom",
+                  "sampleDateTo",
+                  "median",
+                  "descriptiveMedian",
+                  "singleEstimate",
+                  "min",
+                  "max",
+                  "strictComparable",
+                  "interpretation"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer"
+                  },
+                  "periodScope": {
+                    "enum": [
+                      "FY",
+                      "CY",
+                      "unclear"
+                    ]
+                  },
+                  "currency": {
+                    "enum": [
+                      "USD",
+                      "unclear"
+                    ]
+                  },
+                  "accountingBasis": {
+                    "enum": [
+                      "GAAP",
+                      "issuer-non-GAAP",
+                      "broker-adjusted",
+                      "unclear"
+                    ]
+                  },
+                  "shareBasis": {
+                    "enum": [
+                      "diluted",
+                      "basic",
+                      "latest-share",
+                      "unclear"
+                    ]
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sampleDateFrom": {
+                    "type": "string"
+                  },
+                  "sampleDateTo": {
+                    "type": "string"
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "descriptiveMedian": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "singleEstimate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "strictComparable": {
+                    "type": "boolean"
+                  },
+                  "interpretation": {
+                    "enum": [
+                      "single_broker_reference",
+                      "comparable_cohort",
+                      "descriptive_not_consensus"
+                    ]
+                  }
+                }
+              }
+            },
+            "sourceIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "micronPrivatePreview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "sections",
+            "matrix"
+          ],
+          "properties": {
+            "status": {
+              "const": "NOT_REVIEWED"
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 17,
+              "maxItems": 17,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "n",
+                  "title",
+                  "body"
+                ],
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 17
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "matrix": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario",
+                  "eps",
+                  "multiples",
+                  "illustrativePrices"
+                ],
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "eps": {
+                    "type": "number"
+                  },
+                  "multiples": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "illustrativePrices": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "quarterlyRevenue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "sourceIds",
+            "unitLabel"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 10
+            },
+            "sourceIds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "unitLabel": {
+              "const": "USD million"
+            }
+          }
+        },
+        "cagrCards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "label",
+              "baseYear",
+              "targetYear",
+              "baseValue",
+              "years"
+            ],
+            "properties": {
+              "field": {
+                "enum": [
+                  "revenue",
+                  "grossMargin",
+                  "netIncome",
+                  "eps",
+                  "optoShare"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "baseYear": {
+                "type": "integer"
+              },
+              "targetYear": {
+                "type": "integer"
+              },
+              "baseValue": {
+                "type": "number",
+                "minimum": 1e-06
+              },
+              "years": {
+                "type": "number",
+                "minimum": 1e-06
+              }
+            }
+          }
+        },
+        "brokerStudy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "latestFinancialRelease",
+            "allCandidateDocuments",
+            "independentlyReviewedDocuments",
+            "validBrokerReports",
+            "excludedOrUnverifiedDocuments",
+            "historicalReference",
+            "latestComparable",
+            "sensitivityCohort",
+            "basis",
+            "method"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "format": "date"
+            },
+            "latestFinancialRelease": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "allCandidateDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "independentlyReviewedDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "validBrokerReports": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excludedOrUnverifiedDocuments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "historicalReference": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "sampleCount",
+                  "sampleDateFrom",
+                  "sampleDateTo",
+                  "median",
+                  "singleEstimate",
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sampleDateFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "sampleDateTo": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "singleEstimate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "latestComparable": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "sampleCount",
+                  "sampleDateFrom",
+                  "sampleDateTo",
+                  "median",
+                  "singleEstimate",
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sampleDateFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "sampleDateTo": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "singleEstimate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "sensitivityCohort": {
+              "enum": [
+                "latestComparable",
+                "historicalReference"
+              ]
+            },
+            "basis": {
+              "const": "ordinary"
+            },
+            "method": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 180
+            }
+          }
+        },
+        "brokerEpsSensitivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "year",
+            "eps",
+            "multiples",
+            "note"
+          ],
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "eps": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "multiples": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 200
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 300
+            }
+          }
+        },
+        "historicalBrokerEpsReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "sampleCount",
+            "basis",
+            "rows"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "sampleCount": {
+              "const": 1
+            },
+            "basis": {
+              "const": "as-presented"
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "eps"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "eps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "anonymousBrokerEps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "rows"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fiscalYear",
+                  "group",
+                  "sampleCount",
+                  "median"
+                ],
+                "properties": {
+                  "fiscalYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "group": {
+                    "enum": [
+                      "domestic",
+                      "foreign",
+                      "investment-bank"
+                    ]
+                  },
+                  "sampleCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "median": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "sampleCount": {
+                          "minimum": 2
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "median": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "median": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "estimateNote": {
+          "type": "string"
+        },
+        "demandOutlook": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/demandOutlook"
+          }
+        },
+        "competitorComparison": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/competitorComparison"
+          }
+        },
+        "marketShareNote": {
+          "type": "string"
+        },
+        "brokerReview": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "period",
+              "reports",
+              "assessment"
+            ],
+            "properties": {
+              "period": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reports": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assessment": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "capexSensitivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "budgetNtdMillion",
+            "approvedBudgetUsdMillion",
+            "existing2026CashCapexUsdMillion",
+            "depreciationYears",
+            "taxRate",
+            "weightedSharesMillion",
+            "sourceIds",
+            "notes"
+          ],
+          "properties": {
+            "budgetNtdMillion": {
+              "type": "number",
+              "minimum": 0
+            },
+            "approvedBudgetUsdMillion": {
+              "type": "number",
+              "minimum": 0
+            },
+            "existing2026CashCapexUsdMillion": {
+              "type": "number",
+              "minimum": 0
+            },
+            "depreciationYears": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "taxRate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "weightedSharesMillion": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "brokerDerived": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "group",
+            "currency",
+            "cutoff",
+            "cagr",
+            "valuation",
+            "limitations"
+          ],
+          "properties": {
+            "group": {
+              "const": "domestic"
+            },
+            "currency": {
+              "const": "TWD"
+            },
+            "cutoff": {
+              "type": "string",
+              "format": "date"
+            },
+            "cagr": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startYear",
+                "endYear",
+                "sampleCount",
+                "baseEps",
+                "endEps",
+                "years",
+                "percent"
+              ],
+              "properties": {
+                "startYear": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "endYear": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "sampleCount": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 100
+                },
+                "baseEps": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "endEps": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "years": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "percent": {
+                  "type": "number"
+                }
+              }
+            },
+            "valuation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fiscalYear",
+                "sampleCount",
+                "eps",
+                "referenceMonth",
+                "referenceSampleCount",
+                "purpose",
+                "rows"
+              ],
+              "properties": {
+                "fiscalYear": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "sampleCount": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 100
+                },
+                "eps": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "referenceMonth": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "referenceSampleCount": {
+                  "enum": [
+                    1,
+                    2
+                  ]
+                },
+                "purpose": {
+                  "const": "sensitivity_not_target"
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "multiple",
+                      "impliedPrice"
+                    ],
+                    "properties": {
+                      "multiple": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "impliedPrice": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "limitations": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "demandOutlook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fiscalYear",
+        "scope",
+        "demandTonsPerYear",
+        "demandTonsPerMonth",
+        "growthPct",
+        "gapPct",
+        "gapText",
+        "notes",
+        "evidenceClass",
+        "sourceIds",
+        "claimIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "fiscalYear": {
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "demandTonsPerYear": {
+          "type": "number",
+          "minimum": 0
+        },
+        "demandTonsPerMonth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "growthPct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gapPct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gapText": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "competitorComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fiscalYear",
+        "company",
+        "scope",
+        "marketSharePct",
+        "capacityTonsPerMonth",
+        "notes",
+        "evidenceClass",
+        "sourceIds",
+        "claimIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "fiscalYear": {
+          "type": "integer"
+        },
+        "company": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "marketSharePct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "capacityTonsPerMonth": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ticker",
+        "market",
+        "name",
+        "slug",
+        "currency"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "sector": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "status",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "thesis": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "review",
+            "published",
+            "archived"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "listed",
+            "unlisted"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "thesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "coreChain",
+        "claimIds"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "coreChain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "actual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "period",
+        "fiscalYear",
+        "currency",
+        "scale",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "fiscalYear": {
+          "type": "integer"
+        },
+        "quarter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4
+        },
+        "revenue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "grossProfit": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "grossMargin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "operatingIncome": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "operatingMargin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "netIncomeBasis": {
+          "const": "parentOrdinary",
+          "description": "Net income attributable to ordinary shareholders of the parent; net margin uses this numerator over consolidated revenue."
+        },
+        "netIncome": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "netMargin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "eps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "epsCalculation": {
+          "$ref": "#/$defs/epsCalculation"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "epsCalculation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "accountingBasis",
+        "numerator",
+        "denominator",
+        "roundingDecimals",
+        "roundingMode"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "basic",
+            "diluted"
+          ]
+        },
+        "accountingBasis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "numerator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value",
+            "currency",
+            "scale",
+            "label",
+            "sourceId",
+            "location"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "parentProfitForEPS",
+                "dilutedProfitForEPS"
+              ]
+            },
+            "value": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "scale": {
+              "enum": [
+                "unit",
+                "thousand",
+                "million",
+                "billion"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "denominator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value",
+            "scale",
+            "label",
+            "sourceId",
+            "location"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "weightedAverageOrdinaryShares",
+                "weightedAverageDilutedShares"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1e-09
+            },
+            "scale": {
+              "enum": [
+                "unit",
+                "thousand",
+                "million",
+                "billion"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "sourcePrecision": {
+          "enum": [
+            "issuer-rounded-millions-v1",
+            "micron-historical-rounded-millions-v1"
+          ],
+          "description": "Issuer source presents both numerator and shares rounded to integer millions. Reviewed source catalog required."
+        },
+        "roundingDecimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "roundingMode": {
+          "const": "half-up"
+        }
+      }
+    },
+    "monthlyRevenue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "year",
+        "month",
+        "revenue",
+        "currency",
+        "scale",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "revenue": {
+          "type": "number"
+        },
+        "mom": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "yoy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "period",
+        "segment",
+        "isEstimate",
+        "currency",
+        "scale",
+        "evidenceClass",
+        "sourceIds",
+        "claimIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "segment": {
+          "type": "string"
+        },
+        "revenue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "share": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "isEstimate": {
+          "type": "boolean"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fiscalYear",
+        "scenario",
+        "currency",
+        "scale",
+        "evidenceClass",
+        "sourceIds",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "fiscalYear": {
+          "type": "integer"
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "revenue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "grossMargin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "netIncome": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "eps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "optoShare": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "equipment",
+        "status",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "eventDate": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "equipment": {
+          "type": "string"
+        },
+        "technology": {
+          "type": "string"
+        },
+        "deltaUnits": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "baseUnits": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "expectedOnlineDate": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "catalyst": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "impact",
+        "status",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "impact",
+        "probability",
+        "status",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "probability": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "signalRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "metric",
+        "greenCondition",
+        "yellowCondition",
+        "redCondition",
+        "weight",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "greenCondition": {
+          "type": "string"
+        },
+        "yellowCondition": {
+          "type": "string"
+        },
+        "redCondition": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "signalSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "asOfDate",
+        "metric",
+        "status",
+        "valueText",
+        "evidenceClass",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "green",
+            "yellow",
+            "red"
+          ]
+        },
+        "valueText": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "sortOrder",
+        "payloadRefs",
+        "showSources"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "summary",
+            "kpi-grid",
+            "financial-table",
+            "bar-chart",
+            "line-chart",
+            "bridge",
+            "scenario-table",
+            "capacity",
+            "signals",
+            "catalysts-risks",
+            "sources",
+            "conclusion"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payloadRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "showSources": {
+          "type": "boolean"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "evidenceClass",
+        "provider",
+        "title",
+        "accessedDate",
+        "coveredPeriods",
+        "confidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "attachment": {
+          "type": "string"
+        },
+        "publishedDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "accessedDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "coveredPeriods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "evidenceClass",
+        "sourceIds",
+        "inputClaimIds",
+        "method",
+        "confidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "evidenceClass": {
+          "enum": [
+            "official",
+            "third_party_fact",
+            "market_consensus",
+            "research_inference"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "inputClaimIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "method": {
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "earningsQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard",
+        "reviewStatus",
+        "reviewer",
+        "reviewedAt",
+        "coverageNote",
+        "periods",
+        "qualitativeFlags",
+        "l2",
+        "valuation",
+        "notes"
+      ],
+      "properties": {
+        "standard": {
+          "const": "EQ-01-v1"
+        },
+        "reviewStatus": {
+          "enum": [
+            "PASS",
+            "WARN",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "coverageNote": {
+          "type": "string"
+        },
+        "periods": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "period",
+              "periodType",
+              "currency",
+              "scale",
+              "revenue",
+              "operatingIncome",
+              "nonOperatingNet",
+              "pretaxIncome",
+              "incomeTax",
+              "netIncomeAttributable",
+              "reportedEps",
+              "normalizedEps",
+              "weightedAverageShares",
+              "shareholdersEquity",
+              "adjustments",
+              "sourceIds",
+              "normalizationNote"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "minLength": 4
+              },
+              "periodType": {
+                "enum": [
+                  "quarter",
+                  "annual",
+                  "ytd"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "scale": {
+                "enum": [
+                  "unit",
+                  "thousand",
+                  "million",
+                  "billion"
+                ]
+              },
+              "revenue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "operatingIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "nonOperatingNet": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pretaxIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "incomeTax": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "netIncomeAttributable": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reportedEps": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "normalizedEps": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "weightedAverageShares": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "shareholdersEquity": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "adjustments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "category",
+                    "realization",
+                    "pretaxAmount",
+                    "epsImpact",
+                    "equityImpact",
+                    "method",
+                    "sourceIds",
+                    "notes"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "category": {
+                      "enum": [
+                        "FVPL",
+                        "FVOCI",
+                        "equity_method",
+                        "disposal",
+                        "dividend",
+                        "fx",
+                        "interest",
+                        "other"
+                      ]
+                    },
+                    "realization": {
+                      "enum": [
+                        "realized",
+                        "unrealized",
+                        "mixed",
+                        "not_applicable"
+                      ]
+                    },
+                    "pretaxAmount": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "epsImpact": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "equityImpact": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "method": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "claimIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "uniqueItems": true
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "claimIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "normalizationNote": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "qualitativeFlags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cross_holding",
+              "spv",
+              "control_scope",
+              "related_party",
+              "accounting_policy_difference",
+              "restatement",
+              "estimate_change",
+              "forecast_discrepancy",
+              "other"
+            ]
+          }
+        },
+        "l2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "summary",
+            "sourceIds"
+          ],
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PARTIAL"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "verifiedPeriods",
+              "unverifiedFields"
+            ]
+          },
+          "properties": {
+            "verifiedPeriods": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "unverifiedFields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "itemTax",
+                  "parentAllocation",
+                  "realization",
+                  "cashClassification"
+                ]
+              }
+            },
+            "status": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_RUN",
+                "PARTIAL"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "claimIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "valuation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "epsBasis",
+            "doubleCountChecked",
+            "notes"
+          ],
+          "properties": {
+            "epsBasis": {
+              "enum": [
+                "reported",
+                "normalized",
+                "forecast",
+                "cash_flow",
+                "not_applicable"
+              ]
+            },
+            "doubleCountChecked": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "prospectiveModelOnly": {
+              "type": "boolean"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "epsBasis",
+                  "period",
+                  "eps",
+                  "multiple",
+                  "impliedPrice",
+                  "sourceIds"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "epsBasis": {
+                    "enum": [
+                      "reported",
+                      "normalized",
+                      "forecast"
+                    ]
+                  },
+                  "period": {
+                    "type": "string",
+                    "minLength": 4
+                  },
+                  "scenario": {
+                    "enum": [
+                      "bear",
+                      "consensus",
+                      "bull"
+                    ]
+                  },
+                  "eps": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "multiple": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "impliedPrice": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "sourceIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "analysisPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "month",
+            "quarter",
+            "fiscal_year",
+            "ytd",
+            "point_in_time"
+          ]
+        },
+        "fiscalYear": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "fiscalQuarter": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "kind",
+        "fiscalYear",
+        "fiscalQuarter",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "profileSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "enum": [
+            "cleanroom_epc",
+            "pcb_ic_substrate",
+            "ccl_materials",
+            "thermal_power_ems",
+            "semiconductor_foundry",
+            "semiconductor_memory",
+            "semiconductor_test_probe",
+            "optical_communications",
+            "petrochemical",
+            "other"
+          ]
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary",
+            "segment"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "profileId",
+        "role",
+        "scope",
+        "sourceIds",
+        "claimIds"
+      ]
+    },
+    "industryMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profileId": {
+          "enum": [
+            "cleanroom_epc",
+            "pcb_ic_substrate",
+            "ccl_materials",
+            "thermal_power_ems",
+            "semiconductor_foundry",
+            "semiconductor_memory",
+            "semiconductor_test_probe",
+            "optical_communications",
+            "petrochemical",
+            "other"
+          ]
+        },
+        "metricId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "$ref": "#/$defs/analysisPeriod"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceStatus": {
+          "enum": [
+            "official_actual",
+            "sourced_estimate",
+            "derived"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "definitionNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "profileId",
+        "metricId",
+        "scope",
+        "period",
+        "value",
+        "unit",
+        "currency",
+        "scale",
+        "basis",
+        "evidenceStatus",
+        "sourceIds",
+        "claimIds",
+        "definitionNote",
+        "numerator",
+        "denominator"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "backlog"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "stock_backlog"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "new_orders"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "flow_orders"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "contract_assets"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "balance_sheet"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "contract_liabilities"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "balance_sheet"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "project_progress"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "cleanroom_epc"
+            },
+            "metricId": {
+              "const": "customer_concentration"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "capacity"
+            },
+            "unit": {
+              "const": "area_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "utilization"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "abf_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "hdi_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "yield"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "pcb_ic_substrate"
+            },
+            "metricId": {
+              "const": "asp"
+            },
+            "unit": {
+              "const": "money_per_area"
+            },
+            "basis": {
+              "const": "realized_asp"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "ccl_materials"
+            },
+            "metricId": {
+              "const": "production_capacity"
+            },
+            "unit": {
+              "const": "mass_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "ccl_materials"
+            },
+            "metricId": {
+              "const": "hvlp_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "ccl_materials"
+            },
+            "metricId": {
+              "const": "high_grade_mix"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "ccl_materials"
+            },
+            "metricId": {
+              "const": "utilization"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "ccl_materials"
+            },
+            "metricId": {
+              "const": "asp"
+            },
+            "unit": {
+              "const": "money_per_mass"
+            },
+            "basis": {
+              "const": "realized_asp"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "power_density"
+            },
+            "unit": {
+              "const": "power_per_volume"
+            },
+            "basis": {
+              "const": "technical_spec"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "power_output"
+            },
+            "unit": {
+              "const": "power"
+            },
+            "basis": {
+              "const": "technical_spec"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "liquid_cooling_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "ai_server_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "shipments"
+            },
+            "unit": {
+              "const": "units"
+            },
+            "basis": {
+              "const": "flow_shipments"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "thermal_power_ems"
+            },
+            "metricId": {
+              "const": "capacity"
+            },
+            "unit": {
+              "const": "units_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_foundry"
+            },
+            "metricId": {
+              "const": "wafer_capacity"
+            },
+            "unit": {
+              "const": "wafers_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_foundry"
+            },
+            "metricId": {
+              "const": "utilization"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_foundry"
+            },
+            "metricId": {
+              "const": "node_mix"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_foundry"
+            },
+            "metricId": {
+              "const": "wafer_shipments"
+            },
+            "unit": {
+              "const": "wafers"
+            },
+            "basis": {
+              "const": "flow_shipments"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_foundry"
+            },
+            "metricId": {
+              "const": "wafer_asp"
+            },
+            "unit": {
+              "const": "money_per_wafer"
+            },
+            "basis": {
+              "const": "realized_asp"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "dram_revenue_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "nand_revenue_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "bit_growth"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "growth_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "asp_growth"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "growth_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "hbm_revenue"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "flow_revenue"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_memory"
+            },
+            "metricId": {
+              "const": "capex"
+            },
+            "unit": {
+              "const": "money"
+            },
+            "basis": {
+              "const": "flow_capex"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_test_probe"
+            },
+            "metricId": {
+              "const": "probe_card_shipments"
+            },
+            "unit": {
+              "const": "units"
+            },
+            "basis": {
+              "const": "flow_shipments"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_test_probe"
+            },
+            "metricId": {
+              "const": "test_capacity"
+            },
+            "unit": {
+              "const": "units_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_test_probe"
+            },
+            "metricId": {
+              "const": "utilization"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_test_probe"
+            },
+            "metricId": {
+              "const": "advanced_probe_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "semiconductor_test_probe"
+            },
+            "metricId": {
+              "const": "asp"
+            },
+            "unit": {
+              "const": "money_per_unit"
+            },
+            "basis": {
+              "const": "realized_asp"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "optical_communications"
+            },
+            "metricId": {
+              "const": "optical_share"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "optical_communications"
+            },
+            "metricId": {
+              "const": "speed_mix"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "optical_communications"
+            },
+            "metricId": {
+              "const": "shipments"
+            },
+            "unit": {
+              "const": "units"
+            },
+            "basis": {
+              "const": "flow_shipments"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "optical_communications"
+            },
+            "metricId": {
+              "const": "compound_capacity"
+            },
+            "unit": {
+              "const": "wafers_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "optical_communications"
+            },
+            "metricId": {
+              "const": "asp"
+            },
+            "unit": {
+              "const": "money_per_unit"
+            },
+            "basis": {
+              "const": "realized_asp"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "petrochemical"
+            },
+            "metricId": {
+              "const": "production_capacity"
+            },
+            "unit": {
+              "const": "mass_per_month"
+            },
+            "basis": {
+              "const": "installed_capacity"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "petrochemical"
+            },
+            "metricId": {
+              "const": "utilization"
+            },
+            "unit": {
+              "const": "percent"
+            },
+            "basis": {
+              "const": "ratio_same_scope"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "petrochemical"
+            },
+            "metricId": {
+              "const": "spread"
+            },
+            "unit": {
+              "const": "money_per_mass"
+            },
+            "basis": {
+              "const": "price_spread"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "petrochemical"
+            },
+            "metricId": {
+              "const": "shipments"
+            },
+            "unit": {
+              "const": "mass"
+            },
+            "basis": {
+              "const": "flow_shipments"
+            }
+          }
+        },
+        {
+          "properties": {
+            "profileId": {
+              "const": "petrochemical"
+            },
+            "metricId": {
+              "const": "feedstock_cost"
+            },
+            "unit": {
+              "const": "money_per_mass"
+            },
+            "basis": {
+              "const": "input_cost"
+            }
+          }
+        }
+      ]
+    },
+    "segmentRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "sourceIds",
+        "claimIds"
+      ]
+    },
+    "segmentGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "enum": [
+            "product_service",
+            "operating_segment",
+            "geography_customer_location",
+            "geography_asset_location",
+            "customer_concentration",
+            "project_region",
+            "other"
+          ]
+        },
+        "metric": {
+          "enum": [
+            "revenue",
+            "operating_profit",
+            "reported_segment_profit",
+            "pretax_profit",
+            "receivables",
+            "assets",
+            "backlog",
+            "new_orders"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/analysisPeriod"
+        },
+        "basis": {
+          "enum": [
+            "consolidated",
+            "reported_segment_basis",
+            "parent_only",
+            "customer_location",
+            "asset_location",
+            "contract_stock",
+            "contract_flow"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segmentRow"
+          },
+          "minItems": 1
+        },
+        "officialTotal": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reconciliationStatus": {
+          "enum": [
+            "exact",
+            "within_tolerance",
+            "unreconciled",
+            "not_additive"
+          ]
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "dimension",
+        "metric",
+        "period",
+        "basis",
+        "currency",
+        "scale",
+        "rows",
+        "officialTotal",
+        "residual",
+        "reconciliationStatus",
+        "scopeNote",
+        "sourceIds",
+        "claimIds"
+      ]
+    },
+    "estimateCohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "enum": [
+            "eps",
+            "revenue",
+            "operating_profit",
+            "gross_margin",
+            "target_price",
+            "pe"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/analysisPeriod"
+        },
+        "basis": {
+          "enum": [
+            "gaap_diluted",
+            "gaap_basic",
+            "ifrs_basic",
+            "ifrs_diluted",
+            "adjusted_diluted",
+            "adjusted_basic",
+            "unspecified",
+            "consolidated",
+            "ratio_same_scope"
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "enum": [
+            "money_per_share",
+            "money",
+            "percent",
+            "multiple"
+          ]
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "vintageStart": {
+          "type": "string",
+          "format": "date"
+        },
+        "vintageEnd": {
+          "type": "string",
+          "format": "date"
+        },
+        "sampleCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "institutionCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "aggregation": {
+          "enum": [
+            "single_reference",
+            "median",
+            "mean",
+            "range_only"
+          ]
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publicationLabel": {
+          "enum": [
+            "single_broker_reference",
+            "broker_estimate_aggregate",
+            "official_guidance",
+            "research_inference"
+          ]
+        },
+        "stalenessDays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "metric",
+        "period",
+        "basis",
+        "currency",
+        "unit",
+        "scale",
+        "vintageStart",
+        "vintageEnd",
+        "sampleCount",
+        "institutionCount",
+        "aggregation",
+        "low",
+        "base",
+        "high",
+        "publicationLabel",
+        "stalenessDays",
+        "sourceIds",
+        "claimIds",
+        "scopeNote"
+      ]
+    },
+    "priceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tradeDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "asOfTimestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceBasis": {
+          "enum": [
+            "official_close",
+            "intraday",
+            "adjusted_close"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "tradeDate",
+        "asOfTimestamp",
+        "price",
+        "currency",
+        "priceBasis",
+        "sourceIds",
+        "claimIds"
+      ]
+    },
+    "valuationReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "priceSnapshotId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "epsCohortId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pe": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "const": "reference_only"
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "priceSnapshotId",
+        "epsCohortId",
+        "eps",
+        "pe",
+        "label",
+        "scopeNote",
+        "sourceIds",
+        "claimIds"
+      ]
+    },
+    "coverageStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frequency": {
+          "enum": [
+            "monthly",
+            "quarterly",
+            "annual"
+          ]
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "not_applicable"
+          ]
+        },
+        "firstPeriod": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latestOfficialPeriod": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missingPeriods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date"
+          },
+          "minItems": 0
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "frequency",
+        "status",
+        "firstPeriod",
+        "latestOfficialPeriod",
+        "missingPeriods",
+        "scopeNote",
+        "sourceIds"
+      ]
+    },
+    "sectionGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "eligible",
+            "optional_partial",
+            "not_applicable"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sectionId",
+        "status",
+        "sourceIds",
+        "reason"
+      ]
+    },
+    "publicFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "source_limitation",
+            "rounding",
+            "accounting_scope",
+            "timeliness",
+            "not_applicable"
+          ]
+        },
+        "severity": {
+          "const": "P2"
+        },
+        "disclosure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "category",
+        "severity",
+        "disclosure",
+        "sectionId",
+        "claimIds",
+        "sourceIds",
+        "id"
+      ]
+    },
+    "brokerCoveragePublic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "validReports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinctInstitutions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "directCompanyReports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceWindowStart": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceWindowEnd": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "countedAsResearchFloor": {
+          "type": "boolean"
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "validReports",
+        "distinctInstitutions",
+        "directCompanyReports",
+        "sourceWindowStart",
+        "sourceWindowEnd",
+        "countedAsResearchFloor",
+        "scopeNote"
+      ]
+    },
+    "sourcePrivacyClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "kind"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "public_official",
+            "public_third_party",
+            "broker_aggregate",
+            "research_derivative"
+          ]
+        }
+      }
+    },
+    "epcLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rawSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pdfPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tableOrNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rowLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "periodColumn": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sourceId",
+        "rawSha256",
+        "pdfPage",
+        "tableOrNote",
+        "rowLabel",
+        "periodColumn"
+      ]
+    },
+    "epcPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "quarter",
+            "ytd",
+            "annual"
+          ]
+        },
+        "fiscalYear": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "fiscalYearStart": {
+          "type": "string",
+          "format": "date"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "quarter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind",
+        "fiscalYear",
+        "fiscalYearStart",
+        "startDate",
+        "endDate",
+        "quarter"
+      ]
+    },
+    "epcMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "reported",
+            "derived",
+            "not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "direct_disclosure",
+            "explicit_opening_cohort_disclosure",
+            "explicit_backlog_cohort_disclosure",
+            "arithmetic",
+            "examined_not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcLocator"
+          },
+          "minItems": 0
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "status",
+        "origin",
+        "basis",
+        "scopeId",
+        "startDate",
+        "endDate",
+        "sourceRefs",
+        "note"
+      ]
+    },
+    "epcCalculated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "calculated",
+            "not_calculable"
+          ]
+        },
+        "formula": {
+          "enum": [
+            "closing_liability_minus_assets",
+            "current_plus_noncurrent",
+            "opening_cohort_recognized_div_opening",
+            "closing_minus_opening_div_opening",
+            "closing_minus_prior_year_div_prior_year",
+            "closing_minus_prior_quarter_div_prior_quarter",
+            "ocf_div_revenue",
+            "revenue_div_average_trade_receivables",
+            "opening_backlog_recognized_div_opening_backlog"
+          ]
+        },
+        "missingReason": {
+          "enum": [
+            null,
+            "missing_numerator",
+            "missing_denominator",
+            "zero_denominator",
+            "negative_denominator",
+            "scope_or_period_mismatch",
+            "missing_prior_year",
+            "missing_prior_quarter",
+            "no_matching_disclosure"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "status",
+        "formula",
+        "missingReason",
+        "note"
+      ]
+    },
+    "epcBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "contractLiabilityCurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractLiabilityNoncurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractLiabilityTotal": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetCurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetNoncurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetTotal": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "tradeReceivablesNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "notesReceivableNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "netContractLiability": {
+          "$ref": "#/$defs/epcCalculated"
+        },
+        "relatedTradeReceivablesNet": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "asOfDate",
+        "contractLiabilityCurrent",
+        "contractLiabilityNoncurrent",
+        "contractLiabilityTotal",
+        "contractAssetCurrent",
+        "contractAssetNoncurrent",
+        "contractAssetTotal",
+        "tradeReceivablesNet",
+        "notesReceivableNet",
+        "netContractLiability",
+        "relatedTradeReceivablesNet"
+      ]
+    },
+    "epcComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "prior_year_same_date",
+            "prior_quarter_end"
+          ]
+        },
+        "balance": {
+          "$ref": "#/$defs/epcBalance"
+        }
+      },
+      "required": [
+        "role",
+        "balance"
+      ]
+    },
+    "epcRecognitionCohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openingDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "recognitionPeriod": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingContractLiability": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "recognizedRevenueFromOpening": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "realizationRatePct": {
+          "$ref": "#/$defs/epcCalculated"
+        }
+      },
+      "required": [
+        "scopeId",
+        "scopeNote",
+        "openingDate",
+        "recognitionPeriod",
+        "openingContractLiability",
+        "recognizedRevenueFromOpening",
+        "realizationRatePct"
+      ]
+    },
+    "epcFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recognizedRevenue": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "operatingCashFlowNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "customerCashReceipts": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "recognizedRevenue",
+        "operatingCashFlowNet",
+        "customerCashReceipts"
+      ]
+    },
+    "epcReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "enum": [
+            "contractLiabilityTotal",
+            "contractAssetTotal"
+          ]
+        },
+        "snapshotDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "reportedTotal": {
+          "type": "number"
+        },
+        "componentSum": {
+          "type": "number"
+        },
+        "difference": {
+          "type": "number"
+        },
+        "relativePct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "exact",
+            "within_tolerance_disclosed",
+            "unreconciled"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "metric",
+        "snapshotDate",
+        "reportedTotal",
+        "componentSum",
+        "difference",
+        "relativePct",
+        "status",
+        "note"
+      ]
+    },
+    "epcFinancialRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "opening": {
+          "$ref": "#/$defs/epcBalance"
+        },
+        "closing": {
+          "$ref": "#/$defs/epcBalance"
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcComparison"
+          },
+          "minItems": 0
+        },
+        "flows": {
+          "$ref": "#/$defs/epcFlow"
+        },
+        "recognitionCohorts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcRecognitionCohort"
+          },
+          "minItems": 1
+        },
+        "derived": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "liabilityChangePct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "liabilityYoYPct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "liabilityQoQPct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "ocfToRevenuePct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "receivablesTurnoverTimes": {
+              "$ref": "#/$defs/epcCalculated"
+            }
+          },
+          "required": [
+            "liabilityChangePct",
+            "liabilityYoYPct",
+            "liabilityQoQPct",
+            "ocfToRevenuePct",
+            "receivablesTurnoverTimes"
+          ]
+        },
+        "reconciliations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcReconciliation"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "scopeId",
+        "scopeNote",
+        "currency",
+        "scale",
+        "period",
+        "opening",
+        "closing",
+        "comparisons",
+        "flows",
+        "recognitionCohorts",
+        "derived",
+        "reconciliations"
+      ]
+    },
+    "epcBacklogCohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openingDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "recognitionPeriod": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "recognizedRevenueFromOpeningBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "backlogRealizationRatePct": {
+          "$ref": "#/$defs/epcCalculated"
+        }
+      },
+      "required": [
+        "scopeId",
+        "scopeNote",
+        "openingDate",
+        "recognitionPeriod",
+        "openingBacklog",
+        "recognizedRevenueFromOpeningBacklog",
+        "backlogRealizationRatePct"
+      ]
+    },
+    "epcRpoSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedRevenueYear": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "amount": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "expectedRevenueYear",
+        "asOfDate",
+        "amount"
+      ]
+    },
+    "epcPipelinePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingIssuerBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "closingIssuerBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "newSignedOrders": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "openingBacklogCohort": {
+          "$ref": "#/$defs/epcBacklogCohort"
+        },
+        "remainingPerformanceObligations": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "expectedRevenueSchedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcRpoSchedule"
+          },
+          "minItems": 0
+        },
+        "scheduleStatus": {
+          "enum": [
+            "reported",
+            "partial",
+            "not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "scopeWarning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "scopeId",
+        "scopeNote",
+        "currency",
+        "scale",
+        "period",
+        "openingIssuerBacklog",
+        "closingIssuerBacklog",
+        "newSignedOrders",
+        "openingBacklogCohort",
+        "remainingPerformanceObligations",
+        "expectedRevenueSchedule",
+        "scheduleStatus",
+        "scopeWarning"
+      ]
+    },
+    "epcModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "moduleVersion": {
+          "const": "epc-contract-realization-v1.0.0"
+        },
+        "profileId": {
+          "const": "cleanroom_epc"
+        },
+        "financialPeriods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcFinancialRow"
+          },
+          "minItems": 1
+        },
+        "pipelinePeriods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcPipelinePeriod"
+          },
+          "minItems": 0
+        },
+        "displayPolicy": {
+          "const": "revenue_recognition_not_cash_collection"
+        }
+      },
+      "required": [
+        "moduleVersion",
+        "profileId",
+        "financialPeriods",
+        "pipelinePeriods",
+        "displayPolicy"
+      ]
+    }
+  }
+}

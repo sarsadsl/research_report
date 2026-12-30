@@ -1,4 +1,7 @@
 import { spawnSync } from "node:child_process";
+import {executeEpcAtomicBatch} from "./epc-d1-atomic-transport.mjs";
+import { createPublicKey } from "node:crypto";
+import { EPC_D1_PUBLICATION_ACTIVATION,EPC_REMOTE_ATOMIC_IMPORT_CONFIRMED,buildEpcPublishedExtension,validateEpcPublicationReadback } from "./epc-d1-publication.mjs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -22,6 +25,9 @@ assertSafeSlug(slug);
 const mode = `--${options.target}`;
 const { researchPackage: pkg, result } = await validateSlug(slug);
 assertValid(result);
+const versionedEpc=pkg.schemaVersion==="1.1.0";
+if(versionedEpc&&!EPC_D1_PUBLICATION_ACTIVATION)throw new Error("EPC v1.1 formal D1 import feature off");
+if(versionedEpc&&options.target==="remote"&&!EPC_REMOTE_ATOMIC_IMPORT_CONFIRMED)throw new Error("EPC remote atomic D1 transport has not been validated");
 
 const generation = spawnSync(process.execPath, ["scripts/research-generate.mjs", slug, "--check"], { stdio: "inherit" });
 if (generation.status !== 0) process.exit(generation.status ?? 1);
@@ -53,7 +59,15 @@ if (options.dryRun) {
   process.exit(0);
 }
 
-if (options.target === "remote") {
+let epcImport=null;
+if(versionedEpc){
+  const verified=await runVerifyCommand({root:process.cwd(),slug,env:process.env});
+  if(verified?.ok!==true||verified.certificate?.schemaVersion!=="1.1.0"||!verified.expected)throw new Error("EPC D1 genuine versioned signed certificate required");
+  const publicKey=createPublicKey(process.env.RESEARCH_VERIFICATION_PUBLIC_KEY);
+  epcImport=buildEpcPublishedExtension(pkg,run,verified.certificate,publicKey,verified.expected);
+  if(!epcImport.requiresAtomicParentImport)throw new Error("EPC D1 atomic parent/extension binding required");
+}
+if (options.target === "remote" && !versionedEpc) {
   const certificate = await requireRemoteCertificate(options, () =>
     runVerifyCommand({ root: process.cwd(), slug, env: process.env }),
   );
@@ -70,6 +84,7 @@ function runWrangler(args, spawnOptions = {}) {
   return execution;
 }
 
+if (versionedEpc&&options.applyMigrations) throw new Error("EPC versioned migrations must be applied separately to an explicitly approved target");
 if (options.applyMigrations) {
   console.log(`Applying pending D1 migrations (${options.target})`);
   runWrangler(["d1", "migrations", "apply", database, mode], { stdio: "inherit", encoding: undefined });
@@ -85,9 +100,15 @@ if (micronCollisionQuery) {
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "research-import-"));
 try {
   const importFile = path.join(temporaryDirectory, `${slug}.sql`);
-  await writeFile(importFile, `${seed}\n\n-- Record a successful canonical import.\n${runRecordSql(run)}`);
+  const importSql = `${seed}\n\n-- Record a successful canonical import.\n${runRecordSql(run,{immutableVersioned:versionedEpc})}${epcImport?"\n"+epcImport.sql:""}`;
   console.log(`Importing ${pkg.company.name} ${pkg.company.ticker} into ${database} (${options.target})`);
+  if(versionedEpc&&options.target==="remote"){
+    const config=JSON.parse(await readFile("wrangler.jsonc","utf8"));
+    await executeEpcAtomicBatch({sql:importSql,database,config,env:process.env});
+  }else{
+    await writeFile(importFile,importSql);
   runWrangler(["d1", "execute", database, mode, "--yes", `--file=${importFile}`], { stdio: "inherit", encoding: undefined });
+  }
 
   const verification = runWrangler([
     "d1", "execute", database, mode, "--json", `--command=${verificationSql(run)}`,
@@ -95,6 +116,12 @@ try {
   const row = extractWranglerRows(verification.stdout)[0];
   const checked = verifyImportRow(row, run);
   if (!checked.ok) throw new Error(["D1 post-import verification failed:", ...checked.errors.map((error) => `- ${error}`)].join("\n"));
+  if(epcImport){
+    const reply=runWrangler(["d1","execute",database,mode,"--json","--command="+epcImport.readbackSql]);
+    const extensionRows=extractWranglerRows(reply.stdout);
+    if(extensionRows.length!==1)throw new Error("EPC D1 exact extension readback missing or duplicate");
+    validateEpcPublicationReadback(extensionRows[0],epcImport.record);
+  }
   console.log(`D1 import verified: ${run.id}`);
   console.log("RESULT: IMPORTED");
 } finally {

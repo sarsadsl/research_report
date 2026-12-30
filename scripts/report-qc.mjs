@@ -164,6 +164,19 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
   const expectedPages=exported.pages;
   const browser=chromePath??findChrome();
   const pkg=JSON.parse(await readFile(join(rootDir,"research",slug,"research-package.json"),"utf8"));
+  if(pkg.schemaVersion==="1.1.0"&&exported.profile==="epc-reader-v1"){
+    const {checkEpcReaderBrowser}=await import("./epc-reader-qc.mjs");
+    if(!exported.readerAuthorization)throw new Error("EPC signed reader authorization missing");
+    const readerQc=await checkEpcReaderBrowser(join(rootDir,"research",slug,"research-package.json"),exported.outputPath,{authorization:exported.readerAuthorization});
+    if(readerQc.status!=="PASS"||readerQc.reportHash!==exported.reportHash||readerQc.results.length!==9||readerQc.results.some(x=>x.pass!==true))throw new Error("EPC signed reader nine-device proof failed");
+    return {slug,file:basename(exported.outputPath),browser,expectedPages,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:readerQc.results.filter(x=>["desktop","laptop","mobile390"].includes(x.name)),offline:readerQc.results.find(x=>x.name==="offline"),readerQc};
+  }
+  if(pkg.schemaVersion==="1.1.0"){
+    const {qcEpcSigned}=await import("./epc-preview-qc.mjs");
+    const results=await qcEpcSigned(slug,exported.outputPath,{schemaVersion:"1.1.0",slug,status:"SIGNED",reportHash:exported.reportHash,expectedPages});
+    if(results.length!==4||results.some(x=>x.status!=="PASS")){const e=new Error("EPC signed four-device QC failed");e.qc=results;throw e}
+    return {slug,file:basename(exported.outputPath),browser,expectedPages,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:results.filter(x=>x.viewport!=="offline").map(x=>x.result),offline:results.find(x=>x.viewport==="offline")};
+  }
   const brokerExpectations=pkg.dashboard?.brokerStudy?{quarters:quarterlyEpsGrid(pkg.actuals).map(r=>[String(r.year),...r.values]),year:`${pkg.dashboard.brokerEpsSensitivity.year}F`}:undefined;
   const profileDoc=JSON.parse(await readFile(join(rootDir,"research",slug,"report-profiles.json"),"utf8"));
   const historicalExpectations=profileDoc.profiles?.["full-research"]?.splitHistoricalActuals?{periods:pkg.actuals.map(r=>r.period).sort(),quarters:quarterlyEpsGrid(pkg.actuals).map(r=>[String(r.year),...r.values])}:undefined;
@@ -181,6 +194,7 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
 async function main(){
   const result=await runReportQc({slug:process.argv[2]});
   for(const item of result.results)console.log(`${item.name}: viewport=${item.viewport.width}x${item.viewport.height}, pages=${item.pages}, overflow=${item.overflows.length}, overlap=${item.overlaps.length}, clipping=${item.clippings.length}, fallback=${item.fallbacks}, horizontal=${item.horizontalOverflow}px — PASS`);
+  if(result.offline)console.log("offline: explicit full EPS×PE/source/quarter coverage PASS");
   console.log(`Standalone: ${result.file} — PASS\nWebsite parity: ${result.websiteParity?"PASS":"FAIL"}\nRESULT: READY TO PUBLISH`);
 }
 

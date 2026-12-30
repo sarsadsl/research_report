@@ -36,6 +36,18 @@ export function isVerificationToolingOnly(files) {
 // the whole site: its normal build materializes all reports, including signed HTML.
 // Exact file names cover the history/Acter/MU adapters, not arbitrary app or data changes.
 const compatibility = new Set([
+  // Exact disabled versioned-EPC adapters and proposed migration files. These
+  // may stage code only, never trigger D1, deployment or infer a report slug.
+  "db/research-schema.ts", "lib/research/package-types.ts", "lib/research/epc-extension-reader.ts",
+  "scripts/report-exporter.mjs", "scripts/epc-preview.mjs", "scripts/epc-preview.test.mjs",
+  "scripts/epc-preview-qc.mjs", "scripts/epc-reader-renderer.mjs", "scripts/epc-reader.css", "scripts/epc-reader-qc.mjs", "scripts/epc-reader.test.mjs", "scripts/epc-formal-render.mjs", "scripts/epc-ci-scope.test.mjs",
+  "scripts/epc-certificate.mjs", "scripts/epc-certificate.test.mjs",
+  "scripts/epc-d1-extension.mjs", "scripts/epc-d1-publication.mjs", "scripts/epc-d1-atomic-transport.mjs", "scripts/epc-d1-publication.test.mjs",
+  "research_system/schemas/research-package-v1.1.schema.json", "research_system/schemas/research-certificate-v1.1.schema.json",
+  "research_system/schemas/epc-contract-realization.schema.json", "research_system/schemas/industry-metric-registry.json",
+  "research_system/schemas/private-qa-v1.1.schema.json",
+  "research_system/migrations-proposed/0005_research_package_extensions.sql",
+  "research_system/migrations-proposed/0006_research_epc_publication_bindings.sql",
   "scripts/report-renderer.mjs", "scripts/report-renderer.test.mjs",
   "scripts/report-components.mjs", "scripts/report-qc.mjs", "scripts/report-qc.test.mjs",
   "scripts/materialize-reports.mjs", "scripts/signed-report-assets.mjs", "scripts/signed-report-assets.test.mjs",

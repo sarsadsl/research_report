@@ -73,6 +73,14 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
     readFile(join(researchDir, "report-profiles.json"), "utf8"),
   ]);
   const pkg = JSON.parse(packageText);
+  const epc=pkg.schemaVersion==="1.1.0";let epcVerified=null;
+  if(pkg.schemaVersion!=="1.0.0"){
+    const {EPC_CERTIFICATE_ACTIVATION}=await import("./epc-certificate.mjs");
+    if(!epc||!EPC_CERTIFICATE_ACTIVATION)throw new Error("Non-v1 formal standalone export disabled; use the explicit private EPC preview entrypoint");
+    const {runVerifyCommand}=await import("./research-certificate.mjs");
+    const verified=await runVerifyCommand({root:rootDir,slug,env:process.env,stdout:null});
+    if(verified?.ok!==true||verified.certificate?.schemaVersion!=="1.1.0")throw new Error("EPC standalone export requires genuine versioned signed certificate");epcVerified=verified;
+  }
   const manifest = JSON.parse(manifestText);
   const profiles = JSON.parse(profilesText);
 
@@ -82,7 +90,8 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
   const fullProfile = profiles.profiles?.["full-research"];
   if (!fullProfile) throw new Error(`${slug}: full-research profile is required`);
 
-  if (materialize) {
+  const reader=epc&&fullProfile.readerProfile!==undefined;
+  if (materialize && !reader) {
     const result = spawnSync(process.execPath, ["scripts/materialize-reports.mjs", slug], {
       cwd: rootDir,
       encoding: "utf8",
@@ -94,10 +103,12 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
 
   const sourcePath = resolve(rootDir, fullProfile.output);
   const html = await readFile(sourcePath, "utf8");
-  const qc = validateStandaloneHtml(html, {
-    expectedPages: fullProfile.expectedPages,
-    sourcePages: fullProfile.sourcePages,
-    profileName: "full-research",
+  let certifiedReader=null;
+  if(reader){const {validateEpcReaderCertifiedArtifact}=await import("./epc-reader-renderer.mjs");if(!epcVerified?.expected)throw new Error("EPC reader standalone certificate binding missing");certifiedReader=validateEpcReaderCertifiedArtifact(pkg,html,profilesText,epcVerified.expected);}
+  const qc = certifiedReader?{pageCount:certifiedReader.proof.sections,sourcePages:certifiedReader.proof.sections,payloadProfile:"epc-reader-v1"}:validateStandaloneHtml(html, {
+    expectedPages: epc?fullProfile.epcExpectedPages:fullProfile.expectedPages,
+    sourcePages: epc?fullProfile.epcExpectedPages:fullProfile.sourcePages,
+    profileName: reader?"epc-reader-v1":"full-research",
     slug,
   });
 
@@ -121,6 +132,7 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
     runtimeFetch: 0,
     externalAssets: 0,
     identicalToWebsite: true,
+    ...(certifiedReader?{readerAuthorization:certifiedReader.authorization}:{}),
   };
 }
 

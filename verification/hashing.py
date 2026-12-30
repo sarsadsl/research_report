@@ -159,7 +159,55 @@ def compute_policy_hash(slug: str = "") -> str:
     return sha256_canonical(POLICY_SPEC)
 
 
-def compute_verifier_code_hash(root_dir: str | Path) -> str:
+EPC_READER_CODE_FILES = (
+    'verification/epc_author_scope.py',
+    'verification/epc_candidate_provision.py',
+    'verification/epc_contract_validation.py',
+    'verification/epc_controller.py',
+    'verification/epc_formal_approval.py',
+    'verification/epc_formal_batches.py',
+    'verification/epc_formal_context.py',
+    'verification/epc_formal_record.py',
+    'verification/epc_group_review.py',
+    'verification/epc_job_ledger.py',
+    'verification/epc_lk_financial_scope.py',
+    'verification/epc_market_scope.py',
+    'verification/epc_monthly_reference.py',
+    'verification/epc_package_check.py',
+    'verification/epc_packing_preview.py',
+    'verification/epc_pipeline_scope.py',
+    'verification/epc_preview.py',
+    'verification/epc_public_verifier.py',
+    'verification/epc_reader_context.py',
+    'verification/epc_receipt_gate.py',
+    'verification/epc_release_preview.py',
+    'verification/epc_render_ledger.py',
+    'verification/epc_revenue_scope.py',
+    'verification/epc_review_plan.py',
+    'verification/epc_schema_v11.py',
+    'verification/epc_signer_binding.py',
+    'verification/epc_transport_gate.py',
+    'scripts/epc-certificate.mjs',
+    'scripts/epc-d1-extension.mjs',
+    'scripts/epc-d1-publication.mjs',
+    'scripts/epc-d1-atomic-transport.mjs',
+    'scripts/epc-formal-render.mjs',
+    'scripts/epc-preview-qc.mjs',
+    'scripts/epc-preview.mjs',
+    'scripts/epc-reader-qc.mjs',
+    'scripts/epc-reader-renderer.mjs',
+    'scripts/epc-reader.css',
+    'scripts/report-renderer.mjs',
+    'scripts/report-exporter.mjs',
+    'research_system/schemas/private-qa-v1.1.schema.json',
+    'research_system/schemas/research-certificate-v1.1.schema.json',
+    'research_system/schemas/research-package-v1.1.schema.json',
+    'research_system/schemas/epc-contract-realization.schema.json',
+    'research_system/schemas/industry-metric-registry.json',
+)
+
+
+def compute_verifier_code_hash(root_dir: str | Path, *, epc_reader: bool = False) -> str:
     """計算目前實際執行之驗證器、發布閘門與政策檔案的複合 SHA-256。
 
     `root_dir` 保留相容既有呼叫端；雜湊來源固定取自此 Python 模組實際載入的專案，
@@ -169,7 +217,7 @@ def compute_verifier_code_hash(root_dir: str | Path) -> str:
     del root_dir
     root = Path(__file__).resolve().parent.parent
     entries: list[list[str]] = []
-    for rel_path in sorted(VERIFIER_CODE_FILES):
+    for rel_path in sorted(set(VERIFIER_CODE_FILES) | (set(EPC_READER_CODE_FILES) if epc_reader else set())):
         full_path = root / rel_path
         if not full_path.is_file():
             raise FileNotFoundError(f"Required verifier code file is missing: {rel_path}")

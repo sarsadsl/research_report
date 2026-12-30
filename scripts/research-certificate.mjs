@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { assertPublicResearch, assertNoVerifierMaterial } from "./public-evidence-guard.mjs";
 import { assertSemanticQuality } from "./semantic-quality.mjs";
 import { assertSafeSlug, canonicalJson, sha256 } from "./research-lib.mjs";
+import { EPC_CERTIFICATE_ACTIVATION, EPC_CERTIFICATE_SCHEMA_VERSION, EPC_FORMAL_POLICY_VERSION, assertEpcNewSignReplay, validateEpcCertificatePayload, verifyEpcCertificateEnvelope } from "./epc-certificate.mjs";
 
 export const CERTIFICATE_SCHEMA_VERSION = "1.0.0";
 export const CERTIFICATE_FILENAME = "verification-certificate.json";
@@ -248,7 +249,7 @@ export function parseCertificateArgs(argv) {
 
   const allowedFlagsByCommand = {
     keygen: new Set(["--private-key"]),
-    sign: new Set(["--root", "--slug", "--review", "--private-key", "--output", "--key-id", "--evidence-dir"]),
+    sign: new Set(["--root", "--slug", "--review", "--private-key", "--output", "--key-id", "--evidence-dir","--epc-private-state-root","--epc-dispatch"]),
     verify: new Set(["--root", "--slug", "--certificate", "--public-key"]),
   };
   const allowedFlags = allowedFlagsByCommand[command];
@@ -285,6 +286,8 @@ export function parseCertificateArgs(argv) {
       parsed.slug = cleanValue;
     } else if (token === "--review") parsed.review = cleanValue;
     else if (token === "--output") parsed.output = cleanValue;
+    else if (token === "--epc-private-state-root") parsed.privateStateRoot = cleanValue;
+    else if (token === "--epc-dispatch") parsed.dispatch = cleanValue;
     else if (token === "--evidence-dir") parsed.evidenceDir = cleanValue;
     else if (token === "--key-id") {
       if (!KEY_ID_RE.test(cleanValue)) throw new Error("Invalid --key-id format");
@@ -299,6 +302,7 @@ export function parseCertificateArgs(argv) {
   if (command === "sign" && (!parsed.root || !parsed.slug || !parsed.review || !parsed.privateKey)) {
     throw new Error("sign requires --root, --slug, --review, and --private-key");
   }
+  if (command === "sign" && Boolean(parsed.privateStateRoot)!==Boolean(parsed.dispatch))throw new Error("EPC signer requires both private controller paths");
   if (command === "verify" && (!parsed.root || !parsed.slug)) {
     throw new Error("verify requires --root and --slug");
   }
@@ -434,6 +438,7 @@ export async function inspectCurrentState(
     env = process.env,
     evidenceDir,
     allowEvidenceUnavailable = false,
+    expectedPolicyVersion = policyVersionForSlug(slug),
   } = {},
 ) {
   assertSafeSlug(slug);
@@ -470,7 +475,7 @@ export async function inspectCurrentState(
   if (validatorResult.slug !== slug) {
     throw new Error(`Python validator slug '${validatorResult.slug}' does not match '${slug}'`);
   }
-  if (validatorResult.policyVersion !== policyVersionForSlug(slug)) {
+  if (validatorResult.policyVersion !== expectedPolicyVersion) {
     throw new Error(`Unsupported validator policyVersion: ${validatorResult.policyVersion}`);
   }
 
@@ -713,6 +718,52 @@ export function defaultFinalReviewReplay({root, slug, review, evidenceDir, env=p
   catch { throw new Error("Private full exact review replay output invalid"); }
 }
 
+export function defaultEpcFinalReviewReplay({root,slug,privateStateRoot,dispatch,env=process.env}) {
+  if(!EPC_CERTIFICATE_ACTIVATION)throw new Error("EPC v1.1 formal verification feature is disabled");
+  assertSafeSlug(slug);
+  if(!privateStateRoot||!dispatch)throw new Error("EPC trusted private controller dispatch is required");
+  const {command,prefixArgs}=resolvePythonCommand(env);
+  const args=[...prefixArgs,"-m","verification.epc_formal_context","--signer-replay","--root",root,"--slug",slug,"--private-state-root",privateStateRoot,"--dispatch",dispatch];
+  const proc=spawnSync(command,args,{cwd:root,env:{...buildValidatorEnv(env),PYTHONIOENCODING:"utf-8"},encoding:"utf8",shell:false,windowsHide:true,timeout:300_000,maxBuffer:1024*1024});
+  if(proc.error||proc.status!==0)throw new Error("EPC trusted private full review replay failed");
+  const result=JSON.parse(String(proc.stdout??""));
+  if(result?.ok!==true||result.newTransportCalls!==0||!result.expected)throw new Error("EPC signer replay failed or incomplete");
+  return result;
+}
+
+async function runEpcVersionedSign({rootReal,slug,review,privateKey,output,keyId,privateStateRoot,dispatch,env,stdout}){
+  if(!EPC_CERTIFICATE_ACTIVATION)throw new Error("EPC v1.1 formal signing feature is disabled");
+  const reviewReal=await resolveAndValidateReviewPath(review,rootReal);
+  const expectedPath=path.join(rootReal,".research-verification",slug,"epc-formal-review.json");
+  if(reviewReal!==expectedPath)throw new Error("EPC exact private formal record path required");
+  const certOutReal=await resolveAndValidateCertificatePath(output,rootReal,slug,false);
+  const reviewBytes=await readFile(reviewReal);const reviewDoc=JSON.parse(reviewBytes.toString("utf8"));
+  const replay=defaultEpcFinalReviewReplay({root:rootReal,slug,privateStateRoot,dispatch,env});const expected=replay.expected;
+  assertEpcNewSignReplay(reviewDoc,replay,expected);
+  if(sha256Bytes(reviewBytes)!==expected.hashes.reviewRecordHash||sha256Bytes(await readFile(reviewReal))!==expected.hashes.reviewRecordHash)throw new Error("EPC formal review record changed");
+  const candidate=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
+  const html=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
+  assertPublicResearch(candidate);assertNoVerifierMaterial(html,"EPC public HTML");
+  const profileText=await readFile(path.join(rootReal,"research",slug,"report-profiles.json"),"utf8"),readerProfile=JSON.parse(profileText).profiles?.["full-research"]?.readerProfile;
+  if(readerProfile!==undefined){const {validateEpcReaderCertifiedArtifact}=await import("./epc-reader-renderer.mjs");validateEpcReaderCertifiedArtifact(candidate,html,profileText,expected);}else assertSemanticQuality(candidate,html);
+  if(sha256(candidate)!==expected.hashes.packageHash||sha256Bytes(Buffer.from(html,"utf8"))!==expected.hashes.reportHash)throw new Error("EPC current package/HTML changed");
+  const payload={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,packageSchemaVersion:"1.1.0",policyVersion:EPC_FORMAL_POLICY_VERSION,slug,status:replay.status,deterministicStatus:"PASS",modelInvoked:true,model:"gpt-6-luna",reviewProvider:"codex-primary",assuranceLevel:"internal-primary-review",fallbackReason:"",agyVersion:"",reviewerVersion:replay.reviewerVersion,reviewedAtUtc:replay.reviewedAtUtc,packageVersion:expected.packageVersion,reportVersion:expected.reportVersion,asOfDate:expected.asOfDate,...expected.hashes,findingCounts:replay.findingCounts,epcBinding:expected.epcBinding};
+  validateEpcCertificatePayload(payload,expected);
+  // Key access only AFTER actual independent current replay and public artifact checks.
+  const privateKeyReal=await resolveAndValidatePrivateKeyOutsideRoot(privateKey,rootReal);
+  const privKeyObj=createPrivateKey(await readFile(privateKeyReal,"utf8"));const pubKeyObj=createPublicKey(privKeyObj);
+  if(privKeyObj.asymmetricKeyType!=="ed25519")throw new Error("Expected Ed25519 signing key");
+  const derivedKeyId=derivePublicKeyId(pubKeyObj.export({type:"spki",format:"pem"}));
+  if(keyId&&keyId!==derivedKeyId)throw new Error("EPC signing key mismatch");
+  const bytes=Buffer.from(canonicalJson(payload),"utf8");
+  const certificateEnvelope={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,algorithm:"Ed25519",keyId:derivedKeyId,payloadHash:sha256Bytes(bytes),payload,signature:cryptoSign(null,bytes,privKeyObj).toString("base64")};
+  verifyEpcCertificateEnvelope(certificateEnvelope,pubKeyObj,expected);
+  await atomicWriteBuffer(certOutReal,Buffer.from(JSON.stringify(certificateEnvelope,null,2)+"\n","utf8"));
+  const summary={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,command:"sign",ok:true,status:"SIGNED",slug,payloadHash:certificateEnvelope.payloadHash};
+  if(stdout&&typeof stdout.write==="function")stdout.write(JSON.stringify(summary)+"\n");
+  return {ok:true,certificate:certificateEnvelope,summary};
+}
+
 export async function runSignCommand({
   root,
   slug,
@@ -723,11 +774,18 @@ export async function runSignCommand({
   evidenceDir,
   validatorRunner = defaultValidatorRunner,
   finalReviewReplay = defaultFinalReviewReplay,
+  privateStateRoot,
+  dispatch,
   env = process.env,
   stdout = process.stdout,
 }) {
   assertSafeSlug(slug);
   const rootReal = await resolveExistingRoot(root);
+  const candidateSchema = JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8")).schemaVersion;
+  if (candidateSchema === "1.1.0") {
+    if (!EPC_CERTIFICATE_ACTIVATION) throw new Error("EPC v1.1 formal signing feature is disabled");
+    return runEpcVersionedSign({rootReal,slug,review,privateKey,output,keyId,privateStateRoot,dispatch,env,stdout});
+  }
   const privateKeyReal = await resolveAndValidatePrivateKeyOutsideRoot(privateKey, rootReal);
   const reviewReal = await resolveAndValidateReviewPath(review, rootReal);
   const certOutReal = await resolveAndValidateCertificatePath(output, rootReal, slug, false);
@@ -886,6 +944,36 @@ function assertNoForbiddenFields(node, at = "$") {
   }
 }
 
+export function defaultEpcPublicValidatorRunner({root,slug,env=process.env}) {
+  if(!EPC_CERTIFICATE_ACTIVATION)throw new Error("EPC v1.1 formal verification feature is disabled");
+  const {command,prefixArgs}=resolvePythonCommand(env);
+  const args=[...prefixArgs,"-m","verification.epc_public_verifier",slug,"--root",root];
+  const proc=spawnSync(command,args,{cwd:root,env:{...buildValidatorEnv(env),PYTHONIOENCODING:"utf-8"},encoding:"utf8",shell:false,windowsHide:true,timeout:180_000,maxBuffer:16*1024*1024});
+  if(proc.error||!Number.isInteger(proc.status))throw new Error("EPC public validator unavailable");
+  return {exitCode:proc.status,result:JSON.parse(String(proc.stdout??""))};
+}
+async function runEpcVersionedVerify({rootReal,slug,certDoc,pubKeyObj,env,stdout}){
+  if(!EPC_CERTIFICATE_ACTIVATION)throw new Error("EPC v1.1 formal verification feature is disabled");
+  const current=await inspectCurrentState(rootReal,slug,{validatorRunner:defaultEpcPublicValidatorRunner,env,allowEvidenceUnavailable:true,expectedPolicyVersion:EPC_FORMAL_POLICY_VERSION});
+  const pkg=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
+  const html=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
+  if(pkg.schemaVersion!=="1.1.0"||pkg.report.status!=="published"||pkg.report.visibility!=="listed")throw new Error("EPC versioned public candidate required");
+  assertPublicResearch(pkg);assertNoVerifierMaterial(html,"EPC signed public HTML");const profileText=await readFile(path.join(rootReal,"research",slug,"report-profiles.json"),"utf8"),readerProfile=JSON.parse(profileText).profiles?.["full-research"]?.readerProfile;if(readerProfile===undefined)assertSemanticQuality(pkg,html);
+  const {canonicalEpcExtension}=await import("./epc-d1-publication.mjs");
+  const ext=canonicalEpcExtension(pkg);
+  const signed=certDoc.payload;
+  const hashes={...current.hashes,reviewRecordHash:signed.reviewRecordHash,promptSha256:signed.promptSha256,responseSha256:signed.responseSha256};
+  // Same existing signed-certificate policy: private originals may be absent
+  // on hosted verification, but no deterministic BLOCKED check is permitted.
+  if(current.validationStatus!=="PASS")for(const key of ["evidenceHash","recomputeHash","checksHash"])hashes[key]=signed[key];
+  const expected={formalSchemaVersion:"1.1.0",slug,packageVersion:current.packageVersion,reportVersion:current.reportVersion,asOfDate:current.asOfDate,hashes,epcBinding:{...signed.epcBinding,epcExtensionHash:ext.extensionHash}};
+  const verified=verifyEpcCertificateEnvelope(certDoc,pubKeyObj,expected);
+  if(!verified.cryptographicallyValid)throw new Error("EPC certificate invalid");
+  if(readerProfile!==undefined){const {validateEpcReaderCertifiedArtifact}=await import("./epc-reader-renderer.mjs");validateEpcReaderCertifiedArtifact(pkg,html,profileText,expected);}
+  const summary={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,command:"verify",slug,status:signed.status,ok:true,currentValidationStatus:current.validationStatus,keyId:certDoc.keyId,model:signed.model,payloadHash:certDoc.payloadHash,packageHash:signed.packageHash,reportHash:signed.reportHash,verifierCodeHash:signed.verifierCodeHash};
+  if(stdout&&typeof stdout.write==="function")stdout.write(JSON.stringify(summary)+"\n");
+  return {ok:true,certificate:certDoc,summary,expected};
+}
 export async function runVerifyCommand({
   root,
   slug,
@@ -902,6 +990,10 @@ export async function runVerifyCommand({
   const certDoc = JSON.parse(await readFile(certReal, "utf8"));
 
   if (!isPlainObject(certDoc)) throw new Error("Certificate root must be a JSON object");
+  if (certDoc.schemaVersion === EPC_CERTIFICATE_SCHEMA_VERSION) {
+    if (!EPC_CERTIFICATE_ACTIVATION) throw new Error("EPC v1.1 formal verification feature is disabled");
+    return runEpcVersionedVerify({rootReal,slug,certDoc,pubKeyObj,env,stdout});
+  }
   assertNoForbiddenFields(certDoc);
   for (const k of Object.keys(certDoc)) {
     if (!ALLOWED_ENVELOPE_KEYS.has(k)) throw new Error(`Unsupported envelope field: ${k}`);

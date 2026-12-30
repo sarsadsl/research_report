@@ -1,0 +1,177 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "private-qa-v1.1"
+    },
+    "scope": {
+      "const": "PRIVATE_NEVER_PUBLIC"
+    },
+    "jobId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "packageHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verifierCodeHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceManifestHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "model": {
+      "const": "gpt-6-luna"
+    },
+    "effort": {
+      "const": "max"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "privateSourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rawSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "locatorDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "publicAlias": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verificationStatus": {
+            "enum": [
+              "read",
+              "excluded",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "privateSourceId",
+          "rawSha256",
+          "locatorDigest",
+          "publicAlias",
+          "verificationStatus"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "packagePath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportValue": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "sourceValue": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "sourceEvidenceSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "locatorDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "disposition": {
+            "enum": [
+              "open",
+              "corrected",
+              "verified",
+              "disclosed_optional"
+            ]
+          },
+          "publicDisclosureId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "findingId",
+          "severity",
+          "packagePath",
+          "reportValue",
+          "sourceValue",
+          "sourceEvidenceSha256",
+          "locatorDigest",
+          "disposition",
+          "publicDisclosureId"
+        ]
+      }
+    },
+    "receiptHashes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "blocked",
+        "pass",
+        "pass_with_p2"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "scope",
+    "jobId",
+    "packageHash",
+    "verifierCodeHash",
+    "sourceManifestHash",
+    "model",
+    "effort",
+    "sources",
+    "findings",
+    "receiptHashes",
+    "status"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://research-report.local/schemas/private-qa-v1.1.schema.json"
+}

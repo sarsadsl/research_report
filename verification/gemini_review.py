@@ -914,6 +914,9 @@ def _build_prompt_from_batch_payload(batch_payload: Mapping[str, Any]) -> str:
         "For checks with comparisonUnit=relativePercent, verify the period, accounting basis and cited inputs. "
         "Use the explicit deterministic calculation and relative-percent tolerance; do not flag in-tolerance arithmetic alone. "
         "Report any conflicts in source evidence normally.\n"
+        + ("V1.1 reporting-basis rule: monthly self-reported announcements are historical reference; statutory quarterly and annual statements are authoritative for financial analysis. A deterministic WARN_CROSS_SOURCE_REFERENCE is not a numeric equality PASS: independently verify the exact original source/date/unit/period amounts and prominent public disclosure, no claim of a confirmed cause or revised monthly reporting. A fully verified distinct-basis discrepancy alone is advisory, not P0/P1; missing/misbound evidence, same-basis >1%, wrong financial amounts or unsupported cause remain normal P0/P1.\n"
+           if batch_payload.get("header",{}).get("schemaVersion")=="1.1.0" and batch_payload.get("deterministicChecks",{}).get("counts",{}).get("WARN_CROSS_SOURCE_REFERENCE",0)>0 else "") +
+
         "For P2 disclosureLocation, return a single exact canonical package pointer "
         "or an exact verbatim quote from the provided disclosure. Do not use header/, packageSlice/, "
         "a slice-relative array index, or explanatory prose as a locator. An identified disclosure "
@@ -971,6 +974,20 @@ def split_review_context_into_batches(
     pkg = validated["package"]
     deterministic_checks = validated["deterministicChecks"]
     report_sections: list[Mapping[str, Any]] = validated["reportSections"]
+    # Only the independently hash-bound v1.1 reader HTML may use reader sections.
+    # Preserve all exact rendered section data in individual section units, while
+    # the complete package/claims and selected raw source text retain their
+    # independent scopes below. Avoid repeating every whole chart and raw source
+    # across every dependent row/claim, which exceeds the transport cap.
+    reader_bound = False
+    reader_full = review_context.get("fullReport", {})
+    if isinstance(reader_full, Mapping) and reader_full.get("readerProfileHash"):
+        from .epc_reader_context import bind_reader_report
+        sections_exact, full_exact = bind_reader_report(pkg, review_context["reportText"].encode("utf-8"),
+            expected_reader_profile_hash=reader_full["readerProfileHash"],expected_report_hash=reader_full["sha256"])
+        if not (pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources and sections_exact==report_sections and full_exact==reader_full):
+            raise GeminiReviewError("Invalid exact reader scope",code="EPC_READER_SCOPE_INVALID")
+        reader_bound=True
     source_evidence: list[Mapping[str, Any]] = validated["sourceEvidence"]
     evidence_by_id: dict[str, Mapping[str, Any]] = validated["evidenceById"]
 
@@ -1051,6 +1068,8 @@ def split_review_context_into_batches(
         # Measure the same complete payload that will be sent, including
         # canonical table/source anchors. Otherwise a merge can fit the
         # provisional prompt but exceed the actual hard limit.
+        if pkg.get("schemaVersion")=="1.1.0" and payload.get("batch",{}).get("scope",{}).get("kind")=="report-section-metadata":
+            return payload
         if not couple_claims_to_sources or not payload.get("reportSections"):
             return payload
         out = dict(payload)
@@ -1147,7 +1166,7 @@ def split_review_context_into_batches(
     published_sections = {str(sec.get("id")): sec for sec in pkg.get("sections", []) if isinstance(sec, Mapping)}
     linked_by_collection: dict[str, list[Mapping[str, Any]]] = {}
     linked_ids: set[str] = set()
-    if couple_claims_to_sources:
+    if couple_claims_to_sources and not reader_bound:
         for sec in report_sections:
             refs = sec.get("payloadRefs") or []
             sec_id = str(sec.get("id") or sec.get("sectionId"))
@@ -1169,6 +1188,16 @@ def split_review_context_into_batches(
         """將單一集合或列表切分為可放進單批上限的子單元；若單一元素仍超大則阻擋。"""
         if isinstance(value, list) and row_origins is None:
             row_origins = tuple(range(len(value)))
+        if (pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources and data_key=="claims" and isinstance(value,list) and len(value)>1 and any("-epc-author-" in str(c.get("id","")) or c.get("id") in review_context.get("_isolatedClaimEvidence",{}) for c in value if isinstance(c,Mapping))):
+            # Author narrative claims must carry their own physical page/issuer row scope.
+            units=[];normal=[];origins=[]
+            def flush_normal():
+                if normal:units.extend(_split_large_list_or_value(unit_kind,name+".legacy",data_key,list(normal),extra_scope,linked_sections,row_origins=tuple(origins)));normal.clear();origins.clear()
+            for row,origin in zip(value,row_origins):
+                if isinstance(row,Mapping) and ("-epc-author-" in str(row.get("id","")) or row.get("id") in review_context.get("_isolatedClaimEvidence",{})):
+                    flush_normal();units.extend(_split_large_list_or_value(unit_kind,f"{name}.author[{origin}]",data_key,[row],extra_scope,linked_sections,row_origins=(origin,)))
+                else:normal.append(row);origins.append(origin)
+            flush_normal();return units
 
         def retain_origins(unit: dict[str, Any]) -> dict[str, Any]:
             # Internal transport provenance. Equal authored rows retain distinct indices;
@@ -1208,6 +1237,11 @@ def split_review_context_into_batches(
             excerpts = review_context.get("_isolatedClaimEvidence", {}).get(value[0].get("id"), {})
             if excerpts:
                 unit_evidence = {**evidence_by_id, **excerpts}
+        if couple_claims_to_sources and data_key in ("actuals","earningsQuality"):
+            financial_rows=value if isinstance(value,list) else value.get("periods",[]) if isinstance(value,Mapping) else []
+            if len(financial_rows)==1:
+                focused=review_context.get("_isolatedFinancialEvidence",{}).get(data_key+"."+str(financial_rows[0].get("id")), {})
+                if focused:unit_evidence={**unit_evidence,**focused}
         evs = [unit_evidence[sid] for sid in ref_sids if sid in unit_evidence]
         scope_info = {
             "kind": unit_kind,
@@ -1270,13 +1304,15 @@ def split_review_context_into_batches(
             # Keep the same numerical/claim unit next to consecutive exact
             # source excerpt ranges; every original character is covered.
             excerpt = source.get("excerpt")
-            if not mu_us_scope or not isinstance(excerpt, str):
+            versioned_source_only=(pkg.get("schemaVersion")=="1.1.0" and data_key=="sources" and isinstance(value,list) and len(value)==1 and isinstance(value[0],Mapping) and value[0].get("id")==source.get("id"))
+            if (not mu_us_scope and not versioned_source_only) or not isinstance(excerpt,str):
                 return None
             if source.get("excerptRange") is not None:
                 return None
             parts = []
             def add(start, end):
                 sub_source = dict(source, excerpt=excerpt[start:end], excerptRange=[start,end])
+                if versioned_source_only:sub_source={**sub_source,"completeSourceExcerptSha256":sha256_text(excerpt),"rangeScopeNote":"Consecutive exact source-metadata excerpt. Related financial and claim units carry their own complete applicable original-page evidence."}
                 if (data_key=="claims" and source.get("id")=="micron-fy27q1-issuer"
                         and isinstance(value,list) and len(value)==1 and start==0 and end==13997
                         and value[0].get("id") in ("mu-2026q1-issuer","mu-2026q4-issuer","mu-2027q1-issuer")):
@@ -1411,6 +1447,16 @@ def split_review_context_into_batches(
         sec_id = str(sec.get("id") or sec.get("sectionId")).strip()
         if sec_id in linked_ids:
             continue
+        if reader_bound:
+            ids=_referenced_source_ids(sec,set(all_source_ids))
+            work_units.append({"scope":{"kind":"report-section-metadata","sectionIds":[sec_id],"collections":[],"sourceIds":ids,"unitName":"section."+sec_id},"deterministicChecks":{},"packageSlice":{},"reportSections":[{**sec,"reviewScopeNote":"Exact rendered reader section text, chart values, title, claim and source IDs. Verify reader logic/layout and consistency against independently scoped canonical collections and exact raw source/claim evidence units; this scope is not itself a raw-source verification."}],"sourceEvidence":[]})
+            continue
+        if pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources:
+            refs=sec.get("payloadRefs") or []
+            if refs and all(ref in package_collection_keys for ref in refs):
+                ids=_referenced_source_ids(sec,set(all_source_ids))
+                work_units.append({"scope":{"kind":"report-section-metadata","sectionIds":[sec_id],"collections":[],"sourceIds":ids,"unitName":"section."+sec_id},"deterministicChecks":{},"packageSlice":{},"reportSections":[{**sec,"reviewScopeNote":"Section identity/title and canonical payload references only; original numerical data and sources remain covered in their separate full data/claim/source scopes."}],"sourceEvidence":[]})
+                continue
         work_units.extend(
             _split_large_list_or_value(
                 "report-section",
@@ -1424,6 +1470,28 @@ def split_review_context_into_batches(
     # 3. 檢查是否有尚未被任何單元涵蓋到的 sourceEvidence，確保全部來源都被納入
     covered_sids_so_far = {str(ev.get("id") or ev.get("sourceId"))
                            for unit in work_units for ev in unit["sourceEvidence"]}
+    def exact_full_source_coverage(entries):
+        # An isolated row/claim excerpt is not evidence that all selected original
+        # source pages were independently assigned. Require byte-exact full
+        # selected excerpt or contiguous original character ranges.
+        full=set();ranges={}
+        for ev in entries:
+            sid=str(ev.get("id") or ev.get("sourceId"));original=evidence_by_id[sid]["excerpt"]
+            if ev.get("excerpt")==original:full.add(sid)
+            elif ev.get("excerptRange") is not None:
+                rg=ev["excerptRange"]
+                if not (isinstance(rg,list) and len(rg)==2 and all(isinstance(v,int) for v in rg) and 0<=rg[0]<rg[1]<=len(original) and ev["excerpt"]==original[rg[0]:rg[1]] and ev.get("completeSourceExcerptSha256",sha256_text(original))==sha256_text(original)):
+                    raise GeminiReviewError("Exact source excerpt range changed",code="BATCH_COVERAGE_INCOMPLETE")
+                ranges.setdefault(sid,set()).add(tuple(rg))
+        for sid,rs in ranges.items():
+            end=0
+            for a,b in sorted(rs):
+                if a!=end:break
+                end=b
+            if end==len(evidence_by_id[sid]["excerpt"]):full.add(sid)
+        return full
+    if pkg.get("schemaVersion")=="1.1.0" and review_context.get("_isolatedFinancialEvidence"):
+        covered_sids_so_far=exact_full_source_coverage(ev for unit in work_units for ev in unit["sourceEvidence"])
 
     for sid in all_source_ids:
         if sid not in covered_sids_so_far or sid in evidence_to_review:
@@ -1535,6 +1603,11 @@ def split_review_context_into_batches(
         if not merged_groups:
             merged_groups.append(unit)
             continue
+        if pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources:
+            def has_author_claim(u):return any("-epc-author-" in str(c.get("id","")) for c in u.get("packageSlice",{}).get("claims",[]) if isinstance(c,Mapping))
+            if has_author_claim(unit) or has_author_claim(merged_groups[-1]):merged_groups.append(unit);continue
+        if pkg.get("schemaVersion")=="1.1.0" and (unit["scope"].get("kind")=="report-section-metadata" or merged_groups[-1]["scope"].get("kind")=="report-section-metadata"):
+            merged_groups.append(unit);continue
         # Unequal nested slices cannot be overwritten by a later period/L2 slice.
         shared = set(merged_groups[-1]["packageSlice"]) & set(unit["packageSlice"])
         if any(isinstance(merged_groups[-1]["packageSlice"][key], Mapping)
@@ -1554,8 +1627,8 @@ def split_review_context_into_batches(
             **{key: value for key, value in candidate_merged.items() if not key.startswith("_")},
         }
         measured=test_payload
-        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText') or review_context.get('_kinsusMonthlyComparisonEvidence')):
-            # Formal HTML may add section text; reserve the actual headline
+        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText') or pkg.get('schemaVersion') == '1.1.0' or review_context.get('_kinsusMonthlyComparisonEvidence')):
+            # Formal HTML or explicitly versioned EPC planning may add section text; reserve the actual headline
             # evidence during packing, preserving prior canonical-only plans.
             bound=review_context.get('_isolatedHeadlineCollectionEvidence',{})
             fixed={}
@@ -1705,7 +1778,7 @@ def split_review_context_into_batches(
             raise GeminiReviewError(
                 f"批次 {batch_id} 長度 {len(prompt_str)} 超過上限 {max_prompt_chars} 字元。",
                 code="BATCH_PROMPT_TOO_LONG",
-                details={"batchId": batch_id, "length": len(prompt_str), "maxPromptChars": max_prompt_chars},
+                details={"batchId": batch_id, "length": len(prompt_str), "maxPromptChars": max_prompt_chars, **({"scope":payload["batch"]["scope"]} if pkg.get("schemaVersion")=="1.1.0" else {})},
             )
         covered_sections.update(grp["scope"].get("sectionIds", []))
         covered_collections.update(grp["scope"].get("collections", []))
@@ -1733,6 +1806,14 @@ def split_review_context_into_batches(
         for spec in batch_specs
         for check in spec.context_payload["deterministicChecks"].get("checks", [])
     ]
+    if pkg.get("schemaVersion")=="1.1.0":
+        raw_covered={str(e.get("id") or e.get("sourceId")) for spec in batch_specs for e in spec.context_payload.get("sourceEvidence",[]) if e.get("excerpt") and e.get("available") is True}
+        if raw_covered!=set(all_source_ids):raise GeminiReviewError("V1.1 raw evidence coverage incomplete",code="BATCH_COVERAGE_INCOMPLETE")
+        if (reader_bound or review_context.get("_isolatedFinancialEvidence")) and exact_full_source_coverage(ev for spec in batch_specs for ev in spec.context_payload.get("sourceEvidence",[]))!=set(all_source_ids):
+            raise GeminiReviewError("V1.1 full selected source excerpt coverage incomplete",code="BATCH_COVERAGE_INCOMPLETE")
+    if reader_bound:
+        from .epc_reader_context import assert_reader_batch_coverage
+        assert_reader_batch_coverage(report_sections,pkg["claims"],batch_specs)
     if missing_secs or missing_cols or missing_srcs or covered_checks != check_rows:
         raise GeminiReviewError(
             "拆分批次後發生範圍遺漏，拒絕省略任何章節或來源。",

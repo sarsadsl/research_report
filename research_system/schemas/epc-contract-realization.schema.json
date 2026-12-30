@@ -1,0 +1,685 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://research-report.local/schemas/epc-contract-realization-v1.schema.json",
+  "$ref": "#/$defs/epcModule",
+  "$defs": {
+    "epcLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rawSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pdfPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tableOrNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rowLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "periodColumn": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sourceId",
+        "rawSha256",
+        "pdfPage",
+        "tableOrNote",
+        "rowLabel",
+        "periodColumn"
+      ]
+    },
+    "epcPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "quarter",
+            "ytd",
+            "annual"
+          ]
+        },
+        "fiscalYear": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "fiscalYearStart": {
+          "type": "string",
+          "format": "date"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "quarter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind",
+        "fiscalYear",
+        "fiscalYearStart",
+        "startDate",
+        "endDate",
+        "quarter"
+      ]
+    },
+    "epcMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "reported",
+            "derived",
+            "not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "direct_disclosure",
+            "explicit_opening_cohort_disclosure",
+            "explicit_backlog_cohort_disclosure",
+            "arithmetic",
+            "examined_not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcLocator"
+          },
+          "minItems": 0
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "status",
+        "origin",
+        "basis",
+        "scopeId",
+        "startDate",
+        "endDate",
+        "sourceRefs",
+        "note"
+      ]
+    },
+    "epcCalculated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "calculated",
+            "not_calculable"
+          ]
+        },
+        "formula": {
+          "enum": [
+            "closing_liability_minus_assets",
+            "current_plus_noncurrent",
+            "opening_cohort_recognized_div_opening",
+            "closing_minus_opening_div_opening",
+            "closing_minus_prior_year_div_prior_year",
+            "closing_minus_prior_quarter_div_prior_quarter",
+            "ocf_div_revenue",
+            "revenue_div_average_trade_receivables",
+            "opening_backlog_recognized_div_opening_backlog"
+          ]
+        },
+        "missingReason": {
+          "enum": [
+            null,
+            "missing_numerator",
+            "missing_denominator",
+            "zero_denominator",
+            "negative_denominator",
+            "scope_or_period_mismatch",
+            "missing_prior_year",
+            "missing_prior_quarter",
+            "no_matching_disclosure"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "status",
+        "formula",
+        "missingReason",
+        "note"
+      ]
+    },
+    "epcBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "contractLiabilityCurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractLiabilityNoncurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractLiabilityTotal": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetCurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetNoncurrent": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "contractAssetTotal": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "tradeReceivablesNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "notesReceivableNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "netContractLiability": {
+          "$ref": "#/$defs/epcCalculated"
+        },
+        "relatedTradeReceivablesNet": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "asOfDate",
+        "contractLiabilityCurrent",
+        "contractLiabilityNoncurrent",
+        "contractLiabilityTotal",
+        "contractAssetCurrent",
+        "contractAssetNoncurrent",
+        "contractAssetTotal",
+        "tradeReceivablesNet",
+        "notesReceivableNet",
+        "netContractLiability",
+        "relatedTradeReceivablesNet"
+      ]
+    },
+    "epcComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "prior_year_same_date",
+            "prior_quarter_end"
+          ]
+        },
+        "balance": {
+          "$ref": "#/$defs/epcBalance"
+        }
+      },
+      "required": [
+        "role",
+        "balance"
+      ]
+    },
+    "epcRecognitionCohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openingDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "recognitionPeriod": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingContractLiability": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "recognizedRevenueFromOpening": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "realizationRatePct": {
+          "$ref": "#/$defs/epcCalculated"
+        }
+      },
+      "required": [
+        "scopeId",
+        "scopeNote",
+        "openingDate",
+        "recognitionPeriod",
+        "openingContractLiability",
+        "recognizedRevenueFromOpening",
+        "realizationRatePct"
+      ]
+    },
+    "epcFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recognizedRevenue": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "operatingCashFlowNet": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "customerCashReceipts": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "recognizedRevenue",
+        "operatingCashFlowNet",
+        "customerCashReceipts"
+      ]
+    },
+    "epcReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "enum": [
+            "contractLiabilityTotal",
+            "contractAssetTotal"
+          ]
+        },
+        "snapshotDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "reportedTotal": {
+          "type": "number"
+        },
+        "componentSum": {
+          "type": "number"
+        },
+        "difference": {
+          "type": "number"
+        },
+        "relativePct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "exact",
+            "within_tolerance_disclosed",
+            "unreconciled"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "metric",
+        "snapshotDate",
+        "reportedTotal",
+        "componentSum",
+        "difference",
+        "relativePct",
+        "status",
+        "note"
+      ]
+    },
+    "epcFinancialRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "opening": {
+          "$ref": "#/$defs/epcBalance"
+        },
+        "closing": {
+          "$ref": "#/$defs/epcBalance"
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcComparison"
+          },
+          "minItems": 0
+        },
+        "flows": {
+          "$ref": "#/$defs/epcFlow"
+        },
+        "recognitionCohorts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcRecognitionCohort"
+          },
+          "minItems": 1
+        },
+        "derived": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "liabilityChangePct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "liabilityYoYPct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "liabilityQoQPct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "ocfToRevenuePct": {
+              "$ref": "#/$defs/epcCalculated"
+            },
+            "receivablesTurnoverTimes": {
+              "$ref": "#/$defs/epcCalculated"
+            }
+          },
+          "required": [
+            "liabilityChangePct",
+            "liabilityYoYPct",
+            "liabilityQoQPct",
+            "ocfToRevenuePct",
+            "receivablesTurnoverTimes"
+          ]
+        },
+        "reconciliations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcReconciliation"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "scopeId",
+        "scopeNote",
+        "currency",
+        "scale",
+        "period",
+        "opening",
+        "closing",
+        "comparisons",
+        "flows",
+        "recognitionCohorts",
+        "derived",
+        "reconciliations"
+      ]
+    },
+    "epcBacklogCohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openingDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "recognitionPeriod": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "recognizedRevenueFromOpeningBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "backlogRealizationRatePct": {
+          "$ref": "#/$defs/epcCalculated"
+        }
+      },
+      "required": [
+        "scopeId",
+        "scopeNote",
+        "openingDate",
+        "recognitionPeriod",
+        "openingBacklog",
+        "recognizedRevenueFromOpeningBacklog",
+        "backlogRealizationRatePct"
+      ]
+    },
+    "epcRpoSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedRevenueYear": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "amount": {
+          "$ref": "#/$defs/epcMeasure"
+        }
+      },
+      "required": [
+        "expectedRevenueYear",
+        "asOfDate",
+        "amount"
+      ]
+    },
+    "epcPipelinePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scale": {
+          "enum": [
+            "unit",
+            "thousand",
+            "million",
+            "billion"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/epcPeriod"
+        },
+        "openingIssuerBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "closingIssuerBacklog": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "newSignedOrders": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "openingBacklogCohort": {
+          "$ref": "#/$defs/epcBacklogCohort"
+        },
+        "remainingPerformanceObligations": {
+          "$ref": "#/$defs/epcMeasure"
+        },
+        "expectedRevenueSchedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcRpoSchedule"
+          },
+          "minItems": 0
+        },
+        "scheduleStatus": {
+          "enum": [
+            "reported",
+            "partial",
+            "not_disclosed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "scopeWarning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "scopeId",
+        "scopeNote",
+        "currency",
+        "scale",
+        "period",
+        "openingIssuerBacklog",
+        "closingIssuerBacklog",
+        "newSignedOrders",
+        "openingBacklogCohort",
+        "remainingPerformanceObligations",
+        "expectedRevenueSchedule",
+        "scheduleStatus",
+        "scopeWarning"
+      ]
+    },
+    "epcModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "moduleVersion": {
+          "const": "epc-contract-realization-v1.0.0"
+        },
+        "profileId": {
+          "const": "cleanroom_epc"
+        },
+        "financialPeriods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcFinancialRow"
+          },
+          "minItems": 1
+        },
+        "pipelinePeriods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/epcPipelinePeriod"
+          },
+          "minItems": 0
+        },
+        "displayPolicy": {
+          "const": "revenue_recognition_not_cash_collection"
+        }
+      },
+      "required": [
+        "moduleVersion",
+        "profileId",
+        "financialPeriods",
+        "pipelinePeriods",
+        "displayPolicy"
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "cleanroom_epc": {
+    "backlog": [
+      "money",
+      "stock_backlog",
+      "已承諾未認列合約餘額; 非當期營收"
+    ],
+    "new_orders": [
+      "money",
+      "flow_orders",
+      "期間新簽訂單; 排除重複計入"
+    ],
+    "contract_assets": [
+      "money",
+      "balance_sheet",
+      "合約資產期末餘額"
+    ],
+    "contract_liabilities": [
+      "money",
+      "balance_sheet",
+      "合約負債期末餘額"
+    ],
+    "project_progress": [
+      "percent",
+      "ratio_same_scope",
+      "個別案履約進度"
+    ],
+    "customer_concentration": [
+      "percent",
+      "ratio_same_scope",
+      "收入/應收份額應分開"
+    ]
+  },
+  "pcb_ic_substrate": {
+    "capacity": [
+      "area_per_month",
+      "installed_capacity",
+      "月產能"
+    ],
+    "utilization": [
+      "percent",
+      "ratio_same_scope",
+      "稼動率"
+    ],
+    "abf_share": [
+      "percent",
+      "ratio_same_scope",
+      "ABF收入占比"
+    ],
+    "hdi_share": [
+      "percent",
+      "ratio_same_scope",
+      "HDI收入占比"
+    ],
+    "yield": [
+      "percent",
+      "ratio_same_scope",
+      "良率"
+    ],
+    "asp": [
+      "money_per_area",
+      "realized_asp",
+      "每面積實際平均售價"
+    ]
+  },
+  "ccl_materials": {
+    "production_capacity": [
+      "mass_per_month",
+      "installed_capacity",
+      "月產能"
+    ],
+    "hvlp_share": [
+      "percent",
+      "ratio_same_scope",
+      "HVLP同口徑收入占比"
+    ],
+    "high_grade_mix": [
+      "percent",
+      "ratio_same_scope",
+      "高階材料收入占比"
+    ],
+    "utilization": [
+      "percent",
+      "ratio_same_scope",
+      "稼動率"
+    ],
+    "asp": [
+      "money_per_mass",
+      "realized_asp",
+      "每重量實際售價"
+    ]
+  },
+  "thermal_power_ems": {
+    "power_density": [
+      "power_per_volume",
+      "technical_spec",
+      "同產品功率密度"
+    ],
+    "power_output": [
+      "power",
+      "technical_spec",
+      "同產品額定功率"
+    ],
+    "liquid_cooling_share": [
+      "percent",
+      "ratio_same_scope",
+      "液冷營收占比"
+    ],
+    "ai_server_share": [
+      "percent",
+      "ratio_same_scope",
+      "AI伺服器營收占比"
+    ],
+    "shipments": [
+      "units",
+      "flow_shipments",
+      "期間出貨量"
+    ],
+    "capacity": [
+      "units_per_month",
+      "installed_capacity",
+      "月產能"
+    ]
+  },
+  "semiconductor_foundry": {
+    "wafer_capacity": [
+      "wafers_per_month",
+      "installed_capacity",
+      "晶圓月產能，須標尺寸"
+    ],
+    "utilization": [
+      "percent",
+      "ratio_same_scope",
+      "稼動率"
+    ],
+    "node_mix": [
+      "percent",
+      "ratio_same_scope",
+      "製程收入占比"
+    ],
+    "wafer_shipments": [
+      "wafers",
+      "flow_shipments",
+      "期間晶圓出貨"
+    ],
+    "wafer_asp": [
+      "money_per_wafer",
+      "realized_asp",
+      "晶圓平均售價"
+    ]
+  },
+  "semiconductor_memory": {
+    "dram_revenue_share": [
+      "percent",
+      "ratio_same_scope",
+      "DRAM收入占比"
+    ],
+    "nand_revenue_share": [
+      "percent",
+      "ratio_same_scope",
+      "NAND收入占比"
+    ],
+    "bit_growth": [
+      "percent",
+      "growth_same_scope",
+      "位元出貨成長"
+    ],
+    "asp_growth": [
+      "percent",
+      "growth_same_scope",
+      "同產品平均售價成長"
+    ],
+    "hbm_revenue": [
+      "money",
+      "flow_revenue",
+      "HBM營收"
+    ],
+    "capex": [
+      "money",
+      "flow_capex",
+      "現金資本支出，非訂單"
+    ]
+  },
+  "semiconductor_test_probe": {
+    "probe_card_shipments": [
+      "units",
+      "flow_shipments",
+      "探針卡出貨"
+    ],
+    "test_capacity": [
+      "units_per_month",
+      "installed_capacity",
+      "測試月產能"
+    ],
+    "utilization": [
+      "percent",
+      "ratio_same_scope",
+      "稼動率"
+    ],
+    "advanced_probe_share": [
+      "percent",
+      "ratio_same_scope",
+      "先進探針產品收入份額"
+    ],
+    "asp": [
+      "money_per_unit",
+      "realized_asp",
+      "同產品平均售價"
+    ]
+  },
+  "optical_communications": {
+    "optical_share": [
+      "percent",
+      "ratio_same_scope",
+      "光通訊收入占比"
+    ],
+    "speed_mix": [
+      "percent",
+      "ratio_same_scope",
+      "指定速率收入/出貨占比"
+    ],
+    "shipments": [
+      "units",
+      "flow_shipments",
+      "指定產品期間出貨"
+    ],
+    "compound_capacity": [
+      "wafers_per_month",
+      "installed_capacity",
+      "化合物晶圓產能"
+    ],
+    "asp": [
+      "money_per_unit",
+      "realized_asp",
+      "同產品平均售價"
+    ]
+  },
+  "petrochemical": {
+    "production_capacity": [
+      "mass_per_month",
+      "installed_capacity",
+      "月產能"
+    ],
+    "utilization": [
+      "percent",
+      "ratio_same_scope",
+      "稼動率"
+    ],
+    "spread": [
+      "money_per_mass",
+      "price_spread",
+      "產品減原料同幣別價差"
+    ],
+    "shipments": [
+      "mass",
+      "flow_shipments",
+      "同產品出貨量"
+    ],
+    "feedstock_cost": [
+      "money_per_mass",
+      "input_cost",
+      "原料成本口徑"
+    ]
+  },
+  "other": {}
+}

@@ -83,3 +83,23 @@ export interface ResearchPackage {
   sources: ResearchSource[];
   claims: ResearchClaim[];
 }
+
+/** Staged additive V1.1 representation. Existing V1 API and reader remain unchanged.
+ * Strict canonical schema is research-package-v1.1.schema.json; typed reader is
+ * not publication-authorized until independent release feature activation. */
+export interface ResearchPackageV11 extends Omit<ResearchPackage, "schemaVersion"> {
+  schemaVersion: "1.1.0";
+  industryProfiles: Array<Record<string, unknown>>;
+  industryMetrics: Array<Record<string, unknown>>;
+  segmentGroups: Array<Record<string, unknown>>;
+  estimateCohorts: Array<Record<string, unknown>>;
+  priceSnapshots: Array<Record<string, unknown>>;
+  valuationReferences: Array<Record<string, unknown>>;
+  reportCoverage: Array<Record<string, unknown>>;
+  sectionEligibility: Array<Record<string, unknown>>;
+  publicFindings: Array<Record<string, unknown>>;
+  brokerCoveragePublic: Record<string, unknown>;
+  sourcePrivacy: Array<Record<string, unknown>>;
+  epcContractRealization: Record<string, unknown>;
+}
+export type VersionedResearchPackage = ResearchPackage | ResearchPackageV11;

@@ -557,6 +557,7 @@ def validate_research_package(
     slug: str,
     root_dir: str | Path = ".",
     evidence_dir: str | Path | None = None,
+    *, epc_preview: bool = False, epc_broker_root: str | Path | None = None, epc_formal_job=None, epc_public_verify: bool = False, epc_preview_reader_profile_hash: str | None = None,
 ) -> dict[str, Any]:
     """獨立驗證單一研究報告 Package（Schema、Profile、參照、證據與財務重算），回傳無內部摘錄之 JSON 安全結果。"""
     root = Path(root_dir)
@@ -585,6 +586,42 @@ def validate_research_package(
     pkg, _, _ = _load_json_with_safe_error(root, pkg_rel, "package.files.load_error", "schema")
     manifest_schema, _, _ = _load_json_with_safe_error(root, manifest_schema_rel, "package.files.load_error", "schema")
     pkg_schema, _, _ = _load_json_with_safe_error(root, pkg_schema_rel, "package.files.load_error", "schema")
+    epc_mode=bool(epc_preview is True and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0" and pkg.get("report",{}).get("status")=="draft" and pkg.get("report",{}).get("visibility")=="unlisted")
+    reader_code=False
+    if isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0":
+        # Preview chooses its explicit, hash-bound reader context; a real
+        # formal/public verification MUST additionally use the signed profile.
+        profile_candidate,_,_= _load_json_with_safe_error(root,profiles_rel,"profile.file.load_error","profile")
+        full_profile=(profile_candidate or {}).get("profiles",{}).get("full-research",{}) if isinstance(profile_candidate,dict) else {}
+        configured_reader=full_profile.get("readerProfile")
+        configured_hash=full_profile.get("readerProfileHash")
+        explicit_hash=epc_preview_reader_profile_hash if epc_preview else (epc_formal_job or {}).get("readerProfileHash") if epc_formal_job is not None else configured_hash if epc_public_verify else None
+        if explicit_hash is not None:
+            reader_code=bool(isinstance(explicit_hash,str) and re.fullmatch(r"[a-f0-9]{64}",explicit_hash) and (epc_preview or (configured_reader=="epc-reader-v1" and configured_hash==explicit_hash and full_profile.get("epcExpectedPages")==14)))
+        if (explicit_hash is not None or configured_reader is not None or configured_hash is not None) and not reader_code:
+            return _build_error_response(slug,root,_make_check("profile.epc_reader.authorization","profile",profiles_rel,"/profiles/full-research","BLOCKED","Explicit versioned reader identity mismatch"))
+    epc_formal=False
+    if epc_formal_job is not None:
+        from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
+        from .epc_job_ledger import FormalEpcJobAuthorization
+        epc_formal=bool(EPC_FORMAL_RELEASE_ENABLED and isinstance(epc_formal_job,FormalEpcJobAuthorization)
+            and not epc_preview and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0"
+            and pkg.get("report",{}).get("status")=="published" and pkg.get("report",{}).get("visibility")=="listed"
+            and epc_formal_job.get("slug")==slug and epc_formal_job.get("packageHash")==sha256_canonical(pkg)
+            and epc_formal_job.get("verifierCodeHash")==compute_verifier_code_hash(root,epc_reader=reader_code) and epc_broker_root is not None)
+        if not epc_formal:
+            return _build_error_response(slug,root,_make_check("package.epc.formal_feature","schema",pkg_rel,"/schemaVersion","BLOCKED","EPC formal validator disabled or private job authorization mismatch",expected="authenticated formal job",actual="blocked"))
+        epc_mode=True
+    epc_public=False
+    if epc_public_verify is True:
+        from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
+        epc_public=bool(EPC_FORMAL_RELEASE_ENABLED and not epc_preview and epc_formal_job is None and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0" and pkg.get("report",{}).get("status")=="published" and pkg.get("report",{}).get("visibility")=="listed")
+        if not epc_public:return _build_error_response(slug,root,_make_check("package.epc.public_verify_feature","schema",pkg_rel,"/schemaVersion","BLOCKED","EPC public certificate validator feature is disabled",expected="authorized versioned public verification",actual="blocked"))
+        epc_mode=True
+    if epc_mode:
+        pkg_schema_rel="research_system/schemas/research-package-v1.1.schema.json"
+        pkg_schema, _, error=_load_json_with_safe_error(root,pkg_schema_rel,"package.files.load_error","schema")
+        if error is not None:return _build_error_response(slug,root,error)
 
     profiles_doc, profiles_raw_bytes, profile_load_err = _load_json_with_safe_error(
         root, profiles_rel, "profile.file.load_error", "profile"
@@ -599,6 +636,11 @@ def validate_research_package(
     schema_checks = _validate_with_schema(manifest, manifest_schema, manifest_rel, "manifest") + _validate_with_schema(
         pkg, pkg_schema, pkg_rel, "package"
     )
+    if epc_mode:
+        from .epc_schema_v11 import validate_package
+        try:epc_errors=validate_package(pkg)
+        except (ValueError,KeyError,TypeError):epc_errors=["EPC_SCHEMA_SEMANTIC_EXCEPTION"]
+        schema_checks.append(_make_check("package.epc.preview_schema","schema",pkg_rel,"/schemaVersion","BLOCKED" if epc_errors else "PASS","EPC V1.1 strict schema/semantic preview validation; not publication authorization",expected="0 errors",actual=len(epc_errors)))
     reference_checks = (
         _validate_references_and_identity(manifest, pkg, slug, manifest_rel, pkg_rel)
         if isinstance(manifest, dict) and isinstance(pkg, dict)
@@ -618,7 +660,7 @@ def validate_research_package(
         pkg_dict, root_dir=root, slug=slug, evidence_dir=evidence_dir, pkg_rel_file=pkg_rel
     )
     recompute_report = run_financial_recompute(
-        pkg_dict, evidence_availability=evidence_report, pkg_rel_file=pkg_rel, broker_root=root
+        pkg_dict, evidence_availability=evidence_report, pkg_rel_file=pkg_rel, broker_root=(Path(epc_broker_root) if epc_mode and epc_broker_root else root)
     )
 
     all_checks: list[dict[str, Any]] = (
@@ -653,8 +695,8 @@ def validate_research_package(
         "profileHash": profile_hash,
         "evidenceHash": str(evidence_report.get("evidenceHash") or ""),
         "recomputeHash": str(recompute_report.get("recomputeHash") or ""),
-        "policyHash": compute_policy_hash(slug),
-        "verifierCodeHash": compute_verifier_code_hash(root),
+        "policyHash": sha256_canonical({"basePolicyHash":compute_policy_hash(slug),"version":"1.1.0-epc-formal" if (epc_formal or epc_public) else "1.1.0-epc-preview","quarterlyMonthlyRelativePercent":1.0,"denominator":"official_statutory_same_quarter","verifiedMonthlyReferenceDiscrepancyPolicy":"1.1.1-exact-raw-disclosed-warning","verifiedMonthlyReferenceImplementationHash":sha256_canonical([[name,sha256_bytes((Path(__file__).resolve().parent/name).read_bytes().replace(b"\r\n",b"\n"))] for name in ("epc_monthly_reference.py","epc_lk_financial_scope.py","epc_market_scope.py")]),"noValueAdjustment":True,"featureOff":not (epc_formal or epc_public)}) if epc_mode else compute_policy_hash(slug),
+        "verifierCodeHash": compute_verifier_code_hash(root,epc_reader=reader_code),
         "checksHash": sha256_canonical(all_checks),
     }
 
@@ -676,7 +718,7 @@ def validate_research_package(
         "slug": slug,
         "status": overall_status,
         "ok": overall_status == "PASS",
-        "policyVersion": policy_version_for_slug(slug),
+        "policyVersion": ("1.1.0-epc-formal" if (epc_formal or epc_public) else "1.1.0-epc-preview") if epc_mode else policy_version_for_slug(slug),
         "packageVersion": package_version,
         "reportVersion": report_version,
         "asOfDate": as_of_date,
@@ -694,5 +736,7 @@ def validate_research_package(
         "sources": list(evidence_report.get("publicSourceRecords") or []),
         "checks": all_checks,
     }
+    if epc_mode:
+        result.update({"publicationAllowed":False,"formalReviewAllowed":bool(epc_formal and overall_status=="PASS"),"epcPreviewCodeHash":sha256_canonical([[path.name,sha256_bytes(path.read_bytes().replace(b"\r\n",b"\n"))] for path in sorted([*Path(__file__).resolve().parent.glob("epc*.py"),*(Path(__file__).resolve().parent.parent/"research_system/schemas").glob("*1.1*.json"),Path(__file__).resolve().parent.parent/"research_system/schemas/epc-contract-realization.schema.json",Path(__file__).resolve().parent.parent/"research_system/schemas/industry-metric-registry.json"])])})
     canonical_json(result)
     return result

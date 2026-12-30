@@ -135,16 +135,33 @@ def _kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_peri
     return {'claimId':mc['id'],'sources':{quarter:q,september:m,current:by_id[current]},'required':[quarter,september]}
 
 
-def prepare_generic_citations(context,root):
+def prepare_generic_citations(context,root,*,epc_broker_root=None):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
     def compact(text):return '\n'.join(re.sub(r'[ \t]+',' ',x).strip() for x in text.splitlines() if x.strip())
     evidence=context['sourceEvidence'];selected=[];kinsus_statements={};kinsus_period_values={}
     if len(evidence)!=len(srcs) or {e['id'] for e in evidence}!=set(srcs):raise fail()
-    try:recompute_study(root,p)
-    except (OSError,KeyError,ValueError,TypeError,ArithmeticError,ImportError):raise fail() from None
+    epc_v11=p.get("schemaVersion")=="1.1.0"
+    try:
+        if epc_v11 and slug=="lk-6139" and not p.get("dashboard",{}).get("brokerStudy"):
+            from .lk_broker_scope import verify
+            verify(p,epc_broker_root or root)
+        else:recompute_study((epc_broker_root or root) if epc_v11 else root,p)
+    except (OSError,KeyError,ValueError,TypeError,ArithmeticError,ImportError,AssertionError):raise fail() from None
     locators,_,locator_error=load_source_locators(root,slug,set(srcs))
     if locator_error:raise fail()
+    epc_market={};epc_author={};epc_pipeline={};epc_registry={}
+    if epc_v11:
+        from .epc_market_scope import verify_market_rows
+        from .epc_author_scope import build_author_claim_scope
+        from .epc_pipeline_scope import verify_lk_pipeline_metrics
+        from .epc_review_plan import sha,canonical
+        epc_registry={sid:{"url":srcs[sid]["url"],"rawSha256":locators[sid]["sha256"],"path":locators[sid]["resolvedPath"]} for sid in srcs if sid in locators}
+        try:
+            epc_market={r["sourceId"]:r for r in verify_market_rows(p,epc_registry)["rows"]}
+            epc_author=build_author_claim_scope(p,epc_registry)
+            if slug=="lk-6139":epc_pipeline=verify_lk_pipeline_metrics(p,epc_registry)
+        except (OSError,KeyError,ValueError,TypeError,ArithmeticError):raise fail() from None
     for e in evidence:
         sid=e['id'];raw=e.get('excerpt');digest=e.get('fileSha256')
         if e.get('restricted') is not False or e.get('available') is not True or e.get('evidenceClass')!='official' or not isinstance(raw,str) or not raw or sha256_text(raw)!=e.get('textSha256') or not isinstance(digest,str) or digest not in srcs[sid].get('notes',''):raise fail()
@@ -171,6 +188,23 @@ def prepare_generic_citations(context,root):
                 row=rows[0]; report_row=next(r for r in p['monthlyRevenue'] if r['year']==year and r['month']==month); assert int(row[2].replace(',',''))==report_row['revenue'] and sid in report_row['sourceIds']
                 excerpt=f'Official MOPS {year}-{month:02d} original issuer row, TWD thousands:\n'+json.dumps(dict(zip(['公司代號','公司名稱','當月營收','上月營收','去年當月營收','月增率','年增率','公告累計','去年累計','累計年增率','備註'],row)),ensure_ascii=False);pages=[]
             except (OSError,ValueError,KeyError,TypeError,UnicodeError,AssertionError,StopIteration):raise fail() from None
+        elif epc_v11 and slug=="lk-6139" and sid=="lk-6139-issuer-monthly-2025-reconciliation":
+            from .epc_market_scope import verify_lk_issuer_monthly_2025
+            try:proof=verify_lk_issuer_monthly_2025(p,epc_registry);excerpt="Issuer original 2025 monthly consolidated revenue table and derived sums:\n"+json.dumps(proof,ensure_ascii=False);pages=[]
+            except (OSError,KeyError,ValueError,TypeError,StopIteration):raise fail() from None
+        elif epc_v11 and slug=="lk-6139" and sid=="lk-6139-fy2025-board-revenue-confirmation":
+            from .epc_market_scope import verify_lk_board_revenue_2025
+            try:proof=verify_lk_board_revenue_2025(p,epc_registry);excerpt="Issuer statutory FY2025 board approval; not a monthly revision:\n"+json.dumps(proof,ensure_ascii=False);pages=[]
+            except (OSError,KeyError,ValueError,TypeError,StopIteration):raise fail() from None
+        elif epc_v11 and sid in epc_market:
+            excerpt='Official exchange dated issuer row (trade date, not publication):\n'+json.dumps(epc_market[sid]['row'],ensure_ascii=False);pages=[]
+        elif epc_v11 and slug=="lk-6139" and sid=="lk-6139-month-2026-11-official-twse" and srcs[sid].get("url")=="https://openapi.twse.com.tw/v1/opendata/t187ap05_L":
+            try:
+                rows=[x for x in json.loads(raw) if str(x.get("公司代號"))=="6139"];assert len(rows)==1
+                row=rows[0];assert str(row["資料年月"]).replace("/","")=="11511" and srcs[sid]["coveredPeriods"]==["2026-11"]
+                actual=next(r for r in p["monthlyRevenue"] if r["year"]==2026 and r["month"]==11);assert sid in actual["sourceIds"] and int(str(row["營業收入-當月營收"]).replace(",",""))==actual["revenue"]
+                excerpt="Official exchange issuer row, November 2026:\n"+json.dumps(row,ensure_ascii=False);pages=[]
+            except (ValueError,KeyError,TypeError,AssertionError,StopIteration):raise fail() from None
         elif sid.endswith('official-monthly-twse') or sid.endswith('official-monthly-tpex'):
             try: rows=[x for x in json.loads(raw) if str(x.get('公司代號'))==p['company']['ticker']]
             except (ValueError,TypeError,AttributeError):raise fail() from None
@@ -206,11 +240,28 @@ def prepare_generic_citations(context,root):
     # Scope quarter reconciliation to the exact cited income-statement page.
     # Full original cited pages remain in source/actual/claim review batches.
     isolated_checks={}; by_id={e['id']:e for e in selected}; claims={c['id']:c for c in p['claims']}
+    lk_financial_scope={}
+    if epc_v11 and slug=="lk-6139":
+        from .epc_lk_financial_scope import financial_scopes
+        lk_financial_scope=financial_scopes(p,{e["id"]:e for e in context["sourceEvidence"]},by_id)
     for check in context.get('deterministicChecks',{}).get('checks',[]):
         if check.get('category')!='quarterly_revenue_reconciliation':continue
         ptr=re.fullmatch(r'/actuals/(\d+)/revenue',check.get('jsonPointer',''))
         if not ptr:continue
         row=p['actuals'][int(ptr[1])]; proof={}
+        if p.get("schemaVersion")=="1.1.0":
+            from .epc_revenue_scope import quarter_scope
+            try:
+                from .epc_monthly_reference import warning_review_scope
+                if check.get("status")=="WARN_CROSS_SOURCE_REFERENCE":scoped=warning_review_scope(p,row,check,by_id,epc_registry)
+                elif lk_financial_scope:
+                    from .epc_lk_financial_scope import reconciliation_scope
+                    scoped=reconciliation_scope(p,row,check,by_id,lk_financial_scope)
+                else:scoped=quarter_scope(p,row,check,by_id)
+                if scoped is not None:
+                    isolated_checks[check["id"]]=scoped
+                    continue
+            except (KeyError,TypeError,ValueError,ArithmeticError):raise fail() from None
         if slug=='acter-5536' and p['company']['ticker']=='5536' and row.get('period') in ('2024Q4','2025Q4'):
             try:
                 bridge=next(claims[c] for c in row['claimIds'] if c in claims and 'bridge' in c)
@@ -325,4 +376,36 @@ def prepare_generic_citations(context,root):
                     q=equity_lines(sid,5,1)
                     annual_equity[f'package.earningsQuality.periods[{idx}]#{sid}']={'annual':annual,'quarter':q,'period':period,'bridgeClaimId':bridge['id'],'balanceDate':f'{period[:4]}-12-31','equityTwdThousands':int(expected.replace(',','')),'role':'Interim p5 is solely prior December 31 parent equity, not annual income/EPS. The attached annual source p7 confirms equity and p8/basic EPS note confirms full-year income and EPS for this same row.'}
         except (KeyError,TypeError,ValueError,AssertionError,StopIteration,IndexError):raise fail() from None
-    return {**context,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_kinsusMonthlyComparisonEvidence':kinsus_compare,'_isolatedClaimEvidence':{kinsus_compare['claimId']:kinsus_compare['sources']}} if kinsus_compare else {}),**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
+    epc_extra={}
+    if epc_v11:
+        author_evidence={};by_id={e['id']:e for e in selected}
+        for cl in epc_author["claims"]:
+            grouped={}
+            for ref in cl["references"]:grouped.setdefault(ref["sourceId"],[]).append(ref)
+            scoped={}
+            for sid,refs in grouped.items():
+                base=by_id[sid];assert all(ref["rawSha256"]==base["fileSha256"] for ref in refs)
+                chunks=[(f'[Page {ref["pdfPage"]}]\n'+ref['excerpt']) if 'pdfPage' in ref else 'Official issuer row:\n'+json.dumps(ref['officialRow'],ensure_ascii=False) for ref in refs]
+                excerpt='\n\n'.join(chunks);scoped[sid]={**base,'excerpt':excerpt,'citedPdfPages':[r['pdfPage'] for r in refs if 'pdfPage' in r],'citedExcerptSha256':sha256_text(excerpt),'coverage':'epc_author_exact_original_page_or_issuer_row'}
+            author_evidence[cl["claimId"]]=scoped
+        # Exact warning claim uses the same authenticated bounded source rows.
+        if slug=="lk-6139":
+            warn=[c for c in context.get("deterministicChecks",{}).get("checks",[]) if c.get("status")=="WARN_CROSS_SOURCE_REFERENCE"]
+            if warn:
+                from .epc_monthly_reference import CLAIM
+                assert len(warn)==1
+                claim=claims[CLAIM];proof=isolated_checks[warn[0]["id"]]
+                author_evidence[CLAIM]={sid:proof[sid] for sid in claim["sourceIds"]}
+        # Each legacy EPS/bridge claim gets its own exact source scope from
+        # the same independently located financial row; never substitute for
+        # a different claim or overwrite a richer author scope.
+        if lk_financial_scope:
+            for r in p["earningsQuality"]["periods"]:
+                proof=lk_financial_scope["earningsQuality."+r["id"]]
+                for cid in r["claimIds"]:
+                    if cid not in claims or cid in author_evidence or not any(x in cid for x in ("eps-","bridge-")):continue
+                    ids=claims[cid]["sourceIds"]
+                    if set(ids).issubset(proof):author_evidence[cid]={sid:proof[sid] for sid in ids}
+        epc_extra={"_isolatedFinancialEvidence":lk_financial_scope,"_isolatedClaimEvidence":author_evidence,"_epcAuthorScopeHash":epc_author["proofHash"],"_epcPipelineScopeHash":epc_pipeline.get("proofHash"),"_epcMarketScopeHash":sha(canonical(epc_market))}
+    if kinsus_compare and epc_v11:raise fail()
+    return {**context,**epc_extra,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_kinsusMonthlyComparisonEvidence':kinsus_compare,'_isolatedClaimEvidence':{kinsus_compare['claimId']:kinsus_compare['sources']}} if kinsus_compare else {}),**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
