@@ -50,3 +50,18 @@ class ScannedIncomeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ACTUAL_AMOUNT_MISMATCH'):check_financial_projection(p,statements)
         row['netIncome']=.7;row['period']='2024YTDQ2'
         with self.assertRaisesRegex(ValueError,'PERIOD_UNBOUND'):check_financial_projection(p,statements)
+
+    def test_projection_tax_sign_legend_preserves_both_expense_and_benefit(self):
+        from unittest.mock import patch
+        # The statutory row is a signed adjustment, not the expense amount.
+        # Synthetic data demonstrate both signs; never change raw row signs.
+        sid=self.sid; digest,page,_=SOURCES[sid]
+        rows={'7950':{'label':'Income tax expense/benefit','amounts':(-1000,500)},'7900':{'label':'Pretax profit/loss','amounts':(12000,-1000)},'8200':{'label':'Consolidated net income/loss','amounts':(11000,-500)}}
+        with patch('verification.kinsus_scanned_income.sha',return_value=digest), patch('verification.kinsus_scanned_income._assets',return_value='fixture'), patch('verification.kinsus_scanned_income._extract',return_value=rows):
+            text,pno,vals=scanned_income_statement(sid,b'fixture')
+        self.assertIn('canonical incomeTax is the opposite sign (positive tax expense, negative tax benefit)',text)
+        self.assertIn('7900 - canonical incomeTax = 8200',text)
+        self.assertIn('7950 Income tax expense/benefit: -1000,500',text)
+        self.assertEqual(pno,page)
+        for value in vals.values():
+            self.assertEqual(value['7900']-(-value['7950']),value['8200'])
