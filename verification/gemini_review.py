@@ -1554,7 +1554,7 @@ def split_review_context_into_batches(
             **{key: value for key, value in candidate_merged.items() if not key.startswith("_")},
         }
         measured=test_payload
-        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText')):
+        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText') or review_context.get('_kinsusMonthlyComparisonEvidence')):
             # Formal HTML may add section text; reserve the actual headline
             # evidence during packing, preserving prior canonical-only plans.
             bound=review_context.get('_isolatedHeadlineCollectionEvidence',{})
@@ -1687,6 +1687,18 @@ def split_review_context_into_batches(
             payload['monthlyRevenueReconciliation']={'period':'2026-01 through 2026-09','method':'Sum original issuer-row monthly revenues in TWD thousands; compare with 2026Q3 consolidated income statement YTD column, physical page 6','monthlySourceIds':sorted(h),'monthlySum':monthly['sumTwdThousands'],'financialYtd':monthly['reportTwdThousands'],'difference':monthly['sumTwdThousands']-monthly['reportTwdThousands']}
             grp['scope']={**grp['scope'],'sourceIds':sorted(set(grp['scope'].get('sourceIds',[]))|set(h))}
             payload['batch']['scope']=grp['scope']
+        kinsus_compare=review_context.get('_kinsusMonthlyComparisonEvidence',{}) if couple_claims_to_sources else {}
+        if kinsus_compare:
+            ps=payload['packageSlice']; notes=ps.get('dashboard',{}).get('estimateNote','')
+            involved=(bool(notes and '2026YTDQ3' in notes and ('月報回推' in notes or '9月月報公告累計' in notes)) or any(c.get('id')==kinsus_compare['claimId'] for c in ps.get('claims',[])))
+            if involved:
+                by_id={e['id']:e for e in payload['sourceEvidence']}
+                if any(sid not in by_id for sid in kinsus_compare['required']):
+                    raise GeminiReviewError('Kinsus comparison source missing',code='BATCH_COVERAGE_INCOMPLETE')
+                if not all(by_id[sid].get('fileSha256')==kinsus_compare['sources'][sid].get('fileSha256') for sid in kinsus_compare['required']):
+                    raise GeminiReviewError('Kinsus comparison source identity mismatch',code='BATCH_COVERAGE_INCOMPLETE')
+                if any(kinsus_compare['sources'][sid]['excerpt'] not in by_id[sid].get('excerpt','') or not set(kinsus_compare['sources'][sid].get('citedPdfPages',[])).issubset(by_id[sid].get('citedPdfPages',[])) for sid in kinsus_compare['required']):
+                    raise GeminiReviewError('Kinsus comparison original cited rows missing',code='BATCH_COVERAGE_INCOMPLETE')
         payload = with_section_context(payload)
         prompt_str = _build_prompt_from_batch_payload(payload)
         if len(prompt_str) > max_prompt_chars:
