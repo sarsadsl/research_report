@@ -190,6 +190,7 @@ EPC_READER_CODE_FILES = (
     'scripts/epc-certificate.mjs',
     'scripts/epc-d1-extension.mjs',
     'scripts/epc-d1-publication.mjs',
+    'scripts/epc-d1-atomic-transport.mjs',
     'scripts/epc-formal-render.mjs',
     'scripts/epc-preview-qc.mjs',
     'scripts/epc-preview.mjs',

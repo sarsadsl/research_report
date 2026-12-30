@@ -102,13 +102,13 @@ export function sqlValue(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 
-export function runRecordSql(run) {
+export function runRecordSql(run,{immutableVersioned=false}={}) {
   const values = [
     run.id, run.companyId, run.asOfDate, run.researchVersion, run.status,
     run.packageHash, run.sourceHash, run.seedHash, run.reportHash,
     JSON.stringify(run.rowCounts), run.importedAt,
   ].map(sqlValue).join(",");
-  return `INSERT INTO research_runs\n(id,company_id,as_of_date,research_version,status,package_hash,source_hash,seed_hash,report_hash,row_counts_json,imported_at)\nVALUES\n(${values})\nON CONFLICT(id) DO UPDATE SET\nstatus=excluded.status,seed_hash=excluded.seed_hash,report_hash=excluded.report_hash,row_counts_json=excluded.row_counts_json,imported_at=excluded.imported_at;\n`;
+  return `INSERT INTO research_runs\n(id,company_id,as_of_date,research_version,status,package_hash,source_hash,seed_hash,report_hash,row_counts_json,imported_at)\nVALUES\n(${values})\nON CONFLICT(id) DO UPDATE SET\n${immutableVersioned?"company_id=excluded.company_id,as_of_date=excluded.as_of_date,research_version=excluded.research_version,status=excluded.status,package_hash=excluded.package_hash,source_hash=excluded.source_hash,seed_hash=excluded.seed_hash,report_hash=excluded.report_hash,row_counts_json=excluded.row_counts_json,imported_at=research_runs.imported_at":"status=excluded.status,seed_hash=excluded.seed_hash,report_hash=excluded.report_hash,row_counts_json=excluded.row_counts_json,imported_at=excluded.imported_at"};\n`;
 }
 
 export function verificationSql(run) {

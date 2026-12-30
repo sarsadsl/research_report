@@ -210,9 +210,11 @@ export const researchPackageExtensions = sqliteTable("research_package_extension
 });
 export const researchEpcPublications = sqliteTable("research_package_extension_publications", {
   runId: text("run_id").primaryKey().references(() => researchPackageExtensions.runId, { onDelete: "restrict" }),
-  reportId: text("report_id").notNull().unique().references(() => researchReports.id, { onDelete: "restrict" }),
+  reportId: text("report_id").notNull().references(() => researchReports.id, { onDelete: "restrict" }),
+  reportVersion: text("report_version").notNull(),
+  reportStatus: text("report_status").notNull(),
   packageHash: text("package_hash").notNull(),
   reportHash: text("report_hash").notNull(),
   extensionHash: text("extension_hash").notNull(),
   certificatePayloadHash: text("certificate_payload_hash").notNull(),
-});
+},t=>({reportVersion:uniqueIndex("research_epc_publication_report_version_uq").on(t.reportId,t.reportVersion)}));

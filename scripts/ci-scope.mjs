@@ -42,7 +42,7 @@ const compatibility = new Set([
   "scripts/report-exporter.mjs", "scripts/epc-preview.mjs", "scripts/epc-preview.test.mjs",
   "scripts/epc-preview-qc.mjs", "scripts/epc-reader-renderer.mjs", "scripts/epc-reader.css", "scripts/epc-reader-qc.mjs", "scripts/epc-reader.test.mjs", "scripts/epc-formal-render.mjs", "scripts/epc-ci-scope.test.mjs",
   "scripts/epc-certificate.mjs", "scripts/epc-certificate.test.mjs",
-  "scripts/epc-d1-extension.mjs", "scripts/epc-d1-publication.mjs", "scripts/epc-d1-publication.test.mjs",
+  "scripts/epc-d1-extension.mjs", "scripts/epc-d1-publication.mjs", "scripts/epc-d1-atomic-transport.mjs", "scripts/epc-d1-publication.test.mjs",
   "research_system/schemas/research-package-v1.1.schema.json", "research_system/schemas/research-certificate-v1.1.schema.json",
   "research_system/schemas/epc-contract-realization.schema.json", "research_system/schemas/industry-metric-registry.json",
   "research_system/schemas/private-qa-v1.1.schema.json",

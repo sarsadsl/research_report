@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import {executeEpcAtomicBatch} from "./epc-d1-atomic-transport.mjs";
 import { createPublicKey } from "node:crypto";
 import { EPC_D1_PUBLICATION_ACTIVATION,EPC_REMOTE_ATOMIC_IMPORT_CONFIRMED,buildEpcPublishedExtension,validateEpcPublicationReadback } from "./epc-d1-publication.mjs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -83,6 +84,7 @@ function runWrangler(args, spawnOptions = {}) {
   return execution;
 }
 
+if (versionedEpc&&options.applyMigrations) throw new Error("EPC versioned migrations must be applied separately to an explicitly approved target");
 if (options.applyMigrations) {
   console.log(`Applying pending D1 migrations (${options.target})`);
   runWrangler(["d1", "migrations", "apply", database, mode], { stdio: "inherit", encoding: undefined });
@@ -98,9 +100,15 @@ if (micronCollisionQuery) {
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "research-import-"));
 try {
   const importFile = path.join(temporaryDirectory, `${slug}.sql`);
-  await writeFile(importFile, `${seed}\n\n-- Record a successful canonical import.\n${runRecordSql(run)}${epcImport?"\n"+epcImport.sql:""}`);
+  const importSql = `${seed}\n\n-- Record a successful canonical import.\n${runRecordSql(run,{immutableVersioned:versionedEpc})}${epcImport?"\n"+epcImport.sql:""}`;
   console.log(`Importing ${pkg.company.name} ${pkg.company.ticker} into ${database} (${options.target})`);
+  if(versionedEpc&&options.target==="remote"){
+    const config=JSON.parse(await readFile("wrangler.jsonc","utf8"));
+    await executeEpcAtomicBatch({sql:importSql,database,config,env:process.env});
+  }else{
+    await writeFile(importFile,importSql);
   runWrangler(["d1", "execute", database, mode, "--yes", `--file=${importFile}`], { stdio: "inherit", encoding: undefined });
+  }
 
   const verification = runWrangler([
     "d1", "execute", database, mode, "--json", `--command=${verificationSql(run)}`,

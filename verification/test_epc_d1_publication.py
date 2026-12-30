@@ -14,11 +14,11 @@ class EpcD1BindingTests(unittest.TestCase):
         for name in ("0005_research_package_extensions.sql","0006_research_epc_publication_bindings.sql"):
             db.executescript((ROOT/"research_system/migrations-proposed"/name).read_text(encoding="utf-8-sig"))
         db.execute("INSERT INTO research_package_extensions VALUES(?,?,?,?)",("new-run","1.1.0","e"*64,"{}"))
-        good=("new-run","new-report","e"*64,"d"*64,"1"*64,"2"*64)
-        for bad in [("missing",*good[1:]),(good[0],"other-report",*good[2:]),(*good[:2],"f"*64,*good[3:]),(*good[:3],"f"*64,*good[4:]),(*good[:4],"x"*64,good[-1]),(*good[:-1],"bad")]:
-            with self.subTest(bad=bad),self.assertRaises(sqlite3.IntegrityError):db.execute("INSERT INTO research_package_extension_publications VALUES(?,?,?,?,?,?)",bad)
-        db.execute("INSERT INTO research_package_extension_publications VALUES(?,?,?,?,?,?)",good)
-        db.execute("INSERT OR IGNORE INTO research_package_extension_publications VALUES(?,?,?,?,?,?)",good)
+        good=("new-run","new-report","1.1.0","published","e"*64,"d"*64,"1"*64,"2"*64)
+        for bad in [("missing",*good[1:]),(good[0],"other-report",*good[2:]),(*good[:2],"1.1.1",*good[3:]),(*good[:3],"draft",*good[4:]),(*good[:4],"f"*64,*good[5:]),(*good[:5],"f"*64,*good[6:]),(*good[:6],"x"*64,good[-1]),(*good[:-1],"bad")]:
+            with self.subTest(bad=bad),self.assertRaises(sqlite3.IntegrityError):db.execute("INSERT INTO research_package_extension_publications VALUES(?,?,?,?,?,?,?,?)",bad)
+        db.execute("INSERT INTO research_package_extension_publications VALUES(?,?,?,?,?,?,?,?)",good)
+        db.execute("INSERT OR IGNORE INTO research_package_extension_publications VALUES(?,?,?,?,?,?,?,?)",good)
         self.assertEqual([good],db.execute("SELECT * FROM research_package_extension_publications").fetchall())
         self.assertEqual(old,db.execute("SELECT * FROM research_runs WHERE id='old-run'").fetchone())
         for sql in ("UPDATE research_package_extension_publications SET extension_hash='"+"f"*64+"'","UPDATE research_runs SET report_hash='"+"f"*64+"' WHERE id='new-run'","UPDATE research_runs SET research_version='2.0.0' WHERE id='new-run'","DELETE FROM research_package_extensions WHERE run_id='new-run'"):
