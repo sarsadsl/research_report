@@ -553,6 +553,15 @@ def recompute_monthly_revenue_checks(
         expected_q_rev = sum(converted_months)
         abs_diff = abs(float(act_rev) - expected_q_rev)
         if pkg.get("schemaVersion")=="1.1.0":
+            # Build the authoritative comparison from each original decimal
+            # amount and its declared scale, not Python-version-dependent float
+            # summation. No extra rounding or numerical tolerance is introduced.
+            divisor = Decimal(str(SCALE_FACTORS[act_scale]))
+            expected_decimal = sum((Decimal(str(m["revenue"])) * Decimal(str(SCALE_FACTORS[str(m.get("scale") or "unit")])) / divisor for m in month_items), Decimal(0))
+            actual_decimal = Decimal(str(act_rev))
+            absolute_decimal = abs(actual_decimal - expected_decimal)
+            expected_q_rev = float(expected_decimal)
+            abs_diff = float(absolute_decimal)
             # EPC versioned policy: user-approved inclusive 1% relative to the
             # same-quarter official statutory figure, never overwrite either source.
             source_map={x.get("id"):x for x in pkg.get("sources",[]) if isinstance(x,dict)}
@@ -574,12 +583,12 @@ def recompute_monthly_revenue_checks(
                     official_derived_quarter=(all(v is not None for v in values) and abs(values[0]-sum(values[1:])-float(act_rev))<=1e-6 and bool(parent_sids) and all(source_map.get(sid,{}).get("evidenceClass")=="official" for sid in parent_sids))
                     if official_derived_quarter:sids=sorted(set(sids)|set(parent_sids))
             same_basis=(act.get("period")==f"{fy}Q{q}" and act_curr=="TWD" and (act.get("evidenceClass")=="official" or official_derived_quarter) and all(m.get("currency")==act_curr and m.get("evidenceClass")=="official" for m in month_items) and bool(sids) and all(source_map.get(sid,{}).get("evidenceClass")=="official" for sid in sids))
-            pct_diff=(abs_diff/abs(float(act_rev))*100.0) if float(act_rev)!=0 else (0.0 if abs_diff==0 else None)
+            pct_diff=float(absolute_decimal/abs(actual_decimal)*Decimal(100)) if actual_decimal!=0 else (0.0 if absolute_decimal==0 else None)
             if not same_basis or pct_diff is None or pct_diff>1.0+1e-9:
                 # Only separately sourced monthly-reference versus statutory reports
                 # can qualify; no equality PASS and no tolerance change to other checks.
                 from .epc_monthly_reference import verify_reference_difference,STATUS
-                observed=verify_reference_difference(pkg,act,month_items,evidence_availability,expected_q_rev,float(act_rev),pct_diff,sids) if same_basis and pct_diff is not None else None
+                observed=verify_reference_difference(pkg,act,month_items,evidence_availability,expected_decimal,actual_decimal,pct_diff,sids) if same_basis and pct_diff is not None else None
                 if observed is not None:
                     sids=observed
                     status=STATUS;msg=f"{fy}Q{q}: monthly self-reported reference sum {expected_q_rev:.3f}, authoritative statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f}, {pct_diff:.6f}% of statutory quarter. Distinct reporting bases verified and disclosed; not a numerical equality or confirmed cause. Keep original values; use statutory figures for financial analysis."

@@ -36,6 +36,19 @@ class MonthlyReferenceTest(unittest.TestCase):
     def test_distinct_bases_warning_not_equality(self):
         pkg,ev=fixture();r=check(pkg,ev)
         self.assertEqual(r["status"],STATUS);self.assertEqual(r["diff"],3.018063);self.assertEqual(r["tolerance"],1)
+    def test_platform_compensated_sum_does_not_change_exact_source_values(self):
+        import builtins,math
+        from unittest.mock import patch
+        from decimal import Decimal
+        def compensated(values,start=0):
+            values=list(values)
+            return math.fsum([start,*values]) if values and all(isinstance(v,float) for v in values) and not isinstance(start,Decimal) else builtins.sum(values,start)
+        p,e=fixture()
+        # Python 3.12 gives this compensated sum for converted binary floats.
+        self.assertEqual(compensated([7070.362,8509.211,9501.077]),25080.649999999998)
+        with patch("verification.recompute.sum",compensated,create=True):
+            r=check(p,e)
+        self.assertEqual((r["status"],r["expected"],r["actual"],r["diff"],r["tolerance"]),(STATUS,25080.65,25861.156,3.018063,1))
     def test_fail_closed_mutations(self):
         def mutate_text(p,e):p["claims"][0]["text"]+=" 已確認差異源自合資公司。"
         def mutate_disclosure(p,e):p["claims"][0]["text"]=p["claims"][0]["text"].replace("以正式財報為準","以月營收為準")
