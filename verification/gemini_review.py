@@ -1062,6 +1062,32 @@ def split_review_context_into_batches(
             _, separator, caveat = source.get("notes", "").partition(marker)
             if separator and caveat.strip():
                 disclosures[f"/sources/{i}/notes"] = caveat.strip()
+        # Issuer-specific original disclosure: the FY segment-note subtotal
+        # and consolidated income statement are not the same accounting basis.
+        # Attach only to source-only sections that actually contain both pages.
+        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds")==["section-4"]:
+            sid="kinsus-3189-official-2025fy"
+            evidence=[e for e in payload.get("sourceEvidence",[]) if e.get("id")==sid and {10,105}.issubset(e.get("citedPdfPages",[]))]
+            if evidence:
+                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")=="official-segment-basis-disclosure-fy" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
+                if len(matches)!=1:raise GeminiReviewError("FY segment accounting disclosure missing",code="BATCH_COVERAGE_INCOMPLETE")
+                i,c=matches[0]
+                if not c.get("text") or not c.get("method"):raise GeminiReviewError("FY segment disclosure incomplete",code="BATCH_COVERAGE_INCOMPLETE")
+                disclosures[f"/claims/{i}/text"]=c["text"]
+                disclosures[f"/claims/{i}/method"]=c["method"]
+        # For the current/comparative quarterly source-only section, retain
+        # the genuine four-period accounting basis qualification alongside
+        # the exact original statement and both segment-note pages.
+        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds")==["section-6"]:
+            sid="kinsus-3189-official-2026q3"
+            evidence=[e for e in payload.get("sourceEvidence",[]) if e.get("id")==sid and {7,78,79}.issubset(e.get("citedPdfPages",[]))]
+            if evidence:
+                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")=="official-segment-basis-disclosure-quarter" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
+                if len(matches)!=1:raise GeminiReviewError("Quarter segment accounting disclosure missing",code="BATCH_COVERAGE_INCOMPLETE")
+                i,c=matches[0]
+                if not c.get("text") or not c.get("method"):raise GeminiReviewError("Quarter segment disclosure incomplete",code="BATCH_COVERAGE_INCOMPLETE")
+                disclosures[f"/claims/{i}/text"]=c["text"]
+                disclosures[f"/claims/{i}/method"]=c["method"]
         return disclosures
 
     def with_section_context(payload):

@@ -135,6 +135,37 @@ def _kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_peri
     return {'claimId':mc['id'],'sources':{quarter:q,september:m,current:by_id[current]},'required':[quarter,september]}
 
 
+def _kinsus_headline_dependency_union(p,by_id,srcs,comparison):
+    """For a headline without sourceIds, preserve every independently implied source, not just comparison evidence."""
+    from .kinsus_scanned_income import SOURCES
+    from decimal import Decimal, ROUND_HALF_UP
+    current='official-monthly-twse'; quarter='kinsus-3189-official-2026q3'; prior='kinsus-3189-official-2025q3'; sep='official-month-history-twse-2026-09'
+    result=dict(comparison['sources']);assert set(result)=={current,quarter,sep}
+    def check(e,sid):
+        assert e['id']==sid and e['available'] is True and e['restricted'] is False and e['evidenceClass']=='official' and e['fileSha256'] and e['citedExcerptSha256']==sha256_text(e['excerpt'])
+    def extract(e,n):
+        parts=re.split(r'(?m)^\[Page ([0-9]+)\]\n',e['excerpt']); pages=dict(zip(map(int,parts[1::2]),parts[2::2])); assert n in e['citedPdfPages'] and n in pages and pages[n].strip();return pages[n].strip()
+    def token(v):return f'{v:,}'
+    for sid in (current,quarter,prior,sep):check(by_id[sid],sid)
+    nov=by_id[current];assert srcs[current]['coveredPeriods']==['2026-11'] and nov['excerpt'].startswith('Official exchange issuer row:\n');raw=json.loads(nov['excerpt'].split('\n',1)[1]);assert raw['公司代號']=='3189' and raw['資料年月']=='11511'
+    m=p['dashboard']['monthlyRevenue'];assert m['focusYear']==2026 and m['cumulativeThroughMonth']==11 and int(raw['累計營業收入-當月累計營收'])==m['reportedCumulative'];assert Decimal(raw['累計營業收入-前期比較增減(%)']).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)==Decimal(str(m['reportedCumulativeYoy']))
+    main=by_id[quarter];older=by_id[prior]; assert main['fileSha256']==SOURCES[quarter][0] and older['fileSha256']==SOURCES[prior][0]
+    eps_pages={}; actuals={a['period']:a for a in p['actuals']}
+    for period,sid,n in (('2025Q3',prior,54),('2026Q3',quarter,53)):
+        a=actuals[period];c=a['epsCalculation'];assert c['basis']=='basic' and c['numerator']['sourceId']==c['denominator']['sourceId']==sid and sid in a['sourceIds'];assert all(f'PDF p.{n}; {period};' in c[k]['location'] for k in ('numerator','denominator'))
+        pg=extract(by_id[sid],n); numerator=c['numerator']['value'];shares=c['denominator']['value'];eps=Decimal(str(a['eps']));basic=pg.split('(1)基本每股盈餘',1)[1].split('(2)稀釋每股盈餘',1)[0].strip().splitlines();roc=int(period[:4])-1911;assert basic[0]==f'{roc}.07.01~' and basic[1].startswith(f'{roc}.09.30 ')
+        ni=basic.index('利(仟元)');si=basic.index('股數(仟股)');ei=next(i for i,line in enumerate(basic) if line.startswith('基本每股盈餘(元) '));to_int=lambda v:int(v.replace('$','').replace(',','').replace('(','-').replace(')',''));assert len(basic[ni+1].split())==len(basic[si+1].split())==4 and len(basic[ei].split())==5
+        assert to_int(basic[ni+1].split()[0])==numerator and to_int(basic[si+1].split()[0])==shares and Decimal(basic[ei].split()[1].replace('$',''))==eps and (Decimal(numerator)/Decimal(shares)).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)==eps
+        eps_pages[sid]=(n,pg)
+    sg=extract(main,78); segments=[x for x in p['segments'] if x['period']=='2026Q3'];assert len(segments)==2 and all(quarter in x['sourceIds'] and not x['isEstimate'] and x['scale']=='million' for x in segments);total=sum(round(x['revenue']*1000) for x in segments);assert total==round(actuals['2026Q3']['revenue']*1000) and token(total) in sg
+    lines=sg.splitlines();at=lines.index('115.07.01~115.09.30');assert lines[at-1]=='載板部門 光學部門 調整及銷除 合併';cells=lines[at+1].split();assert cells[0]=='來自外部客戶收入' and len(cells)==5 and cells[3]=='$-' and to_int(cells[4])==total
+    for x in segments:
+        amt=round(x['revenue']*1000);col={'載板部門':1,'光學部門':2}[x['segment']];assert to_int(cells[col])==amt and round(amt/total*100,4)==x['share']
+    q=result[quarter];extra='\n\n[Page 53]\n'+eps_pages[quarter][1]+'\n\n[Page 78]\n'+sg;out=q['excerpt']+extra;result[quarter]={**q,'excerpt':out,'citedPdfPages':sorted(set(q['citedPdfPages'])|{53,78}),'citedExcerptSha256':sha256_text(out),'coverage':'headline_scanned_statement_eps_segment_union'}
+    out='[Page 54]\n'+eps_pages[prior][1];result[prior]={**older,'excerpt':out,'citedPdfPages':[54],'citedExcerptSha256':sha256_text(out),'coverage':'headline_prior_basic_eps_note'}
+    result[current]=nov
+    return result
+
 def prepare_generic_citations(context,root,*,epc_broker_root=None):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
@@ -323,7 +354,8 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
     if slug=='kinsus-3189' and p['company']['ticker']=='3189' and '2026YTDQ3' in p['dashboard'].get('estimateNote','') and ('月報回推' in p['dashboard']['estimateNote'] or '9月月報公告累計' in p['dashboard']['estimateNote']):
         try:
             kinsus_compare=_kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_period_values)
-            collection_evidence={'dashboard':{sid:kinsus_compare['sources'][sid] for sid in kinsus_compare['required']}}
+            headline=_kinsus_headline_dependency_union(p,by_id,srcs,kinsus_compare)
+            collection_evidence={col:headline for col in ('report','thesis','dashboard')}
         except (KeyError,TypeError,ValueError,AssertionError,StopIteration):raise fail() from None
     # Annual period rows can cite an interim filing solely for its prior
     # December 31 balance sheet comparison. Do not extend income-statement periods.
