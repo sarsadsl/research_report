@@ -25,14 +25,22 @@ def prepare_formal_context(slug,root,job,broker_root):
     det=validate_research_package(slug,base,epc_formal_job=job,epc_broker_root=broker_root)
     require(det.get("status")=="PASS" and det.get("formalReviewAllowed") is True and det.get("publicationAllowed") is False and det.get("policyVersion")=="1.1.0-epc-formal","EPC_FORMAL_CONTEXT_DETERMINISTIC")
     # Same real public source / semantic gate before the actual author-independent review.
-    guard=("import{readFileSync}from'node:fs';import{assertPublicResearch,assertNoVerifierMaterial}from'./scripts/public-evidence-guard.mjs';import{assertSemanticQuality}from'./scripts/semantic-quality.mjs';const p=JSON.parse(readFileSync(process.argv[1],'utf8')),h=readFileSync(process.argv[2],'utf8');assertPublicResearch(p);assertNoVerifierMaterial(h,'formal EPC HTML');assertSemanticQuality(p,h)")
-    result=subprocess.run(["node","--input-type=module","-e",guard,str(p),str(html)],cwd=base,capture_output=True,timeout=30)
+    guard=("import{readFileSync}from'node:fs';import{assertPublicResearch,assertNoVerifierMaterial}from'./scripts/public-evidence-guard.mjs';import{assertSemanticQuality}from'./scripts/semantic-quality.mjs';import{validateEpcReaderHtml}from'./scripts/epc-reader-renderer.mjs';const p=JSON.parse(readFileSync(process.argv[1],'utf8')),h=readFileSync(process.argv[2],'utf8'),a=JSON.parse(process.argv[3]);assertPublicResearch(p);assertNoVerifierMaterial(h,'formal EPC HTML');if(a){validateEpcReaderHtml(p,h,{authorization:a})}else{assertSemanticQuality(p,h)}")
+    reader_auth=({"mode":"FORMAL_PRIVATE_CANDIDATE_RENDER","slug":slug,"packageHash":job["packageHash"],"reportVersion":package["report"]["version"],"readerProfileHash":job["readerProfileHash"]} if job.get("readerProfileHash") else None)
+    result=subprocess.run(["node","--input-type=module","-e",guard,str(p),str(html),json.dumps(reader_auth)],cwd=base,capture_output=True,timeout=30)
     require(result.returncode==0,"EPC_FORMAL_CONTEXT_PUBLIC_GUARD")
     ev=inspect_sources_and_evidence(package,root_dir=base,slug=slug);entries,restricted,unavailable=_build_source_evidence_for_gemini(package,ev);require(not restricted and not unavailable,"EPC_FORMAL_CONTEXT_SOURCE_UNAVAILABLE")
     sections,full_report,report_text=_build_report_sections_context(package,base,slug)
     require(full_report and report_text and full_report["sha256"]==job["reportHash"],"EPC_FORMAL_CONTEXT_ACTUAL_HTML_HASH")
+    from .epc_reader_context import is_reader_html,bind_reader_report
+    if is_reader_html(report_text):
+        require(job.get("readerProfileHash"),"EPC_FORMAL_CONTEXT_READER_AUTHORIZATION")
+        sections,full_report=bind_reader_report(package,html.read_bytes(),expected_reader_profile_hash=job["readerProfileHash"],expected_report_hash=job["reportHash"])
+    else:
+        require(not job.get("readerProfileHash"),"EPC_FORMAL_CONTEXT_WRONG_RENDERER")
     checks={k:det.get(k) for k in ("status","ok","counts","blockedIds","notVerifiedIds","advisoryNotVerifiedIds","missingRequiredSources","checks")}
     artifact={**det["hashes"],"sourceHash":sha256_canonical(package["sources"]),"reportHash":full_report["sha256"]}
+    if job.get("readerProfileHash"):artifact["readerProfileHash"]=job["readerProfileHash"]
     context={"company":package["company"],"package":package,"deterministicChecks":checks,"reportSections":sections,"sourceEvidence":entries,"fullReport":full_report,"reportText":report_text,"formalArtifactHashes":artifact}
     context=prepare_generic_citations(context,base,epc_broker_root=broker_root)
     require(sha256_canonical(context)==job["reviewContextHash"],"EPC_FORMAL_CONTEXT_TRUSTED_LEDGER_HASH")

@@ -42,6 +42,15 @@ def controller_epc_plan(context,legacy_specs,root,approval,*,extractor_module="r
         require(EPC_FORMAL_RELEASE_ENABLED is True and isinstance(approval,FormalEpcControllerApproval) and approval.trusted_root==private and approval["jobId"]==approval.expected_job_id,"EPC_FORMAL_CONTROLLER_UNAUTHENTICATED")
         require(package["report"]["status"]=="published" and package["report"]["visibility"]=="listed" and approval["mode"]=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED" and approval["packageHash"]==sha(canonical(package)) and approval["reportHash"]==context["fullReport"]["sha256"] and approval["reviewContextHash"]==sha(canonical(context)),"EPC_FORMAL_CONTROLLER_CURRENT_APPROVAL")
         require(sha((private/"epc-formal-controller-approval.json").read_bytes())==approval.record_hash,"EPC_FORMAL_CONTROLLER_APPROVAL_CHANGED")
+    from .epc_reader_context import is_reader_html,bind_reader_report
+    rendered=base/"public"/"research"/"reports"/(slug+".html")
+    reader_requested=bool(approval.get("readerProfileHash") or context.get("fullReport",{}).get("readerProfileHash"))
+    if rendered.is_file() and is_reader_html(rendered.read_text(encoding="utf-8")):
+        require(reader_requested and rendered.resolve()==rendered,"EPC_READER_CONTROLLER_EXACT_FILE")
+        sections,report=bind_reader_report(package,rendered.read_bytes(),expected_reader_profile_hash=approval.get("readerProfileHash"),expected_report_hash=approval.get("reportHash"))
+        require(context["reportSections"]==sections and context["fullReport"]==report,"EPC_READER_CONTROLLER_EXACT_SCOPE")
+    else:
+        require(not reader_requested,"EPC_READER_CONTROLLER_WRONG_RENDERER")
     sources={s["id"]:s for s in package["sources"] if s.get("evidenceClass")=="official"}
     locators,_,error=load_source_locators(base,slug,{s["id"] for s in package["sources"]});require(not error,"EPC_SOURCE_LOCATOR_INVALID")
     registry={sid:{"path":locators[sid]["resolvedPath"],"rawSha256":locators[sid]["sha256"],"url":s["url"]} for sid,s in sources.items() if sid in locators}

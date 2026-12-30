@@ -40,7 +40,7 @@ const compatibility = new Set([
   // may stage code only, never trigger D1, deployment or infer a report slug.
   "db/research-schema.ts", "lib/research/package-types.ts", "lib/research/epc-extension-reader.ts",
   "scripts/report-exporter.mjs", "scripts/epc-preview.mjs", "scripts/epc-preview.test.mjs",
-  "scripts/epc-preview-qc.mjs", "scripts/epc-formal-render.mjs", "scripts/epc-ci-scope.test.mjs",
+  "scripts/epc-preview-qc.mjs", "scripts/epc-reader-renderer.mjs", "scripts/epc-reader.css", "scripts/epc-reader-qc.mjs", "scripts/epc-reader.test.mjs", "scripts/epc-formal-render.mjs", "scripts/epc-ci-scope.test.mjs",
   "scripts/epc-certificate.mjs", "scripts/epc-certificate.test.mjs",
   "scripts/epc-d1-extension.mjs", "scripts/epc-d1-publication.mjs", "scripts/epc-d1-publication.test.mjs",
   "research_system/schemas/research-package-v1.1.schema.json", "research_system/schemas/research-certificate-v1.1.schema.json",

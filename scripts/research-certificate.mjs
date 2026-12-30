@@ -743,7 +743,9 @@ async function runEpcVersionedSign({rootReal,slug,review,privateKey,output,keyId
   if(sha256Bytes(reviewBytes)!==expected.hashes.reviewRecordHash||sha256Bytes(await readFile(reviewReal))!==expected.hashes.reviewRecordHash)throw new Error("EPC formal review record changed");
   const candidate=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
   const html=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
-  assertPublicResearch(candidate);assertNoVerifierMaterial(html,"EPC public HTML");assertSemanticQuality(candidate,html);
+  assertPublicResearch(candidate);assertNoVerifierMaterial(html,"EPC public HTML");
+  const profileText=await readFile(path.join(rootReal,"research",slug,"report-profiles.json"),"utf8"),readerProfile=JSON.parse(profileText).profiles?.["full-research"]?.readerProfile;
+  if(readerProfile!==undefined){const {validateEpcReaderCertifiedArtifact}=await import("./epc-reader-renderer.mjs");validateEpcReaderCertifiedArtifact(candidate,html,profileText,expected);}else assertSemanticQuality(candidate,html);
   if(sha256(candidate)!==expected.hashes.packageHash||sha256Bytes(Buffer.from(html,"utf8"))!==expected.hashes.reportHash)throw new Error("EPC current package/HTML changed");
   const payload={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,packageSchemaVersion:"1.1.0",policyVersion:EPC_FORMAL_POLICY_VERSION,slug,status:replay.status,deterministicStatus:"PASS",modelInvoked:true,model:"gpt-6-luna",reviewProvider:"codex-primary",assuranceLevel:"internal-primary-review",fallbackReason:"",agyVersion:"",reviewerVersion:replay.reviewerVersion,reviewedAtUtc:replay.reviewedAtUtc,packageVersion:expected.packageVersion,reportVersion:expected.reportVersion,asOfDate:expected.asOfDate,...expected.hashes,findingCounts:replay.findingCounts,epcBinding:expected.epcBinding};
   validateEpcCertificatePayload(payload,expected);
@@ -956,7 +958,7 @@ async function runEpcVersionedVerify({rootReal,slug,certDoc,pubKeyObj,env,stdout
   const pkg=JSON.parse(await readFile(path.join(rootReal,"research",slug,"research-package.json"),"utf8"));
   const html=await readFile(path.join(rootReal,"public","research","reports",slug+".html"),"utf8");
   if(pkg.schemaVersion!=="1.1.0"||pkg.report.status!=="published"||pkg.report.visibility!=="listed")throw new Error("EPC versioned public candidate required");
-  assertPublicResearch(pkg);assertNoVerifierMaterial(html,"EPC signed public HTML");assertSemanticQuality(pkg,html);
+  assertPublicResearch(pkg);assertNoVerifierMaterial(html,"EPC signed public HTML");const profileText=await readFile(path.join(rootReal,"research",slug,"report-profiles.json"),"utf8"),readerProfile=JSON.parse(profileText).profiles?.["full-research"]?.readerProfile;if(readerProfile===undefined)assertSemanticQuality(pkg,html);
   const {canonicalEpcExtension}=await import("./epc-d1-publication.mjs");
   const ext=canonicalEpcExtension(pkg);
   const signed=certDoc.payload;
@@ -967,6 +969,7 @@ async function runEpcVersionedVerify({rootReal,slug,certDoc,pubKeyObj,env,stdout
   const expected={formalSchemaVersion:"1.1.0",slug,packageVersion:current.packageVersion,reportVersion:current.reportVersion,asOfDate:current.asOfDate,hashes,epcBinding:{...signed.epcBinding,epcExtensionHash:ext.extensionHash}};
   const verified=verifyEpcCertificateEnvelope(certDoc,pubKeyObj,expected);
   if(!verified.cryptographicallyValid)throw new Error("EPC certificate invalid");
+  if(readerProfile!==undefined){const {validateEpcReaderCertifiedArtifact}=await import("./epc-reader-renderer.mjs");validateEpcReaderCertifiedArtifact(pkg,html,profileText,expected);}
   const summary={schemaVersion:EPC_CERTIFICATE_SCHEMA_VERSION,command:"verify",slug,status:signed.status,ok:true,currentValidationStatus:current.validationStatus,keyId:certDoc.keyId,model:signed.model,payloadHash:certDoc.payloadHash,packageHash:signed.packageHash,reportHash:signed.reportHash,verifierCodeHash:signed.verifierCodeHash};
   if(stdout&&typeof stdout.write==="function")stdout.write(JSON.stringify(summary)+"\n");
   return {ok:true,certificate:certDoc,summary,expected};

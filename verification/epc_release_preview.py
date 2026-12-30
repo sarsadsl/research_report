@@ -15,13 +15,19 @@ from .epc_review_plan import require,sha,canonical
 def preview_release(slug,root,approval,broker_root,*,extractor_module="research_automation.official_epc_extract",composer_module="research_automation.epc_from_receipts"):
     base=Path(root).resolve();require(base.name.endswith("TEST-ONLY"),"EPC_PREVIEW_ISOLATED_ROOT_REQUIRED")
     require(EPC_FORMAL_RELEASE_ENABLED is False,"EPC_PREVIEW_MUST_NOT_RUN_WITH_LIVE_FEATURE")
-    det=validate_research_package(slug,base,epc_preview=True,epc_broker_root=broker_root)
+    det=validate_research_package(slug,base,epc_preview=True,epc_broker_root=broker_root,epc_preview_reader_profile_hash=approval.get("readerProfileHash"))
     require(det.get("publicationAllowed") is False,"EPC_PREVIEW_SCHEMA_ROUTE_INVALID")
-    summary={"status":"BLOCKED","schemaVersion":"1.1.0","slug":slug,"deterministicStatus":det.get("status"),"deterministicCounts":det.get("counts"),"blockedIds":det.get("blockedIds"),"notVerifiedIds":det.get("notVerifiedIds"),"packageHash":det.get("packageHash"),"policyHash":det.get("policyHash"),"epcPreviewCodeHash":det.get("epcPreviewCodeHash"),"modelInvoked":False,"signingAllowed":False,"publicationAllowed":False}
+    summary={"status":"BLOCKED","schemaVersion":"1.1.0","slug":slug,"deterministicStatus":det.get("status"),"deterministicCounts":det.get("counts"),"blockedIds":det.get("blockedIds"),"notVerifiedIds":det.get("notVerifiedIds"),"packageHash":det.get("packageHash"),"policyHash":det.get("policyHash"),"epcPreviewCodeHash":det.get("epcPreviewCodeHash"),"verifierCodeHash":det.get("verifierCodeHash"),"modelInvoked":False,"signingAllowed":False,"publicationAllowed":False}
     if det.get("status")!="PASS":return summary
     path=base/"research"/slug/"research-package.json";package=json.loads(path.read_bytes());require(package["schemaVersion"]=="1.1.0" and package["report"]["status"]=="draft" and package["report"]["visibility"]=="unlisted","EPC_PREVIEW_CANDIDATE_IDENTITY")
     ev=inspect_sources_and_evidence(package,root_dir=base,slug=slug);entries,restricted,unavailable=_build_source_evidence_for_gemini(package,ev);require(not restricted and not unavailable,"EPC_PREVIEW_SOURCE_UNAVAILABLE")
     sections,full_report,report_text=_build_report_sections_context(package,base,slug);require(full_report and report_text,"EPC_PREVIEW_RENDERED_REPORT_MISSING")
+    from .epc_reader_context import is_reader_html,bind_reader_report
+    if is_reader_html(report_text):
+        require(approval.get("readerProfileHash") and approval.get("reportHash"),"EPC_READER_PREVIEW_EXACT_APPROVAL_REQUIRED")
+        sections,full_report=bind_reader_report(package,report_text.encode("utf-8"),expected_reader_profile_hash=approval["readerProfileHash"],expected_report_hash=approval["reportHash"])
+    else:
+        require(not approval.get("readerProfileHash"),"EPC_READER_PREVIEW_WRONG_RENDERER")
     checks={k:det.get(k) for k in ("status","ok","counts","blockedIds","notVerifiedIds","advisoryNotVerifiedIds","missingRequiredSources","checks")}
     context={"company":package["company"],"package":package,"deterministicChecks":checks,"reportSections":sections,"sourceEvidence":entries,"fullReport":full_report,"reportText":report_text}
     context=prepare_generic_citations(context,base,epc_broker_root=broker_root)

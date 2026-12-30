@@ -5,6 +5,8 @@ import {assertPublicResearch,assertNoVerifierMaterial} from "./public-evidence-g
 import {assertSemanticQuality} from "./semantic-quality.mjs";
 import {validateStandaloneHtml} from "./report-exporter.mjs";
 import {sha256} from "./research-lib.mjs";
+import {EPC_READER_PROFILE_NAME,epcReaderProfileHash,validateEpcReaderHtml} from "./epc-reader-renderer.mjs";
+import {checkEpcReaderBrowser} from "./epc-reader-qc.mjs";
 import {qcEpcFormalCandidate} from "./epc-preview-qc.mjs";
 const [slug]=process.argv.slice(2);
 if(!EPC_FORMAL_RENDER_ACTIVATION)throw new Error("EPC formal render feature off");
@@ -17,12 +19,16 @@ const dir=join(root,"research",slug),pkg=JSON.parse(await readFile(join(dir,"res
 validateReportProfiles(profiles);
 const profile=profiles.profiles["full-research"];if(profile?.output!=="public/research/reports/"+slug+".html")throw new Error("EPC formal canonical output path mismatch");
 assertPublicResearch(pkg);const html=renderEpcFormalCandidate(pkg,"full-research",profile,approval);
-assertNoVerifierMaterial(html,"EPC public candidate");assertSemanticQuality(pkg,html);validateStandaloneHtml(html,{slug,profileName:"full-research",expectedPages:profile.epcExpectedPages});
+assertNoVerifierMaterial(html,"EPC public candidate");const reader=profile.readerProfile!==undefined;let readerProof=null;
+if(reader){if(profile.readerProfile!==EPC_READER_PROFILE_NAME||profile.readerProfileHash!==epcReaderProfileHash()||approval.readerProfileHash!==profile.readerProfileHash)throw new Error("EPC reader exact profile authorization");readerProof=validateEpcReaderHtml(pkg,html,{authorization:approval});}
+else assertSemanticQuality(pkg,html);validateStandaloneHtml(html,{slug,profileName:reader?EPC_READER_PROFILE_NAME:"full-research",expectedPages:profile.epcExpectedPages});
 const out=join(root,".research-verification",slug,"epc-formal-candidate.html"),parent=await realpath(join(root,".research-verification",slug));
 if(parent!==resolve(root,".research-verification",slug)||relative(root,parent).startsWith(".."))throw new Error("EPC formal private output path");
 await writeFile(out,html,{flag:"wx",encoding:"utf8"});
-const proof={schemaVersion:"1.1.0",status:"FORMAL_CANDIDATE_RENDERED_NOT_REVIEWED",slug,packageHash:sha256(pkg),reportHash:sha256(html),expectedPages:profile.epcExpectedPages,pages:profile.epcExpectedPages,publicationAllowed:false,output:out};
-const qc=await qcEpcFormalCandidate(slug,out,proof);
+const proof={schemaVersion:"1.1.0",status:"FORMAL_CANDIDATE_RENDERED_NOT_REVIEWED",slug,packageHash:sha256(pkg),reportHash:sha256(html),expectedPages:profile.epcExpectedPages,pages:profile.epcExpectedPages,publicationAllowed:false,output:out,...(reader?{readerProfileHash:readerProof.profileHash,readerScope:readerProof.scope}: {})};
+let readerQc=null;let qc;
+if(reader){readerQc=await checkEpcReaderBrowser(join(dir,"research-package.json"),out,{authorization:approval});if(readerQc.status!=="PASS"||readerQc.reportHash!==proof.reportHash||readerQc.results.length!==9||readerQc.profileHash!==readerProof.profileHash)throw new Error("EPC reader formal nine-viewport QC failed");qc=readerQc.results.filter(x=>["desktop","laptop","mobile390","offline"].includes(x.name)).map(x=>({slug,hash:readerQc.reportHash,viewport:x.name==="mobile390"?"mobile":x.name,status:x.pass?"PASS":"FAIL"}));}
+else qc=await qcEpcFormalCandidate(slug,out,proof);
 if(qc.length!==4||qc.some(x=>x.status!=="PASS"||x.hash!==proof.reportHash))throw new Error("EPC formal candidate four-device QC failed");
-await writeFile(join(parent,"epc-formal-candidate-qc.json"),JSON.stringify({...proof,qc}),{flag:"wx",encoding:"utf8"});
-console.log(JSON.stringify({...proof,qc}));
+await writeFile(join(parent,"epc-formal-candidate-qc.json"),JSON.stringify({...proof,qc,...(reader?{readerQc}: {})}),{flag:"wx",encoding:"utf8"});
+console.log(JSON.stringify({...proof,qc,...(reader?{readerQc}: {})}));

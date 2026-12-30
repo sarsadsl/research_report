@@ -164,6 +164,13 @@ export async function runReportQc({ slug, rootDir=process.cwd(), chromePath, mat
   const expectedPages=exported.pages;
   const browser=chromePath??findChrome();
   const pkg=JSON.parse(await readFile(join(rootDir,"research",slug,"research-package.json"),"utf8"));
+  if(pkg.schemaVersion==="1.1.0"&&exported.profile==="epc-reader-v1"){
+    const {checkEpcReaderBrowser}=await import("./epc-reader-qc.mjs");
+    if(!exported.readerAuthorization)throw new Error("EPC signed reader authorization missing");
+    const readerQc=await checkEpcReaderBrowser(join(rootDir,"research",slug,"research-package.json"),exported.outputPath,{authorization:exported.readerAuthorization});
+    if(readerQc.status!=="PASS"||readerQc.reportHash!==exported.reportHash||readerQc.results.length!==9||readerQc.results.some(x=>x.pass!==true))throw new Error("EPC signed reader nine-device proof failed");
+    return {slug,file:basename(exported.outputPath),browser,expectedPages,reportHash:exported.reportHash,websiteParity:exported.identicalToWebsite,results:readerQc.results.filter(x=>["desktop","laptop","mobile390"].includes(x.name)),offline:readerQc.results.find(x=>x.name==="offline"),readerQc};
+  }
   if(pkg.schemaVersion==="1.1.0"){
     const {qcEpcSigned}=await import("./epc-preview-qc.mjs");
     const results=await qcEpcSigned(slug,exported.outputPath,{schemaVersion:"1.1.0",slug,status:"SIGNED",reportHash:exported.reportHash,expectedPages});

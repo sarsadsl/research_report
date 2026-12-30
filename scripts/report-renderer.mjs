@@ -1187,14 +1187,17 @@ function epcAuthorPages(vm,existing){
  return pages;
 }
 
+import { EPC_READER_PROFILE_NAME, epcReaderProfileHash, renderEpcReaderDraft, renderEpcReaderFormalCandidate } from "./epc-reader-renderer.mjs";
 export const EPC_FORMAL_RENDER_ACTIVATION=false;
-export function renderEpcDraft(pkg, profileName, profile, { feature = false } = {}) {
+export function renderEpcDraft(pkg, profileName, profile, { feature = false, readerProfile = null } = {}) {
+ if(readerProfile!==null){if(readerProfile!==EPC_READER_PROFILE_NAME||profileName!=="full-research")throw new Error("Unknown versioned reader selector");return renderEpcReaderDraft(pkg,{feature,profile:readerProfile});}
  if(feature!==true || pkg.schemaVersion!=="1.1.0" || pkg.report.status!=="draft" || pkg.report.visibility!=="unlisted") throw new Error("EPC v1.1 draft preview disabled or non-draft package");
  return renderEpcVersioned(pkg,profileName,profile);
 }
 export function renderEpcFormalCandidate(pkg,profileName,profile,authorization){
  if(!EPC_FORMAL_RENDER_ACTIVATION)throw new Error("EPC formal render feature off");
  if(pkg.schemaVersion!=="1.1.0"||pkg.report.status!=="published"||pkg.report.visibility!=="listed"||!pkg.report.publishedAt||authorization?.slug!==pkg.company.slug||authorization.packageHash!==sha256(pkg)||authorization.reportVersion!==pkg.report.version||authorization.mode!=="FORMAL_PRIVATE_CANDIDATE_RENDER")throw new Error("EPC formal candidate render authorization mismatch");
+ if(profile.readerProfile!==undefined){if(profile.readerProfile!==EPC_READER_PROFILE_NAME||profileName!=="full-research"||profile.readerProfileHash!==epcReaderProfileHash()||profile.epcExpectedPages!==14)throw new Error("Unknown formal reader selector");return renderEpcReaderFormalCandidate(pkg,{authorization});}
  const html=renderEpcVersioned(pkg,profileName,profile);
  const payload=JSON.parse(/<script[^>]*id=["']research-report-payload["'][^>]*>([\s\S]*?)<\/script>/i.exec(html)?.[1]||"null");
  if(!Number.isInteger(profile.epcExpectedPages)||payload.profile.expectedPages!==profile.epcExpectedPages||payload.report.status!=="published")throw new Error("EPC formal rendered page/schema identity");

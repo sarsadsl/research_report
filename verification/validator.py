@@ -557,7 +557,7 @@ def validate_research_package(
     slug: str,
     root_dir: str | Path = ".",
     evidence_dir: str | Path | None = None,
-    *, epc_preview: bool = False, epc_broker_root: str | Path | None = None, epc_formal_job=None, epc_public_verify: bool = False,
+    *, epc_preview: bool = False, epc_broker_root: str | Path | None = None, epc_formal_job=None, epc_public_verify: bool = False, epc_preview_reader_profile_hash: str | None = None,
 ) -> dict[str, Any]:
     """獨立驗證單一研究報告 Package（Schema、Profile、參照、證據與財務重算），回傳無內部摘錄之 JSON 安全結果。"""
     root = Path(root_dir)
@@ -587,6 +587,19 @@ def validate_research_package(
     manifest_schema, _, _ = _load_json_with_safe_error(root, manifest_schema_rel, "package.files.load_error", "schema")
     pkg_schema, _, _ = _load_json_with_safe_error(root, pkg_schema_rel, "package.files.load_error", "schema")
     epc_mode=bool(epc_preview is True and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0" and pkg.get("report",{}).get("status")=="draft" and pkg.get("report",{}).get("visibility")=="unlisted")
+    reader_code=False
+    if isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0":
+        # Preview chooses its explicit, hash-bound reader context; a real
+        # formal/public verification MUST additionally use the signed profile.
+        profile_candidate,_,_= _load_json_with_safe_error(root,profiles_rel,"profile.file.load_error","profile")
+        full_profile=(profile_candidate or {}).get("profiles",{}).get("full-research",{}) if isinstance(profile_candidate,dict) else {}
+        configured_reader=full_profile.get("readerProfile")
+        configured_hash=full_profile.get("readerProfileHash")
+        explicit_hash=epc_preview_reader_profile_hash if epc_preview else (epc_formal_job or {}).get("readerProfileHash") if epc_formal_job is not None else configured_hash if epc_public_verify else None
+        if explicit_hash is not None:
+            reader_code=bool(isinstance(explicit_hash,str) and re.fullmatch(r"[a-f0-9]{64}",explicit_hash) and (epc_preview or (configured_reader=="epc-reader-v1" and configured_hash==explicit_hash and full_profile.get("epcExpectedPages")==14)))
+        if (explicit_hash is not None or configured_reader is not None or configured_hash is not None) and not reader_code:
+            return _build_error_response(slug,root,_make_check("profile.epc_reader.authorization","profile",profiles_rel,"/profiles/full-research","BLOCKED","Explicit versioned reader identity mismatch"))
     epc_formal=False
     if epc_formal_job is not None:
         from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
@@ -595,7 +608,7 @@ def validate_research_package(
             and not epc_preview and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0"
             and pkg.get("report",{}).get("status")=="published" and pkg.get("report",{}).get("visibility")=="listed"
             and epc_formal_job.get("slug")==slug and epc_formal_job.get("packageHash")==sha256_canonical(pkg)
-            and epc_formal_job.get("verifierCodeHash")==compute_verifier_code_hash(root) and epc_broker_root is not None)
+            and epc_formal_job.get("verifierCodeHash")==compute_verifier_code_hash(root,epc_reader=reader_code) and epc_broker_root is not None)
         if not epc_formal:
             return _build_error_response(slug,root,_make_check("package.epc.formal_feature","schema",pkg_rel,"/schemaVersion","BLOCKED","EPC formal validator disabled or private job authorization mismatch",expected="authenticated formal job",actual="blocked"))
         epc_mode=True
@@ -683,7 +696,7 @@ def validate_research_package(
         "evidenceHash": str(evidence_report.get("evidenceHash") or ""),
         "recomputeHash": str(recompute_report.get("recomputeHash") or ""),
         "policyHash": sha256_canonical({"basePolicyHash":compute_policy_hash(slug),"version":"1.1.0-epc-formal" if (epc_formal or epc_public) else "1.1.0-epc-preview","quarterlyMonthlyRelativePercent":1.0,"denominator":"official_statutory_same_quarter","verifiedMonthlyReferenceDiscrepancyPolicy":"1.1.1-exact-raw-disclosed-warning","verifiedMonthlyReferenceImplementationHash":sha256_canonical([[name,sha256_bytes((Path(__file__).resolve().parent/name).read_bytes().replace(b"\r\n",b"\n"))] for name in ("epc_monthly_reference.py","epc_lk_financial_scope.py","epc_market_scope.py")]),"noValueAdjustment":True,"featureOff":not (epc_formal or epc_public)}) if epc_mode else compute_policy_hash(slug),
-        "verifierCodeHash": compute_verifier_code_hash(root),
+        "verifierCodeHash": compute_verifier_code_hash(root,epc_reader=reader_code),
         "checksHash": sha256_canonical(all_checks),
     }
 

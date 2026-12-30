@@ -23,6 +23,9 @@ def read_epc_job_approval_payload(state_root,*,job_id,target,run_id,task_hash,ta
         require(isinstance(a,dict) and a.get("jobId")==job_id and a.get("target")==target and a.get("runId")==run_id and a.get("taskIdentity")==task_identity and a.get("taskHash")==task_hash and a.get("releaseBaseCommit")==release_base_commit and a.get("verifierCodeHash")==verifier_code_hash,"EPC_JOB_LEDGER_AUTHORIZATION_IDENTITY")
         fields={"packageHash","reportHash","reviewContextHash","verifierCodeHash","approvedPlanHash","extractorCodeManifestHash","approvalFileSha256","dispatchManifestSha256"}
         require(all(ishash(a.get(k)) for k in fields) and isinstance(a.get("slug"),str) and a.get("approvalMode")=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED","EPC_JOB_LEDGER_AUTHORIZATION_HASH_FIELDS")
+        if "readerProfileHash" in a:
+            require(ishash(a.get("readerProfileHash")),"EPC_JOB_LEDGER_READER_PROFILE_HASH")
+            fields.add("readerProfileHash")
         return {k:a[k] for k in fields|{"jobId","slug"}}
 
 class FormalEpcJobAuthorization(dict):

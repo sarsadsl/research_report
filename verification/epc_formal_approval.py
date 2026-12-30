@@ -17,13 +17,16 @@ _HASHES={"packageHash","reportHash","reviewContextHash","verifierCodeHash","appr
 def ishash(v):return isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v)
 
 def verify_formal_approval_record(record,*,trusted_expected,context,trusted_worker_root,required_closure_paths):
-    require(type(record) is dict and set(record)==_REQUIRED and record.get("schemaVersion")=="1.1.0" and record.get("mode")=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED","EPC_FORMAL_APPROVAL_SCHEMA")
-    require(all(ishash(record[k]) for k in _HASHES),"EPC_FORMAL_APPROVAL_HASH")
+    reader=context.get("fullReport",{}).get("readerProfileHash");required=_REQUIRED|({"readerProfileHash"} if reader else set());hashes=_HASHES|({"readerProfileHash"} if reader else set())
+    require(type(record) is dict and set(record)==required and record.get("schemaVersion")=="1.1.0" and record.get("mode")=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED","EPC_FORMAL_APPROVAL_SCHEMA")
+    require(all(ishash(record[k]) for k in hashes),"EPC_FORMAL_APPROVAL_HASH")
     package=context["package"];report=context["fullReport"]
     require(package["schemaVersion"]=="1.1.0" and package["report"]["status"]=="published" and package["report"]["visibility"]=="listed","EPC_FORMAL_APPROVAL_PUBLISHED_CANDIDATE")
-    artifact=context.get("formalArtifactHashes",{});require(artifact.get("packageHash")==record["packageHash"] and artifact.get("reportHash")==record["reportHash"] and artifact.get("verifierCodeHash")==record["verifierCodeHash"],"EPC_FORMAL_APPROVAL_VERIFIED_ARTIFACT_PIN")
+    artifact=context.get("formalArtifactHashes",{});
+    if reader: require(record["readerProfileHash"]==reader==artifact.get("readerProfileHash") and ishash(report.get("readerScopeHash")),"EPC_FORMAL_READER_SCOPE_PIN")
+    require(artifact.get("packageHash")==record["packageHash"] and artifact.get("reportHash")==record["reportHash"] and artifact.get("verifierCodeHash")==record["verifierCodeHash"],"EPC_FORMAL_APPROVAL_VERIFIED_ARTIFACT_PIN")
     require(record["slug"]==package["company"]["slug"] and record["packageHash"]==sha256_canonical(package) and record["reportHash"]==report["sha256"] and record["reviewContextHash"]==sha256_canonical(context),"EPC_FORMAL_APPROVAL_CURRENT_CONTEXT")
-    require(isinstance(trusted_expected,dict) and all(record[k]==trusted_expected.get(k) for k in _HASHES|{"slug","jobId"}) and bool(record["jobId"]),"EPC_FORMAL_APPROVAL_TRUSTED_LEDGER_BINDING")
+    require(isinstance(trusted_expected,dict) and all(record[k]==trusted_expected.get(k) for k in hashes|{"slug","jobId"}) and bool(record["jobId"]),"EPC_FORMAL_APPROVAL_TRUSTED_LEDGER_BINDING")
     code=record["extractorCodeFiles"];root=Path(trusted_worker_root)
     require(root.is_absolute() and root.resolve()==root and root.is_dir() and isinstance(code,dict) and len(code)>=2 and set(code)==set(required_closure_paths),"EPC_FORMAL_APPROVAL_EXACT_CLOSURE")
     require(sha(canonical(code))==record["extractorCodeManifestHash"] and all(ishash(v) for v in code.values()),"EPC_FORMAL_APPROVAL_CLOSURE_HASH")

@@ -974,6 +974,20 @@ def split_review_context_into_batches(
     pkg = validated["package"]
     deterministic_checks = validated["deterministicChecks"]
     report_sections: list[Mapping[str, Any]] = validated["reportSections"]
+    # Only the independently hash-bound v1.1 reader HTML may use reader sections.
+    # Preserve all exact rendered section data in individual section units, while
+    # the complete package/claims and selected raw source text retain their
+    # independent scopes below. Avoid repeating every whole chart and raw source
+    # across every dependent row/claim, which exceeds the transport cap.
+    reader_bound = False
+    reader_full = review_context.get("fullReport", {})
+    if isinstance(reader_full, Mapping) and reader_full.get("readerProfileHash"):
+        from .epc_reader_context import bind_reader_report
+        sections_exact, full_exact = bind_reader_report(pkg, review_context["reportText"].encode("utf-8"),
+            expected_reader_profile_hash=reader_full["readerProfileHash"],expected_report_hash=reader_full["sha256"])
+        if not (pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources and sections_exact==report_sections and full_exact==reader_full):
+            raise GeminiReviewError("Invalid exact reader scope",code="EPC_READER_SCOPE_INVALID")
+        reader_bound=True
     source_evidence: list[Mapping[str, Any]] = validated["sourceEvidence"]
     evidence_by_id: dict[str, Mapping[str, Any]] = validated["evidenceById"]
 
@@ -1152,7 +1166,7 @@ def split_review_context_into_batches(
     published_sections = {str(sec.get("id")): sec for sec in pkg.get("sections", []) if isinstance(sec, Mapping)}
     linked_by_collection: dict[str, list[Mapping[str, Any]]] = {}
     linked_ids: set[str] = set()
-    if couple_claims_to_sources:
+    if couple_claims_to_sources and not reader_bound:
         for sec in report_sections:
             refs = sec.get("payloadRefs") or []
             sec_id = str(sec.get("id") or sec.get("sectionId"))
@@ -1432,6 +1446,10 @@ def split_review_context_into_batches(
     for sec in report_sections:
         sec_id = str(sec.get("id") or sec.get("sectionId")).strip()
         if sec_id in linked_ids:
+            continue
+        if reader_bound:
+            ids=_referenced_source_ids(sec,set(all_source_ids))
+            work_units.append({"scope":{"kind":"report-section-metadata","sectionIds":[sec_id],"collections":[],"sourceIds":ids,"unitName":"section."+sec_id},"deterministicChecks":{},"packageSlice":{},"reportSections":[{**sec,"reviewScopeNote":"Exact rendered reader section text, chart values, title, claim and source IDs. Verify reader logic/layout and consistency against independently scoped canonical collections and exact raw source/claim evidence units; this scope is not itself a raw-source verification."}],"sourceEvidence":[]})
             continue
         if pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources:
             refs=sec.get("payloadRefs") or []
@@ -1779,8 +1797,11 @@ def split_review_context_into_batches(
     if pkg.get("schemaVersion")=="1.1.0":
         raw_covered={str(e.get("id") or e.get("sourceId")) for spec in batch_specs for e in spec.context_payload.get("sourceEvidence",[]) if e.get("excerpt") and e.get("available") is True}
         if raw_covered!=set(all_source_ids):raise GeminiReviewError("V1.1 raw evidence coverage incomplete",code="BATCH_COVERAGE_INCOMPLETE")
-        if review_context.get("_isolatedFinancialEvidence") and exact_full_source_coverage(ev for spec in batch_specs for ev in spec.context_payload.get("sourceEvidence",[]))!=set(all_source_ids):
+        if (reader_bound or review_context.get("_isolatedFinancialEvidence")) and exact_full_source_coverage(ev for spec in batch_specs for ev in spec.context_payload.get("sourceEvidence",[]))!=set(all_source_ids):
             raise GeminiReviewError("V1.1 full selected source excerpt coverage incomplete",code="BATCH_COVERAGE_INCOMPLETE")
+    if reader_bound:
+        from .epc_reader_context import assert_reader_batch_coverage
+        assert_reader_batch_coverage(report_sections,pkg["claims"],batch_specs)
     if missing_secs or missing_cols or missing_srcs or covered_checks != check_rows:
         raise GeminiReviewError(
             "拆分批次後發生範圍遺漏，拒絕省略任何章節或來源。",

@@ -70,7 +70,12 @@ def revalidate_epc_formal_review(context,legacy_specs,root,approval,**trusted_ex
     telemetry=[t["routeTelemetry"] for t in original["batches"]]
     tiers={t.get("actualServiceTier") for t in telemetry}
     route=identity_fields(LUNA)
+    # Reader identity is inside the exact reviewed context and immutable
+    # profile file hash; do not extend the strict public certificate schema.
+    public_artifact={k:v for k,v in context["formalArtifactHashes"].items() if k!="readerProfileHash"}
+    if context["formalArtifactHashes"].get("readerProfileHash"):
+        require(context["formalArtifactHashes"]["readerProfileHash"]==context["fullReport"].get("readerProfileHash"),"EPC_CERT_READER_PROFILE_BINDING")
     expected={"formalSchemaVersion":"1.1.0","slug":package["company"]["slug"],"packageVersion":package["packageVersion"],"reportVersion":package["report"]["version"],"asOfDate":package["asOfDate"],
-              "hashes":{**context["formalArtifactHashes"],"reviewRecordHash":review_hash,"promptSha256":original["promptSha256"],"responseSha256":original["responseSha256"]},
+              "hashes":{**public_artifact,"reviewRecordHash":review_hash,"promptSha256":original["promptSha256"],"responseSha256":original["responseSha256"]},
               "epcBinding":{"epcSourceReceiptHash":receipt["receiptHash"],"epcScopeHash":bind["epcScopeHash"],"epcUnitPlanHash":bind["epcUnitPlanHash"],"extractorCodeManifestHash":receipt["extractorCodeManifestHash"],"sourceContextHash":sha256_canonical(context),"configuredProfileHash":route["configuredProfileHash"],"routeTelemetryHash":sha(canonical(telemetry)),"epcExtensionHash":sha256_canonical({k:package[k] for k in extension_fields}),"completedBatches":n,"epcUnitCount":bind["epcUnitCount"],"epcReferenceCount":bind["epcReferenceCount"],"reviewReasoningEffort":"max","reviewRoutePolicy":route["routePolicy"],"requestedServiceTier":route["requestedServiceTier"],"observedServiceTier":"priority" if tiers=={"priority"} else None}}
     return {**proof,"reviewRecordHash":review_hash,"expected":expected,"reviewedAtUtc":original["reviewedAtUtc"],"reviewerVersion":original["reviewerVersion"],"status":original["status"],"findingCounts":original["findingSummary"],"signingAllowed":False}
