@@ -85,7 +85,7 @@ def scanned_income_statement(sid,raw,tessdata=None):
     # Numeric normalization (grouping marks/parentheses) is separate from native
     # OCR lines. Labels denote statutory line IDs, not a reinterpretation.
     # Actuals.netIncome is parent-attributable, not statutory line 8200.
-    parts=[f'[Page {pno}] Original scanned consolidated income statement; TWD thousands. Columns: '+','.join(cols)+'. Dual-DPI OCR normalized values by statutory row code (not native text).']
+    parts=[f'[Page {pno}] Original scanned consolidated income statement; TWD thousands. Columns: '+','.join(cols)+'. Dual-DPI OCR normalized values by statutory row code (not native text). Statutory 7950 is the signed tax adjustment to pretax profit; canonical incomeTax is the opposite sign (positive tax expense, negative tax benefit), so 7900 - canonical incomeTax = 8200. All other monetary rows retain the original signed amounts.']
     for code,record in rows.items():
         parts.append(code+' '+record['label']+': '+','.join(str(x) for x in record['amounts'])+((' (derived from dual-DPI statutory rows '+record['derivedFrom']+')') if 'derivedFrom' in record else ''))
     return '\n'.join(parts),pno,{period:{code:row['amounts'][i] for code,row in rows.items()} for i,period in enumerate(cols)}
