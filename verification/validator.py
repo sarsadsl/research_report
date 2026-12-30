@@ -682,7 +682,7 @@ def validate_research_package(
         "profileHash": profile_hash,
         "evidenceHash": str(evidence_report.get("evidenceHash") or ""),
         "recomputeHash": str(recompute_report.get("recomputeHash") or ""),
-        "policyHash": sha256_canonical({"basePolicyHash":compute_policy_hash(slug),"version":"1.1.0-epc-formal" if (epc_formal or epc_public) else "1.1.0-epc-preview","quarterlyMonthlyRelativePercent":1.0,"denominator":"official_statutory_same_quarter","noValueAdjustment":True,"featureOff":not (epc_formal or epc_public)}) if epc_mode else compute_policy_hash(slug),
+        "policyHash": sha256_canonical({"basePolicyHash":compute_policy_hash(slug),"version":"1.1.0-epc-formal" if (epc_formal or epc_public) else "1.1.0-epc-preview","quarterlyMonthlyRelativePercent":1.0,"denominator":"official_statutory_same_quarter","verifiedMonthlyReferenceDiscrepancyPolicy":"1.1.1-exact-raw-disclosed-warning","verifiedMonthlyReferenceImplementationHash":sha256_canonical([[name,sha256_bytes((Path(__file__).resolve().parent/name).read_bytes().replace(b"\r\n",b"\n"))] for name in ("epc_monthly_reference.py","epc_lk_financial_scope.py","epc_market_scope.py")]),"noValueAdjustment":True,"featureOff":not (epc_formal or epc_public)}) if epc_mode else compute_policy_hash(slug),
         "verifierCodeHash": compute_verifier_code_hash(root),
         "checksHash": sha256_canonical(all_checks),
     }

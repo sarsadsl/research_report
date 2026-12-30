@@ -199,7 +199,7 @@ def _build_check(
     node_for_hash: Any = None,
 ) -> dict[str, Any]:
     """建立格式統一且可標準化 JSON 序列化的單一檢核結果。"""
-    if status not in ("PASS", "BLOCKED", "NOT_VERIFIED"):
+    if status not in ("PASS", "BLOCKED", "NOT_VERIFIED") and not (status=="WARN_CROSS_SOURCE_REFERENCE" and category=="quarterly_revenue_reconciliation"):
         raise ValueError(f"不合法的檢核狀態: {status}")
 
     norm_expected = _round_num(expected) if _is_finite_number(expected) else expected
@@ -576,7 +576,15 @@ def recompute_monthly_revenue_checks(
             same_basis=(act.get("period")==f"{fy}Q{q}" and act_curr=="TWD" and (act.get("evidenceClass")=="official" or official_derived_quarter) and all(m.get("currency")==act_curr and m.get("evidenceClass")=="official" for m in month_items) and bool(sids) and all(source_map.get(sid,{}).get("evidenceClass")=="official" for sid in sids))
             pct_diff=(abs_diff/abs(float(act_rev))*100.0) if float(act_rev)!=0 else (0.0 if abs_diff==0 else None)
             if not same_basis or pct_diff is None or pct_diff>1.0+1e-9:
-                status="BLOCKED";msg=f"{fy}Q{q}: official monthly sum {expected_q_rev:.3f}, statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f}, relative to statutory figure {pct_diff if pct_diff is not None else 'undefined'}%; same-basis confirmation or inclusive 1% tolerance not satisfied. Preserve both values."
+                # Only separately sourced monthly-reference versus statutory reports
+                # can qualify; no equality PASS and no tolerance change to other checks.
+                from .epc_monthly_reference import verify_reference_difference,STATUS
+                observed=verify_reference_difference(pkg,act,month_items,evidence_availability,expected_q_rev,float(act_rev),pct_diff,sids) if same_basis and pct_diff is not None else None
+                if observed is not None:
+                    sids=observed
+                    status=STATUS;msg=f"{fy}Q{q}: monthly self-reported reference sum {expected_q_rev:.3f}, authoritative statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f}, {pct_diff:.6f}% of statutory quarter. Distinct reporting bases verified and disclosed; not a numerical equality or confirmed cause. Keep original values; use statutory figures for financial analysis."
+                else:
+                    status="BLOCKED";msg=f"{fy}Q{q}: official monthly sum {expected_q_rev:.3f}, statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f}, relative to statutory figure {pct_diff if pct_diff is not None else 'undefined'}%; same-basis confirmation or inclusive 1% tolerance not satisfied. Preserve both values."
             else:
                 status,msg=_finalize_pass_or_not_verified(sids,evidence_availability,f"{fy}Q{q}: official monthly sum {expected_q_rev:.3f}, statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f} ({pct_diff:.4f}% of statutory quarter), within inclusive 1%; preserve and disclose both values, no adjustment or unexplained cause inferred.")
             checks.append(_build_check(check_id=f"quarterly_revenue.reconciliation.{act_id}",category="quarterly_revenue_reconciliation",file_path=file_path,json_pointer=act_ptr,expected=expected_q_rev,actual=float(act_rev),diff=pct_diff,tolerance=1.0,status=status,message=msg,source_ids=sids,node_for_hash=act))
@@ -2080,7 +2088,9 @@ def run_financial_recompute(
 
     for chk in checks:
         st = str(chk.get("status") or "NOT_VERIFIED")
-        if st in counts:
+        if st=="WARN_CROSS_SOURCE_REFERENCE":
+            counts[st]=counts.get(st,0)+1
+        elif st in counts:
             counts[st] += 1
         if st == "BLOCKED":
             blocked_ids.append(str(chk.get("id") or ""))

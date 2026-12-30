@@ -166,6 +166,10 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
             from .epc_market_scope import verify_lk_issuer_monthly_2025
             try:proof=verify_lk_issuer_monthly_2025(p,epc_registry);excerpt="Issuer original 2025 monthly consolidated revenue table and derived sums:\n"+json.dumps(proof,ensure_ascii=False);pages=[]
             except (OSError,KeyError,ValueError,TypeError,StopIteration):raise fail() from None
+        elif epc_v11 and slug=="lk-6139" and sid=="lk-6139-fy2025-board-revenue-confirmation":
+            from .epc_market_scope import verify_lk_board_revenue_2025
+            try:proof=verify_lk_board_revenue_2025(p,epc_registry);excerpt="Issuer statutory FY2025 board approval; not a monthly revision:\n"+json.dumps(proof,ensure_ascii=False);pages=[]
+            except (OSError,KeyError,ValueError,TypeError,StopIteration):raise fail() from None
         elif epc_v11 and sid in epc_market:
             excerpt='Official exchange dated issuer row (trade date, not publication):\n'+json.dumps(epc_market[sid]['row'],ensure_ascii=False);pages=[]
         elif epc_v11 and slug=="lk-6139" and sid=="lk-6139-month-2026-11-official-twse" and srcs[sid].get("url")=="https://openapi.twse.com.tw/v1/opendata/t187ap05_L":
@@ -210,6 +214,10 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
     # Scope quarter reconciliation to the exact cited income-statement page.
     # Full original cited pages remain in source/actual/claim review batches.
     isolated_checks={}; by_id={e['id']:e for e in selected}; claims={c['id']:c for c in p['claims']}
+    lk_financial_scope={}
+    if epc_v11 and slug=="lk-6139":
+        from .epc_lk_financial_scope import financial_scopes
+        lk_financial_scope=financial_scopes(p,{e["id"]:e for e in context["sourceEvidence"]},by_id)
     for check in context.get('deterministicChecks',{}).get('checks',[]):
         if check.get('category')!='quarterly_revenue_reconciliation':continue
         ptr=re.fullmatch(r'/actuals/(\d+)/revenue',check.get('jsonPointer',''))
@@ -218,7 +226,12 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
         if p.get("schemaVersion")=="1.1.0":
             from .epc_revenue_scope import quarter_scope
             try:
-                scoped=quarter_scope(p,row,check,by_id)
+                from .epc_monthly_reference import warning_review_scope
+                if check.get("status")=="WARN_CROSS_SOURCE_REFERENCE":scoped=warning_review_scope(p,row,check,by_id,epc_registry)
+                elif lk_financial_scope:
+                    from .epc_lk_financial_scope import reconciliation_scope
+                    scoped=reconciliation_scope(p,row,check,by_id,lk_financial_scope)
+                else:scoped=quarter_scope(p,row,check,by_id)
                 if scoped is not None:
                     isolated_checks[check["id"]]=scoped
                     continue
@@ -342,5 +355,23 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
                 chunks=[(f'[Page {ref["pdfPage"]}]\n'+ref['excerpt']) if 'pdfPage' in ref else 'Official issuer row:\n'+json.dumps(ref['officialRow'],ensure_ascii=False) for ref in refs]
                 excerpt='\n\n'.join(chunks);scoped[sid]={**base,'excerpt':excerpt,'citedPdfPages':[r['pdfPage'] for r in refs if 'pdfPage' in r],'citedExcerptSha256':sha256_text(excerpt),'coverage':'epc_author_exact_original_page_or_issuer_row'}
             author_evidence[cl["claimId"]]=scoped
-        epc_extra={"_isolatedClaimEvidence":author_evidence,"_epcAuthorScopeHash":epc_author["proofHash"],"_epcPipelineScopeHash":epc_pipeline.get("proofHash"),"_epcMarketScopeHash":sha(canonical(epc_market))}
+        # Exact warning claim uses the same authenticated bounded source rows.
+        if slug=="lk-6139":
+            warn=[c for c in context.get("deterministicChecks",{}).get("checks",[]) if c.get("status")=="WARN_CROSS_SOURCE_REFERENCE"]
+            if warn:
+                from .epc_monthly_reference import CLAIM
+                assert len(warn)==1
+                claim=claims[CLAIM];proof=isolated_checks[warn[0]["id"]]
+                author_evidence[CLAIM]={sid:proof[sid] for sid in claim["sourceIds"]}
+        # Each legacy EPS/bridge claim gets its own exact source scope from
+        # the same independently located financial row; never substitute for
+        # a different claim or overwrite a richer author scope.
+        if lk_financial_scope:
+            for r in p["earningsQuality"]["periods"]:
+                proof=lk_financial_scope["earningsQuality."+r["id"]]
+                for cid in r["claimIds"]:
+                    if cid not in claims or cid in author_evidence or not any(x in cid for x in ("eps-","bridge-")):continue
+                    ids=claims[cid]["sourceIds"]
+                    if set(ids).issubset(proof):author_evidence[cid]={sid:proof[sid] for sid in ids}
+        epc_extra={"_isolatedFinancialEvidence":lk_financial_scope,"_isolatedClaimEvidence":author_evidence,"_epcAuthorScopeHash":epc_author["proofHash"],"_epcPipelineScopeHash":epc_pipeline.get("proofHash"),"_epcMarketScopeHash":sha(canonical(epc_market))}
     return {**context,**epc_extra,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}

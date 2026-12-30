@@ -55,3 +55,19 @@ def verify_lk_issuer_monthly_2025(package,registry):
         val=int(Decimal(matches[0][1].replace(",","")));m=next(x for x in package["monthlyRevenue"] if x["year"]==2025 and x["month"]==month);require(m["scale"]=="thousand" and m["currency"]=="TWD" and val==m["revenue"],"EPC_LK_ISSUER_MONTHLY_VALUE")
         rows.append({"period":f"2025-{month:02d}","revenueTwdThousand":val,"rawRow":matches[0]})
     return {"sourceId":sid,"rawSha256":r["rawSha256"],"rows":rows,"derivedQ4TwdThousand":sum(r["revenueTwdThousand"] for r in rows[-3:]),"derivedFYTwdThousand":sum(r["revenueTwdThousand"] for r in rows),"basis":"issuer reported monthly table; sums derived, no cause inferred"}
+
+def verify_lk_board_revenue_2025(package,registry):
+    from .epc_monthly_reference import BOARD,BOARD_URL,PINS
+    from .evidence import extract_html_text
+    require(package.get("schemaVersion")=="1.1.0" and package["company"]["slug"]=="lk-6139" and package["company"]["ticker"]=="6139","EPC_BOARD_SCOPE")
+    matches=[s for s in package["sources"] if s["id"]==BOARD]
+    require(len(matches)==1,"EPC_BOARD_SOURCE")
+    s=matches[0];r=registry.get(BOARD)
+    require(r and s["evidenceClass"]=="official" and s["url"]==r["url"]==BOARD_URL and r["rawSha256"]==PINS[BOARD][1] and r["rawSha256"] in s["notes"] and s["publishedDate"]=="2026-03-13" and s["coveredPeriods"]==["2025FY"] and s["publishedDate"]<=package["asOfDate"],"EPC_BOARD_IDENTITY")
+    path=Path(r["path"]);require(sha(path.read_bytes())==r["rawSha256"],"EPC_BOARD_RAW_HASH")
+    text=extract_html_text(path);require("事實發生日115/03/13" in text and "114/01/01~114/12/31" in text and "6139" in text,"EPC_BOARD_PERIOD")
+    rows=[v for v in text.splitlines() if v.startswith("4.1月1日累計至本期止營業收入(仟元):")]
+    require(len(rows)==1,"EPC_BOARD_ORIGINAL_ROW");value=int(rows[0].split(":")[-1].replace(",",""))
+    annual=[a for a in package["actuals"] if a["period"]=="2025FY"]
+    require(len(annual)==1 and annual[0]["currency"]=="TWD" and annual[0]["scale"]=="million" and annual[0]["evidenceClass"]=="official" and Decimal(str(annual[0]["revenue"]))*1000==value,"EPC_BOARD_ACTUAL_AMOUNT")
+    return {"sourceId":BOARD,"rawSha256":r["rawSha256"],"publishedDate":"2026-03-13","period":"2025FY","valueTwdThousand":value,"rawRow":rows[0],"basis":"statutory financial report approved by Board; not monthly announcement revision"}
