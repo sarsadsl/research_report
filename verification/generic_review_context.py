@@ -109,6 +109,32 @@ def _acter_eq_proof(e, equity, row, actual, year):
     return {**e,'excerpt':out,'citedPdfPages':[7,8,ep],'citedExcerptSha256':sha256_text(out),'coverage':'annual_income_eps_and_year_end_equity'},values
 
 
+
+
+def _kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_period_values):
+    """Bind the two true original 2026 nine-month revenue comparisons, not November.
+
+    All values are from authenticated selected official evidence. Scope-specific
+    claim/period checks are not a general mandate that two accounting bases agree.
+    """
+    from .kinsus_scanned_income import SOURCES
+    september='official-month-history-twse-2026-09'; current='official-monthly-twse'; quarter='kinsus-3189-official-2026q3'
+    mc=claims['official-monthly-2026-11']; sc=claims['official-monthly-2026-09']; q=kinsus_statements[quarter]; m=by_id[september]
+    assert set(mc['sourceIds'])=={current,quarter,september} and mc['inputClaimIds']==[sc['id'],'bridge-2026ytdq3']
+    bc=claims['bridge-2026ytdq3']; assert bc['sourceIds']==[quarter]
+    assert sc['sourceIds']==[september] and srcs[september]['coveredPeriods']==['2026-09']
+    assert m['excerpt'].startswith('Official MOPS 2026-09 original issuer row, TWD thousands:\n')
+    r=json.loads(m['excerpt'].split('\n',1)[1]); assert r['公司代號']=='3189'
+    cumulative=int(r['公告累計'].replace(',','')); financial=kinsus_period_values[quarter]['2026YTDQ3']['4000']
+    assert q['fileSha256']==SOURCES[quarter][0] and q['citedPdfPages']==[7]
+    assert cumulative==financial and f'{financial:,}' in bc['text'] and f'{cumulative:,}' in sc['text'] and mc['text'].count(f'{cumulative:,}')==2
+    assert p['dashboard']['estimateNote'].count(f'{cumulative:,}')==2 and '0.000%' in mc['text'] and '0.000%' in p['dashboard']['estimateNote']
+    assert m['fileSha256'] and m['citedExcerptSha256']==sha256_text(m['excerpt']) and q['citedExcerptSha256']==sha256_text(q['excerpt'])
+    assert all(e.get('available') is True and e.get('restricted') is False and e.get('evidenceClass')=='official' for e in (m,q,by_id[current]))
+    assert f'4000 Revenue:' in q['excerpt'] and str(financial) in q['excerpt']
+    return {'claimId':mc['id'],'sources':{quarter:q,september:m,current:by_id[current]},'required':[quarter,september]}
+
+
 def prepare_generic_citations(context,root,*,epc_broker_root=None):
     p=context['package'];slug=p['company']['slug'];srcs={s['id']:s for s in p['sources']}
     def fail():return GeminiReviewError('Source-bound generic public evidence missing or changed',code='PUBLIC_PAGE_EVIDENCE_INVALID')
@@ -292,6 +318,13 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
                 monthly_claim_evidence={'claimId':claim['id'],'quarter':q,'latest':me,'history':history,'sumTwdThousands':sum(r['revenue'] for r in rows),'reportTwdThousands':39262316}
 
             except (KeyError,TypeError,ValueError,AssertionError,StopIteration):raise fail() from None
+    # Exact 2026 Kinsus comparison. Do not force other periods or issuers.
+    kinsus_compare={}
+    if slug=='kinsus-3189' and p['company']['ticker']=='3189' and '2026YTDQ3' in p['dashboard'].get('estimateNote','') and ('月報回推' in p['dashboard']['estimateNote'] or '9月月報公告累計' in p['dashboard']['estimateNote']):
+        try:
+            kinsus_compare=_kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_period_values)
+            collection_evidence={'dashboard':{sid:kinsus_compare['sources'][sid] for sid in kinsus_compare['required']}}
+        except (KeyError,TypeError,ValueError,AssertionError,StopIteration):raise fail() from None
     # Annual period rows can cite an interim filing solely for its prior
     # December 31 balance sheet comparison. Do not extend income-statement periods.
     annual_equity={};q4_full_proofs={}
@@ -374,4 +407,5 @@ def prepare_generic_citations(context,root,*,epc_broker_root=None):
                     ids=claims[cid]["sourceIds"]
                     if set(ids).issubset(proof):author_evidence[cid]={sid:proof[sid] for sid in ids}
         epc_extra={"_isolatedFinancialEvidence":lk_financial_scope,"_isolatedClaimEvidence":author_evidence,"_epcAuthorScopeHash":epc_author["proofHash"],"_epcPipelineScopeHash":epc_pipeline.get("proofHash"),"_epcMarketScopeHash":sha(canonical(epc_market))}
-    return {**context,**epc_extra,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
+    if kinsus_compare and epc_v11:raise fail()
+    return {**context,**epc_extra,'sourceEvidence':selected,'_privateReferenceReviewBound':True,'_isolatedCheckEvidence':isolated_checks,'_isolatedAnnualEquityEvidence':annual_equity,'_isolatedActerQ4FullEvidence':q4_full_proofs,'_isolatedMonthlyClaimEvidence':monthly_claim_evidence,**({'_kinsusMonthlyComparisonEvidence':kinsus_compare,'_isolatedClaimEvidence':{kinsus_compare['claimId']:kinsus_compare['sources']}} if kinsus_compare else {}),**({'_isolatedHeadlineCollectionEvidence':collection_evidence} if collection_evidence else {})}
