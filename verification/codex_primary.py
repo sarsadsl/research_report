@@ -170,6 +170,12 @@ def run_public_codex_primary(slug, *, root=".", model=CODEX_MODEL, evidence_dir=
     if not isinstance(slug,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",slug):
         return 1, {"status":"BLOCKED","reason":"Invalid report slug","modelInvoked":False}
     try:
+        candidate_schema=json.loads((path/"research"/slug/"research-package.json").read_bytes()).get("schemaVersion")
+    except (OSError,ValueError,TypeError,AttributeError):candidate_schema=None
+    if candidate_schema=="1.1.0":
+        from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
+        return 1,{"status":"BLOCKED","reason":"EPC_PRIMARY_FEATURE_OFF" if not EPC_FORMAL_RELEASE_ENABLED else "EPC_PRIMARY_TRUSTED_PRODUCTION_CONTROLLER_NOT_ACTIVATED","modelInvoked":False}
+    try:
         check = subprocess.run(["node","--input-type=module","-e",guard,str(path/"research"/slug/"research-package.json"), str(path/"public/research/reports"/(slug+".html"))],
                                cwd=path,capture_output=True,timeout=30)
     except (OSError,subprocess.TimeoutExpired):
@@ -247,6 +253,12 @@ def revalidate_final_review(slug,*,root,review_path,evidence_dir=None):
     """
     path=Path(root).resolve()
     private=path/".research-verification"/slug
+    if isinstance(slug,str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",slug):
+        try:version=json.loads((path/"research"/slug/"research-package.json").read_bytes()).get("schemaVersion")
+        except (OSError,ValueError,TypeError,AttributeError):version=None
+        if version=="1.1.0":
+            from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
+            raise ValueError("EPC_SIGNER_REPLAY_FEATURE_OFF" if not EPC_FORMAL_RELEASE_ENABLED else "EPC_SIGNER_REPLAY_TRUSTED_CONTROLLER_NOT_ACTIVATED")
     review=Path(review_path)
     if not review.is_absolute(): review=path/review
     if not review.is_relative_to(private) or review.resolve()!=review or not review.is_file():

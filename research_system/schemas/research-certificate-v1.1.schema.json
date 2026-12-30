@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research verification certificate v1.1 EPC (staged, not activation)",
+  "description": "Only public hash bindings; schema alone never authorizes signing/publication. The existing exact signer, authenticated model review, source replay, and site/D1 gates remain mandatory.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1.0"
+    },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "keyId": {
+      "type": "string",
+      "pattern": "^ed25519-[0-9a-f]{16}$"
+    },
+    "payloadHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "1.1.0"
+        },
+        "packageSchemaVersion": {
+          "const": "1.1.0"
+        },
+        "policyVersion": {
+          "const": "1.1.0-epc-formal"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "PASS_WITH_P2"
+          ]
+        },
+        "deterministicStatus": {
+          "const": "PASS"
+        },
+        "modelInvoked": {
+          "const": true
+        },
+        "model": {
+          "const": "gpt-6-luna"
+        },
+        "reviewProvider": {
+          "const": "codex-primary"
+        },
+        "assuranceLevel": {
+          "const": "internal-primary-review"
+        },
+        "fallbackReason": {
+          "const": ""
+        },
+        "agyVersion": {
+          "const": ""
+        },
+        "reviewerVersion": {
+          "type": "string",
+          "pattern": "^codex(?:-cli)? [0-9][a-zA-Z0-9.+-]*$"
+        },
+        "reviewedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "packageVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asOfDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "packageHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifestHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profileHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sourceHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reportHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policyHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verifierCodeHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidenceHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recomputeHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "checksHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reviewRecordHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "promptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "responseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "findingCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "P0": {
+              "const": 0
+            },
+            "P1": {
+              "const": 0
+            },
+            "P2": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "P3": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "epcBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "epcSourceReceiptHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "epcScopeHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "epcUnitPlanHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "extractorCodeManifestHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "sourceContextHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "configuredProfileHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "routeTelemetryHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "epcExtensionHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "completedBatches": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "epcUnitCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "epcReferenceCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reviewReasoningEffort": {
+              "const": "max"
+            },
+            "reviewRoutePolicy": {
+              "const": "research-routing-pilot-v1"
+            },
+            "requestedServiceTier": {
+              "const": "priority"
+            },
+            "observedServiceTier": {
+              "enum": [
+                null,
+                "priority"
+              ]
+            }
+          },
+          "required": [
+            "epcSourceReceiptHash",
+            "epcScopeHash",
+            "epcUnitPlanHash",
+            "extractorCodeManifestHash",
+            "sourceContextHash",
+            "configuredProfileHash",
+            "routeTelemetryHash",
+            "epcExtensionHash",
+            "completedBatches",
+            "epcUnitCount",
+            "epcReferenceCount",
+            "reviewReasoningEffort",
+            "reviewRoutePolicy",
+            "requestedServiceTier",
+            "observedServiceTier"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "packageSchemaVersion",
+        "policyVersion",
+        "slug",
+        "status",
+        "deterministicStatus",
+        "modelInvoked",
+        "model",
+        "reviewProvider",
+        "assuranceLevel",
+        "fallbackReason",
+        "agyVersion",
+        "reviewerVersion",
+        "reviewedAtUtc",
+        "packageVersion",
+        "reportVersion",
+        "asOfDate",
+        "packageHash",
+        "manifestHash",
+        "profileHash",
+        "sourceHash",
+        "reportHash",
+        "policyHash",
+        "verifierCodeHash",
+        "evidenceHash",
+        "recomputeHash",
+        "checksHash",
+        "reviewRecordHash",
+        "promptSha256",
+        "responseSha256",
+        "findingCounts",
+        "epcBinding"
+      ]
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{86}==$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "algorithm",
+    "keyId",
+    "payloadHash",
+    "payload",
+    "signature"
+  ]
+}

@@ -40,7 +40,17 @@ for(const slug of slugs){
     if(requested.length) throw new Error("Report is withdrawn: "+slug);
     continue;
   }
-  if(signedSlugs.has(slug)){written++;console.log(`Preserved signed report ${slug}`);continue;}
+  if(signedSlugs.has(slug)){
+    const candidate=JSON.parse(await readFile(join(root,"research",slug,"research-package.json"),"utf8"));
+    if(candidate.schemaVersion==="1.1.0"){
+      const {EPC_CERTIFICATE_ACTIVATION}=await import("./epc-certificate.mjs");
+      if(!EPC_CERTIFICATE_ACTIVATION)throw new Error(slug+": non-v1 formal materialization is disabled");
+      const {runVerifyCommand}=await import("./research-certificate.mjs");
+      const checked=await runVerifyCommand({root,slug,env:process.env,stdout:null});
+      if(checked?.ok!==true||checked.certificate?.schemaVersion!=="1.1.0")throw new Error("EPC signed HTML preservation requires exact versioned certificate");
+    }
+    written++;console.log("Preserved signed report "+slug);continue;
+  }
   const directory=join(root,"research",slug);
   let pkg,profiles;
   try{
@@ -50,6 +60,7 @@ for(const slug of slugs){
     ]);
   }catch(error){if(requested.length)throw error;continue;}
   if(pkg.company?.slug!==slug)throw new Error(`${slug}: package/company slug mismatch`);
+  if(pkg.schemaVersion!=="1.0.0")throw new Error(`${slug}: non-v1 formal materialization is disabled; use the explicit private EPC preview entrypoint`);
   validateReportProfiles(profiles);
   for(const [profileName,profile] of Object.entries(profiles.profiles)){
     const html=profile.kind==="baseline"

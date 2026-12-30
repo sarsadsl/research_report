@@ -199,3 +199,20 @@ export const researchRuns = sqliteTable("research_runs", {
   uniqueIndex("research_runs_company_package_uq").on(t.companyId, t.packageHash),
   index("research_runs_company_version_idx").on(t.companyId, t.researchVersion, t.importedAt),
 ]);
+
+/** Additive V1.1 proposal. Existing V1 repository queries never touch these
+ * tables while the separately gated EPC reader and remote migration are off. */
+export const researchPackageExtensions = sqliteTable("research_package_extensions", {
+  runId: text("run_id").primaryKey().references(() => researchRuns.id, { onDelete: "cascade" }),
+  schemaVersion: text("schema_version").notNull(),
+  packageHash: text("package_hash").notNull(),
+  epcJson: text("epc_json").notNull(),
+});
+export const researchEpcPublications = sqliteTable("research_package_extension_publications", {
+  runId: text("run_id").primaryKey().references(() => researchPackageExtensions.runId, { onDelete: "restrict" }),
+  reportId: text("report_id").notNull().unique().references(() => researchReports.id, { onDelete: "restrict" }),
+  packageHash: text("package_hash").notNull(),
+  reportHash: text("report_hash").notNull(),
+  extensionHash: text("extension_hash").notNull(),
+  certificatePayloadHash: text("certificate_payload_hash").notNull(),
+});

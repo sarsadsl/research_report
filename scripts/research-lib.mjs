@@ -2,6 +2,7 @@ import {micronDetails} from "./micron-history-precision.mjs";
 import {validateBrokerStudy} from "./broker-study-display.mjs";
 import { MICRON_ISSUER_FY27Q1 } from "./micron-issuer-precision.mjs";
 import { createHash } from "node:crypto";
+import {spawnSync} from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { verifyEpsDataset } from "./research-eps-lib.mjs";
@@ -366,6 +367,22 @@ export function validateResearch({ manifest, researchPackage, manifestSchema, pa
 
 export async function validateSlug(slug, root = process.cwd()) {
   const loaded = await loadResearch(slug, root);
+  if(loaded.researchPackage.schemaVersion==="1.1.0"){
+    const {EPC_CERTIFICATE_ACTIVATION}=await import("./epc-certificate.mjs");
+    if(!EPC_CERTIFICATE_ACTIVATION)throw new Error("EPC v1.1 formal build feature off");
+    // Full real Python v1.1 schema/domain validation, then retain existing
+    // JS manifest/reference/financial/EPS checks on the original package.
+    const proc=spawnSync(process.env.PYTHON_EXECUTABLE||"python",["-m","verification.epc_package_check",loaded.files.package],{cwd:root,encoding:"utf8",shell:false,timeout:60000});
+    if(proc.error||proc.status!==0)throw new Error("EPC strict full package validation failed: "+(proc.stdout||""));
+    const strict=JSON.parse(proc.stdout);if(strict.ok!==true||strict.errors?.length)throw new Error("EPC strict full schema validation failed");
+    const pkg=loaded.researchPackage,errors=[];
+    validateJsonSchema(loaded.manifest,loaded.manifestSchema,loaded.manifestSchema,"$manifest",errors);
+    validateReferences(pkg,errors);validateDomain(loaded.manifest,pkg,errors);
+    const epsVerification=verifyEpsDataset({records:pkg.actuals,sources:pkg.sources,company:pkg.company});for(const error of epsVerification.errors)errors.push("EPS verification: "+error);
+    for(const check of epsVerification.checks)if(check.status==="FAIL")for(const error of check.errors)errors.push("actuals."+check.id+".epsCalculation: "+error);
+    const result={ok:errors.length===0,errors,epsVerification,packageHash:sha256(pkg),manifestHash:sha256(loaded.manifest),counts:{...Object.fromEntries([...COLLECTIONS,"sections","sources","claims"].map(key=>[key,pkg[key]?.length??0])),earningsQuality:pkg.earningsQuality?1:0}};
+    return {...loaded,result};
+  }
   return { ...loaded, result: validateResearch(loaded) };
 }
 

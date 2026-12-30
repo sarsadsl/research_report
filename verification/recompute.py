@@ -552,6 +552,35 @@ def recompute_monthly_revenue_checks(
 
         expected_q_rev = sum(converted_months)
         abs_diff = abs(float(act_rev) - expected_q_rev)
+        if pkg.get("schemaVersion")=="1.1.0":
+            # EPC versioned policy: user-approved inclusive 1% relative to the
+            # same-quarter official statutory figure, never overwrite either source.
+            source_map={x.get("id"):x for x in pkg.get("sources",[]) if isinstance(x,dict)}
+            official_derived_quarter=False
+            if q==4 and act.get("evidenceClass")=="research_inference":
+                # Q4 revenue may be FY less 9M (not a separately disclosed quarter).
+                # Prove the exact arithmetic against separately official FY and Q1/Q2/Q3
+                # figures of the same fiscal year/currency/scale and explicit source basis.
+                claims={c.get("id"):c for c in pkg.get("claims",[]) if isinstance(c,dict)}
+                bridges=[claims[c] for c in act.get("claimIds",[]) if c in claims and "bridge" in c and "\u5168\u5e74" in claims[c].get("method","") and "9M" in claims[c].get("method","") and "\u540c\u53e3\u5f91" in claims[c].get("method","")]
+                parents=[]
+                for period in (f"{fy}FY",f"{fy}Q1",f"{fy}Q2",f"{fy}Q3"):
+                    matches=[r for r in actuals_list if isinstance(r,dict) and r.get("period")==period and r.get("currency")==act_curr and r.get("evidenceClass")=="official"]
+                    if len(matches)!=1:break
+                    parents.append(matches[0])
+                if len(bridges)==1 and set(act.get("sourceIds",[])).issubset(bridges[0].get("sourceIds",[])) and len(act.get("sourceIds",[]))>=2 and len(parents)==4:
+                    values=[_convert_scale(float(r["revenue"]),str(r.get("scale") or "unit"),act_scale) if _is_finite_number(r.get("revenue")) else None for r in parents]
+                    parent_sids=_extract_source_ids(*parents)
+                    official_derived_quarter=(all(v is not None for v in values) and abs(values[0]-sum(values[1:])-float(act_rev))<=1e-6 and bool(parent_sids) and all(source_map.get(sid,{}).get("evidenceClass")=="official" for sid in parent_sids))
+                    if official_derived_quarter:sids=sorted(set(sids)|set(parent_sids))
+            same_basis=(act.get("period")==f"{fy}Q{q}" and act_curr=="TWD" and (act.get("evidenceClass")=="official" or official_derived_quarter) and all(m.get("currency")==act_curr and m.get("evidenceClass")=="official" for m in month_items) and bool(sids) and all(source_map.get(sid,{}).get("evidenceClass")=="official" for sid in sids))
+            pct_diff=(abs_diff/abs(float(act_rev))*100.0) if float(act_rev)!=0 else (0.0 if abs_diff==0 else None)
+            if not same_basis or pct_diff is None or pct_diff>1.0+1e-9:
+                status="BLOCKED";msg=f"{fy}Q{q}: official monthly sum {expected_q_rev:.3f}, statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f}, relative to statutory figure {pct_diff if pct_diff is not None else 'undefined'}%; same-basis confirmation or inclusive 1% tolerance not satisfied. Preserve both values."
+            else:
+                status,msg=_finalize_pass_or_not_verified(sids,evidence_availability,f"{fy}Q{q}: official monthly sum {expected_q_rev:.3f}, statutory quarter {float(act_rev):.3f}, difference {abs_diff:.3f} ({pct_diff:.4f}% of statutory quarter), within inclusive 1%; preserve and disclose both values, no adjustment or unexplained cause inferred.")
+            checks.append(_build_check(check_id=f"quarterly_revenue.reconciliation.{act_id}",category="quarterly_revenue_reconciliation",file_path=file_path,json_pointer=act_ptr,expected=expected_q_rev,actual=float(act_rev),diff=pct_diff,tolerance=1.0,status=status,message=msg,source_ids=sids,node_for_hash=act))
+            continue
         pct_diff = (abs_diff / abs(expected_q_rev)) * 100.0
         allowed_abs = max(bridge_abs_tol, abs(expected_q_rev) * (mom_yoy_tol / 100.0))
 

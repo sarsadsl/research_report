@@ -1051,6 +1051,8 @@ def split_review_context_into_batches(
         # Measure the same complete payload that will be sent, including
         # canonical table/source anchors. Otherwise a merge can fit the
         # provisional prompt but exceed the actual hard limit.
+        if pkg.get("schemaVersion")=="1.1.0" and payload.get("batch",{}).get("scope",{}).get("kind")=="report-section-metadata":
+            return payload
         if not couple_claims_to_sources or not payload.get("reportSections"):
             return payload
         out = dict(payload)
@@ -1169,6 +1171,16 @@ def split_review_context_into_batches(
         """將單一集合或列表切分為可放進單批上限的子單元；若單一元素仍超大則阻擋。"""
         if isinstance(value, list) and row_origins is None:
             row_origins = tuple(range(len(value)))
+        if (pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources and data_key=="claims" and isinstance(value,list) and len(value)>1 and any("-epc-author-" in str(c.get("id","")) for c in value if isinstance(c,Mapping))):
+            # Author narrative claims must carry their own physical page/issuer row scope.
+            units=[];normal=[];origins=[]
+            def flush_normal():
+                if normal:units.extend(_split_large_list_or_value(unit_kind,name+".legacy",data_key,list(normal),extra_scope,linked_sections,row_origins=tuple(origins)));normal.clear();origins.clear()
+            for row,origin in zip(value,row_origins):
+                if isinstance(row,Mapping) and "-epc-author-" in str(row.get("id","")):
+                    flush_normal();units.extend(_split_large_list_or_value(unit_kind,f"{name}.author[{origin}]",data_key,[row],extra_scope,linked_sections,row_origins=(origin,)))
+                else:normal.append(row);origins.append(origin)
+            flush_normal();return units
 
         def retain_origins(unit: dict[str, Any]) -> dict[str, Any]:
             # Internal transport provenance. Equal authored rows retain distinct indices;
@@ -1411,6 +1423,12 @@ def split_review_context_into_batches(
         sec_id = str(sec.get("id") or sec.get("sectionId")).strip()
         if sec_id in linked_ids:
             continue
+        if pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources:
+            refs=sec.get("payloadRefs") or []
+            if refs and all(ref in package_collection_keys for ref in refs):
+                ids=_referenced_source_ids(sec,set(all_source_ids))
+                work_units.append({"scope":{"kind":"report-section-metadata","sectionIds":[sec_id],"collections":[],"sourceIds":ids,"unitName":"section."+sec_id},"deterministicChecks":{},"packageSlice":{},"reportSections":[{**sec,"reviewScopeNote":"Section identity/title and canonical payload references only; original numerical data and sources remain covered in their separate full data/claim/source scopes."}],"sourceEvidence":[]})
+                continue
         work_units.extend(
             _split_large_list_or_value(
                 "report-section",
@@ -1535,6 +1553,11 @@ def split_review_context_into_batches(
         if not merged_groups:
             merged_groups.append(unit)
             continue
+        if pkg.get("schemaVersion")=="1.1.0" and couple_claims_to_sources:
+            def has_author_claim(u):return any("-epc-author-" in str(c.get("id","")) for c in u.get("packageSlice",{}).get("claims",[]) if isinstance(c,Mapping))
+            if has_author_claim(unit) or has_author_claim(merged_groups[-1]):merged_groups.append(unit);continue
+        if pkg.get("schemaVersion")=="1.1.0" and (unit["scope"].get("kind")=="report-section-metadata" or merged_groups[-1]["scope"].get("kind")=="report-section-metadata"):
+            merged_groups.append(unit);continue
         # Unequal nested slices cannot be overwritten by a later period/L2 slice.
         shared = set(merged_groups[-1]["packageSlice"]) & set(unit["packageSlice"])
         if any(isinstance(merged_groups[-1]["packageSlice"][key], Mapping)
@@ -1554,8 +1577,8 @@ def split_review_context_into_batches(
             **{key: value for key, value in candidate_merged.items() if not key.startswith("_")},
         }
         measured=test_payload
-        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText')):
-            # Formal HTML may add section text; reserve the actual headline
+        if couple_claims_to_sources and (review_context.get('fullReport') or review_context.get('reportText') or pkg.get('schemaVersion') == '1.1.0'):
+            # Formal HTML or explicitly versioned EPC planning may add section text; reserve the actual headline
             # evidence during packing, preserving prior canonical-only plans.
             bound=review_context.get('_isolatedHeadlineCollectionEvidence',{})
             fixed={}
@@ -1693,7 +1716,7 @@ def split_review_context_into_batches(
             raise GeminiReviewError(
                 f"批次 {batch_id} 長度 {len(prompt_str)} 超過上限 {max_prompt_chars} 字元。",
                 code="BATCH_PROMPT_TOO_LONG",
-                details={"batchId": batch_id, "length": len(prompt_str), "maxPromptChars": max_prompt_chars},
+                details={"batchId": batch_id, "length": len(prompt_str), "maxPromptChars": max_prompt_chars, **({"scope":payload["batch"]["scope"]} if pkg.get("schemaVersion")=="1.1.0" else {})},
             )
         covered_sections.update(grp["scope"].get("sectionIds", []))
         covered_collections.update(grp["scope"].get("collections", []))
@@ -1721,6 +1744,9 @@ def split_review_context_into_batches(
         for spec in batch_specs
         for check in spec.context_payload["deterministicChecks"].get("checks", [])
     ]
+    if pkg.get("schemaVersion")=="1.1.0":
+        raw_covered={str(e.get("id") or e.get("sourceId")) for spec in batch_specs for e in spec.context_payload.get("sourceEvidence",[]) if e.get("excerpt") and e.get("available") is True}
+        if raw_covered!=set(all_source_ids):raise GeminiReviewError("V1.1 raw evidence coverage incomplete",code="BATCH_COVERAGE_INCOMPLETE")
     if missing_secs or missing_cols or missing_srcs or covered_checks != check_rows:
         raise GeminiReviewError(
             "拆分批次後發生範圍遺漏，拒絕省略任何章節或來源。",

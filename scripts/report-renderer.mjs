@@ -1,3 +1,4 @@
+import {sha256} from "./research-lib.mjs";
 import {renderBrokerStudyCharts} from "./broker-study-display.mjs";
 import {
   ChapterNavigation,
@@ -501,13 +502,14 @@ export const ACTER_CROSS_TABLE_DISCLOSURE_NOTE='【跨表差異揭露】2025年�
 export function officialCrossTableDisclosure(company,source){return company.slug==="acter-5536" && source.evidenceClass==="official" && ["acter-2025fy","acter-5536-acter-2025fy"].includes(source.id) && source.url==="https://www.acter.com.tw/investors/financial-report/report/download/pg2/%E8%81%96%E6%9A%89114Q4%E5%90%88%E4%BD%B5%E8%B2%A1%E5%A0%B1-FINAL.pdf" && typeof source.notes==="string" && source.notes.includes("bb896160e9f72349b9e03b4b5d44291d198ed87ee5fc60503acec0d2812ad036") && source.notes.slice(source.notes.indexOf("【跨表差異揭露】"))===ACTER_CROSS_TABLE_DISCLOSURE_NOTE ? ACTER_CROSS_TABLE_DISCLOSURE_NOTE : "";}
 
 function sourcePage(vm){
+  const directorySources=vm.schemaVersion==="1.1.0"&&Array.isArray(vm.epcSourceDirectoryIds)?vm.sources.filter(x=>vm.epcSourceDirectoryIds.includes(x.id)):vm.sources;
   const counts=Object.fromEntries(Object.keys(evidence).map(key=>[key,vm.sources.filter(source=>source.evidenceClass===key).length]));
-  const monthSources=vm.sources.filter(source=>source.evidenceClass==="official"&&/^https:\/\/mopsov\.twse\.com\.tw\/nas\/t21\/(?:sii|otc)\/t21sc03_/.test(source.url??"")&&source.coveredPeriods?.length===1&&/^\d{4}-\d{2}$/.test(source.coveredPeriods[0]));
+  const monthSources=directorySources.filter(source=>source.evidenceClass==="official"&&/^https:\/\/mopsov\.twse\.com\.tw\/nas\/t21\/(?:sii|otc)\/t21sc03_/.test(source.url??"")&&source.coveredPeriods?.length===1&&/^\d{4}-\d{2}$/.test(source.coveredPeriods[0]));
   const monthIds=new Set(monthSources.map(x=>x.id));
   const monthYears=[...new Set(monthSources.map(x=>x.coveredPeriods[0].slice(0,4)))].sort();
   const monthCards=monthYears.map(year=>{const group=monthSources.filter(x=>x.coveredPeriods[0].startsWith(year));return `<article class="source-record"><b>月</b><div><strong>公開資訊觀測站｜${year} 月營收（${group.length} 份）</strong><small>${group.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.coveredPeriods[0].slice(5))}月</a>`).join(" · ")}</small></div></article>`}).join("");
   const sourceDisclosure=source=>officialCrossTableDisclosure(vm.company,source);
-  const sourceCards=vm.sources.filter(source=>!monthIds.has(source.id)).map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?(sourceDisclosure(source)?`<p class="source-cross-table-disclosure">${esc(sourceDisclosure(source))}</p>`:""):`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
+  const sourceCards=directorySources.filter(source=>!monthIds.has(source.id)).map((source,index)=>`<article class="source-record"><b>${String(index+1).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)}｜${esc(source.title)}</strong>${vm.sources.length>12?(sourceDisclosure(source)?`<p class="source-cross-table-disclosure">${esc(sourceDisclosure(source))}</p>`:""):`<p>${esc(source.notes??"用於本報告的研究佐證。")}</p>`}<small>${esc(source.publishedDate??source.accessedDate??"日期未標示")} · 信心 ${esc(source.confidence)}</small></div></article>`).join("");
   const legend=Object.entries(evidence).map(([key,label])=>`<article class="method-row ${key}"><div><b>${SourceLabel(key)} ${esc(label)}</b><span>${counts[key]??0} 筆來源</span></div><p>${key==="official"?"公司或主管機關直接揭露":key==="third_party_fact"?"可由公開資料交叉核對":key==="market_consensus"?"市場模型或共識，非公司承諾":"依公開資料推導並明確標示"}</p></article>`).join("");
   const evidencePriorities=vm.dashboard.verificationChain.slice(0,3);
   return `<div class="source-page">
@@ -1111,3 +1113,126 @@ export function renderGeneratedReport(vm){
 }
 
 const zoomControlsMarkup='<div class="zoom"><button type="button" data-z="fit" class="fit-button active" aria-pressed="true" aria-label="縮放至適合大小">FIT</button><label class="zoom-label" for="zoom-range">ZOOM</label><input id="zoom-range" class="zoom-range" type="range" min="50" max="150" step="1" value="100" aria-label="報告縮放比例" aria-valuetext="FIT"><output id="zoom-value" class="zoom-value" for="zoom-range" aria-live="polite">FIT</output></div>';
+
+// Versioned EPC draft renderer. This is never a signing or publication authority.
+const epcScope={consolidated_company:"合併公司",goods_inventory_only:"商品存貨銷售（非工程）",issuer_engineering_order_pipeline:"公司自結工程訂單"};
+const epcMissing=x=>x?.status==="not_disclosed"?"未揭露":x?.status==="not_applicable"?"不適用":"尚無可核實資料";
+function epcAmount(x,scale){
+ if(x?.value===null||x?.value===undefined)return epcMissing(x);
+ const value=Number(x.value)/(scale==="thousand"?100000:100);
+ return value.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:Math.abs(value)<.01?5:2})+" 億元";
+}
+const epcRate=x=>x?.value===null||x?.value===undefined?epcMissing(x):Number(x.value).toFixed(2)+"%";
+const epcTimes=x=>x?.value===null||x?.value===undefined?epcMissing(x):Number(x.value).toFixed(2)+" 次";
+const epcPeriod=x=>x.startDate+" 至 "+x.endDate;
+function epcSourceRefs(vm,records){
+ const list=new Map();for(const v of records)for(const r of v?.sourceRefs??[]){const s=vm.sourceMap[r.sourceId];if(!s)throw new Error("Unknown EPC source");list.set(r.sourceId+":"+r.pdfPage,s.title+" PDF p."+r.pdfPage)}
+ return list.size?"<p class='fineprint'>官方來源："+[...list.values()].map(esc).join("；")+"</p>":"";
+}
+function epcStructuredPages(vm){
+ const m=vm.epcContractRealization;
+ const page=(id,title,content)=>({section:standardSection(id,title,["epcContractRealization"],false),content});
+ const cells=arr=>"<tr>"+arr.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>";
+ const periodRows=m.financialPeriods.map(r=>cells([epcPeriod(r.period),epcScope[r.scopeId]??r.scopeId,
+   epcAmount(r.opening.contractLiabilityTotal,r.scale),epcAmount(r.closing.contractLiabilityTotal,r.scale),
+   epcAmount(r.closing.contractLiabilityCurrent,r.scale),epcAmount(r.closing.contractLiabilityNoncurrent,r.scale),epcAmount(r.closing.contractAssetTotal,r.scale),epcAmount(r.closing.netContractLiability,r.scale)]));
+ const cashRows=m.financialPeriods.map(r=>cells([epcPeriod(r.period),epcAmount(r.flows.recognizedRevenue,r.scale),epcAmount(r.flows.operatingCashFlowNet,r.scale),epcAmount(r.flows.customerCashReceipts,r.scale),epcRate(r.derived.ocfToRevenuePct),epcRate(r.derived.liabilityYoYPct),epcRate(r.derived.liabilityQoQPct),epcTimes(r.derived.receivablesTurnoverTimes)]));
+ const balanceSources=m.financialPeriods.flatMap(r=>[r.opening.contractLiabilityTotal,r.closing.contractLiabilityTotal,r.closing.contractLiabilityCurrent,r.closing.contractLiabilityNoncurrent,r.closing.contractAssetTotal,r.flows.operatingCashFlowNet]);
+ const receivables=m.financialPeriods.map(r=>cells([epcPeriod(r.period),epcAmount(r.closing.tradeReceivablesNet,r.scale),epcAmount(r.closing.notesReceivableNet,r.scale),epcAmount(r.closing.relatedTradeReceivablesNet,r.scale),epcTimes(r.derived.receivablesTurnoverTimes)]));
+ const receivableSources=m.financialPeriods.flatMap(r=>[r.closing.tradeReceivablesNet,r.closing.notesReceivableNet,r.closing.relatedTradeReceivablesNet]);
+ const recognition=m.financialPeriods.flatMap(r=>r.recognitionCohorts.map(v=>({r,v})));
+ const cohortRows=recognition.map(({r,v})=>cells([epcPeriod(v.recognitionPeriod),epcScope[v.scopeId]??v.scopeId,v.openingDate,epcAmount(v.openingContractLiability,r.scale),epcAmount(v.recognizedRevenueFromOpening,r.scale),epcRate(v.realizationRatePct)]));
+ const cohortSources=recognition.flatMap(({v})=>[v.openingContractLiability,v.recognizedRevenueFromOpening]);
+ const pages=[
+ page("epc-balance-structured","工程履約｜合約負債、合約資產與現金",
+  "<p class='fineprint'>合約負債、應收、實際營收及現金回收為不同口徑。合約負債不代表保證收款；未揭露不是零。</p>"+
+  module("EPC POSITION","開期、期末合約負債與合約資產",table(["財報期間","範圍","期初負債","期末負債","期末流動","期末非流動","期末合約資產","淨合約負債"],periodRows.join("")),"wide")+
+  module("EPC CASH","營收與營業現金流分列",table(["財報期間","本期營收","營業現金流","客戶實際收款","OCF/營收","負債YoY","負債QoQ","應收周轉"],cashRows.join("")),"wide")+epcSourceRefs(vm,balanceSources)),
+ page("epc-cohort-structured","工程履約｜期初合約負債實際轉列營收",
+  "<p class='fineprint'>兌現率＝財報明列本期由期初同口徑負債認列收入 ÷ 期初餘額。不得用負債餘額差、在手訂單或總營收當作替代值；非現金回收率。</p>"+
+  module("EPC COHORT","期初負債兌現（同期間／同範圍）",table(["本期認列期間","適用範圍","期初日","期初負債","轉列本期營收","兌現率"],cohortRows.join("")),"wide")+
+  "<p>"+esc("若只揭露商品銷售合約，就不能據此推估工程或整體轉列。")+"</p>"+epcSourceRefs(vm,cohortSources)+module("EPC COLLECTION", "期末應收與收款觀察",table(["期間","應收帳款淨額","應收票據淨額","關係人應收淨額","應收周轉"],receivables.join("")),"wide")+epcSourceRefs(vm,receivableSources))
+ ];
+ const pRows=m.pipelinePeriods.map(r=>cells([epcPeriod(r.period),epcScope[r.scopeId]??r.scopeId,epcAmount(r.openingIssuerBacklog,r.scale),epcAmount(r.newSignedOrders,r.scale),epcAmount(r.closingIssuerBacklog,r.scale),epcAmount(r.openingBacklogCohort.recognizedRevenueFromOpeningBacklog,r.scale),epcRate(r.openingBacklogCohort.backlogRealizationRatePct),epcAmount(r.remainingPerformanceObligations,r.scale)]));
+ const pRefs=m.pipelinePeriods.flatMap(r=>[r.openingIssuerBacklog,r.newSignedOrders,r.closingIssuerBacklog,r.remainingPerformanceObligations]);
+ const typedPipeline=(vm.industryMetrics??[]).filter(r=>r.profileId==="cleanroom_epc"&&["new_orders","backlog"].includes(r.metricId)&&r.evidenceStatus==="official_actual");
+ const typedLabel={new_orders:"新簽訂單",backlog:"在手訂單"};
+ const typedAmount=r=>{const scales={unit:1,thousand:1e3,million:1e6,billion:1e9};if(r.unit!=="money"||!scales[r.scale])throw new Error("Unknown typed pipeline monetary basis");return num(r.value*scales[r.scale]/1e8)+" "+r.currency+" 億"};
+ const typedRows=typedPipeline.map(r=>cells([typedLabel[r.metricId],epcPeriod(r.period),typedAmount(r),r.definitionNote]));
+ pages.push(page("epc-order-structured","工程履約｜在手訂單、新簽與未履約義務",
+ "<p>公司自結在手訂單不等同合約負債或 IFRS 15 尚未履行之履約義務（RPO）。本頁皆按原始揭露區分，不能用總營收 ÷ 在手訂單推算兌現。未披露RPO年度分配時不推估。</p>"+
+ ThesisChain(["取得訂單","工程施作","依會計政策認列營收","請款與收款追蹤"])+
+ (typedRows.length?module("ISSUER PIPELINE UPDATE","公司最新工程訂單揭露",table(["指標","期間","金額","口徑與來源"],typedRows.join("")),"wide"):"")+
+ (pRows.length?module("EPC PIPELINE","公司訂單與IFRS 15 分別呈現",table(["期間","範圍","期初在手","新簽","期末在手","期初在手轉營收","訂單兌現率","IFRS15 RPO"],pRows.join("")),"wide")+epcSourceRefs(vm,pRefs):"<p>本次私有原件未取得可核實的在手訂單／新簽及 IFRS 15 RPO 時序，不補零、不估算。</p>")+
+ (m.pipelinePeriods.some(r=>r.expectedRevenueSchedule.length)?module("EPC RPO","原始公告預計認列年度",table(["期間","明列年度","金額"],m.pipelinePeriods.flatMap(r=>r.expectedRevenueSchedule.map(v=>cells([epcPeriod(r.period),String(v.year),epcAmount(v.amount,r.scale)]))).join("")),"wide"):"<p>未取得可核實的 IFRS 15 RPO 預計收入年度明細；不自行分配。</p>")));
+ return pages;
+}
+
+function epcQuarterReconciliationPages(vm){
+ const factor={unit:1,thousand:1e3,million:1e6,billion:1e9},monthly=new Map(vm.monthlyRevenue.map(r=>[`${r.year}-${r.month}`,r]));const rows=[];
+ for(const a of vm.actuals){if(!Number.isInteger(a.quarter)||a.quarter<1||a.quarter>4)continue;const months=[1,2,3].map(i=>monthly.get(`${a.fiscalYear}-${(a.quarter-1)*3+i}`));if(months.some(m=>!m))continue;if(!factor[a.scale]||months.some(m=>!factor[m.scale]||m.currency!==a.currency))throw new Error("EPC quarter/month reconciliation basis mismatch");const sum=months.reduce((total,m)=>total+m.revenue*factor[m.scale]/1e6,0),official=a.revenue*factor[a.scale]/1e6,diff=official-sum,pct=official===0?null:100*Math.abs(diff)/Math.abs(official);rows.push(`<tr data-quarter-reconciliation="${esc(a.period)}"><td>${esc(a.period+(a.evidenceClass==="research_inference"?" (FY-9M衝生)":""))}</td><td>${esc(num(sum,3))}</td><td>${esc(num(official,3))}</td><td>${esc(num(diff,3))}</td><td>${pct===null?"未定義":esc(num(pct,4))+"%"}</td><td>${pct!==null&&pct<=1+1e-9?"容許範圍":"需進一步核對"}</td></tr>`)}
+ const pages=[];for(let i=0;i<rows.length;i+=8)pages.push({section:standardSection("epc-quarter-reconciliation-"+(i/8+1),"月營收與季財報勾稽",["monthlyRevenue","actuals"],false),content:module("OFFICIAL RECONCILIATION","原始公告月營收與法定財報口徑，單位 TWD 百萬",table(["季度","三月合計","法定季報","差額","相對季報","判讀"],rows.slice(i,i+8).join("")),"wide")+"<p>差額＝法定季報減三月合計；比率以法定季報為分母。保留兩組原始公告數值，不擅自推斷差異原因，不用估算數取代。</p>"});
+ const explanations=vm.claims.filter(c=>/lk-2025q4-(?:monthly-statutory-discrepancy|jv-scope-hypothesis)$/.test(c.id));if(explanations.length)pages.push({section:standardSection("epc-reconciliation-scope-note","月營收差異｜公司揭露與可能口徑",["claims","monthlyRevenue","actuals"],false),content:module("CROSS-SOURCE DISCLOSURE","原始資料與尚未定論的差異原因",explanations.map(c=>`<article class="split"><p>${esc(c.text)}</p><small>${c.sourceIds.map(id=>{const src=vm.sourceMap[id];return `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.title)}</a>`}).join(" | ")}</small></article>`).join(""),"wide")});return pages;
+}
+function epcAuthorPages(vm,existing){
+ const groups={readerthesis:"投資論點與分析",industrydrivers:"產業驅動與訂單動能",riskitems:"風險與反證條件",catalysts:"後續可核對催化",sourceboundearningsnarrative:"財報實績與獲利解讀",valuationscenarioexplanation:"估值情境與口徑",contractliabilityrealizationnarrative:"工程履約與收款解讀"};
+ const text=existing.map(x=>x.content).join("\n");const records=vm.claims.filter(c=>c.id.includes("-epc-author-"));const pages=[];
+ for(const [key,title] of Object.entries(groups)){
+  const matching=records.filter(c=>new RegExp("-epc-author-"+key+"-\\d+$").test(c.id));
+  const remaining=matching.filter(c=>!text.includes(esc(c.text)));
+  for(let i=0;i<remaining.length;i+=3){const chunk=remaining.slice(i,i+3);const body=chunk.map(c=>{const refs=c.sourceIds.map(id=>{const src=vm.sourceMap[id];if(!src||src.evidenceClass!=="official")throw new Error("EPC author claim source not public official");return `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.title)}</a>`});return `<article data-epc-author-claim="${esc(c.id)}" class="split"><p>${esc(c.text)}</p><small>${SourceLabel(c.evidenceClass)} ${refs.join(" ; ")}</small></article>`}).join("");pages.push({section:standardSection("epc-author-analysis-"+key+"-"+(i/3+1),title,["claims"],false),content:module("RESEARCH ANALYSIS",title,body,"wide")})}
+ }
+ const final=existing.map(x=>x.content).concat(pages.map(x=>x.content)).join("\n");
+ if(records.some(c=>!final.includes(esc(c.text))))throw new Error("EPC authored claim display coverage missing");
+ return pages;
+}
+
+export const EPC_FORMAL_RENDER_ACTIVATION=false;
+export function renderEpcDraft(pkg, profileName, profile, { feature = false } = {}) {
+ if(feature!==true || pkg.schemaVersion!=="1.1.0" || pkg.report.status!=="draft" || pkg.report.visibility!=="unlisted") throw new Error("EPC v1.1 draft preview disabled or non-draft package");
+ return renderEpcVersioned(pkg,profileName,profile);
+}
+export function renderEpcFormalCandidate(pkg,profileName,profile,authorization){
+ if(!EPC_FORMAL_RENDER_ACTIVATION)throw new Error("EPC formal render feature off");
+ if(pkg.schemaVersion!=="1.1.0"||pkg.report.status!=="published"||pkg.report.visibility!=="listed"||!pkg.report.publishedAt||authorization?.slug!==pkg.company.slug||authorization.packageHash!==sha256(pkg)||authorization.reportVersion!==pkg.report.version||authorization.mode!=="FORMAL_PRIVATE_CANDIDATE_RENDER")throw new Error("EPC formal candidate render authorization mismatch");
+ const html=renderEpcVersioned(pkg,profileName,profile);
+ const payload=JSON.parse(/<script[^>]*id=["']research-report-payload["'][^>]*>([\s\S]*?)<\/script>/i.exec(html)?.[1]||"null");
+ if(!Number.isInteger(profile.epcExpectedPages)||payload.profile.expectedPages!==profile.epcExpectedPages||payload.report.status!=="published")throw new Error("EPC formal rendered page/schema identity");
+ return html;
+}
+function renderEpcVersioned(pkg, profileName, profile) {
+ if(profile.layout!=="research-standard-v2" || !pkg.epcContractRealization || !pkg.industryProfiles?.some(p=>p.profileId==="cleanroom_epc"&&p.role==="primary")) throw new Error("EPC profile required");
+ const splitActuals=Array.isArray(pkg.actuals)&&pkg.actuals.length>=19&&!pkg.dashboard.brokerStudy&&!profile.splitHistoricalActuals;
+ const draftProfile=splitActuals?{...profile,splitHistoricalActuals:true}:profile;
+ const vm=buildReportViewModel(pkg,profileName,draftProfile);
+ vm.schemaVersion=pkg.schemaVersion;
+ vm.epcContractRealization=pkg.epcContractRealization;
+ for(const key of ["industryProfiles","industryMetrics","segmentGroups","estimateCohorts","priceSnapshots","valuationReferences","reportCoverage","sectionEligibility","publicFindings","brokerCoveragePublic","sourcePrivacy"])vm[key]=pkg[key];
+ const isMonthly=s=>/\/t21sc03_/.test(s.url??"")&&s.coveredPeriods?.length===1&&/^\d{4}-\d{2}$/.test(s.coveredPeriods[0]);
+ const months=vm.sources.filter(isMonthly),otherSources=vm.sources.filter(s=>!isMonthly(s));
+ const directoryHead=otherSources.slice(0,6),directoryTail=otherSources.slice(6);
+ vm.epcSourceDirectoryIds=[...months,...directoryHead].map(s=>s.id);
+ const legacy=standardPages(vm);
+ const scenarioYear=vm.dashboard?.brokerEpsSensitivity?.year;
+ if(Number.isInteger(scenarioYear)){for(const page of legacy){page.content=page.content.replace(/(<table class="research-table broker-eps-sensitivity"><thead><tr><th>)EPS \u60c5\u5883(<\/th>)/g,`$1${scenarioYear}F EPS \u60c5\u5883$2`)}}
+ if(profile.expectedPages!==undefined&&legacy.length!==profile.expectedPages+(splitActuals?1:0))throw new Error(`Legacy base page count mismatch: ${legacy.length} expected ${profile.expectedPages+(splitActuals?1:0)}`);
+ const priceRows=(vm.priceSnapshots??[]).map(r=>"<tr><td>"+esc(r.tradeDate)+"</td><td>"+esc(num(r.price))+" "+esc(r.currency)+"</td><td>"+esc(r.priceBasis==="official_close"?"官方收盤":r.priceBasis)+"</td></tr>");
+ // Preserve full thesis but move metrics/navigation to their own readable pages.
+ legacy[0].content=`<div class="company-identity"><div><em>COMPANY DOSSIER</em><h2>${esc(vm.company.ticker)} ${esc(vm.company.name)}</h2><p>${esc(vm.company.industry)}</p></div><dl><div><dt>Research date</dt><dd>${esc(vm.asOfDate)}</dd></div><div><dt>Version</dt><dd>${esc(vm.report.version)}</dd></div></dl></div>${renderers.summary(vm)}`;
+ legacy.splice(1,0,{section:standardSection("epc-key-metrics","關鍵財務座標與行情",["actuals","priceSnapshots"],false),content:renderers["kpi-grid"](vm)+(priceRows.length?module("MARKET SNAPSHOT","官方收盤行情參考",table(["交易日","股價","口徑"],priceRows.join("")),"wide"):"")});
+ const riskIndex=legacy.findIndex(x=>x.section.id==="standard-risks"||x.section.title==="催化劑與風險矩陣");
+ if(riskIndex>=0){const riskPages=[];for(const [label,items,tone] of [["催化劑",vm.catalysts,"good"],["風險與反證",vm.risks,"bad"]]){for(let j=0;j<items.length;j+=3){const rows=items.slice(j,j+3).map(r=>`<article class="split ${tone}"><b>${esc(r.title)}</b><p>${esc(r.notes??r.impact)}</p><small>影響 ${esc(r.impact)} | ${esc(r.status)}${r.probability?" | 機率 "+esc(r.probability):""}</small></article>`).join("");riskPages.push({section:standardSection("epc-risk-"+tone+"-"+(j/3+1),label,[tone==="good"?"catalysts":"risks"],false),content:rows})}}
+ riskPages.push({section:standardSection("epc-risk-boundary","方針與判讀邊界",["thesis"],false),content:module("CURRENT VIEW","目前研究觀點",`<p>${esc(vm.dashboard.currentThesis??vm.dashboard.currentView)}</p><p>${esc(vm.dashboard.currentView)}</p><p>${esc(vm.dashboard.estimateNote)}</p>`,"wide")});legacy.splice(riskIndex,1,...riskPages)}
+ const conclusionIndex=legacy.findIndex(x=>x.section.id==="standard-conclusion"||x.section.title==="研究結論");
+ if(conclusionIndex>=0){const counts={green:0,yellow:0,red:0};vm.ranking.forEach(r=>{if(r.status in counts)counts[r.status]++});const claimRows=vm.claims.slice(0,4);const conclusionPages=[{section:standardSection("epc-conclusion-summary","研究結論",["thesis","signalSnapshots"],false),content:module("DECISION","核心結論",`<p>${esc(vm.dashboard.conclusion)}</p><p>${esc(vm.thesis.summary)}</p>`,"wide")+metrics([metric("支持訊號",counts.green),metric("待確認",counts.yellow),metric("風險訊號",counts.red)])}, {section:standardSection("epc-conclusion-evidence","支持結論的證據",["claims"],false),content:module("EVIDENCE","支持判讀",bullets(claimRows.map(c=>c.text)),"wide")}];
+ for(let j=0;j<vm.dashboard.verificationChain.length;j+=4)conclusionPages.push({section:standardSection("epc-conclusion-followup-"+(j/4+1),"後續追蹤項目",["thesis"],false),content:module("TRACKING","下一次研究須核對",bullets(vm.dashboard.verificationChain.slice(j,j+4)),"wide")});legacy.splice(conclusionIndex,1,...conclusionPages)}
+ legacy.splice(legacy.length-1,0,...epcQuarterReconciliationPages(vm),...epcStructuredPages(vm));
+ legacy.splice(legacy.length-1,0,...epcAuthorPages(vm,legacy));
+ // Explicit source appendix: paginate official records without shrinking type or losing a source.
+ for(let i=0;i<directoryTail.length;i+=8){const rows=directoryTail.slice(i,i+8);const body=rows.map((source,index)=>`<article class="source-record"><b>${String(i+index+7).padStart(2,"0")}</b><div>${SourceLabel(source.evidenceClass)}<strong>${esc(source.provider)} | <a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a></strong><small>${esc(source.id)} | ${esc(source.publishedDate??source.accessedDate??"日期未揭露")} | ${esc(source.coveredPeriods.join(" / "))}</small>${officialCrossTableDisclosure(vm.company,source)?`<p>${esc(officialCrossTableDisclosure(vm.company,source))}</p>`:""}</div></article>`).join("");legacy.push({section:standardSection("epc-source-appendix-"+(i/8+1),"公開資料來源｜續頁",["sources"],false),content:`<div class="source-records">${body}</div>`})}
+ const roster=[...vm.epcSourceDirectoryIds,...directoryTail.map(s=>s.id)];if(roster.length!==vm.sources.length||new Set(roster).size!==vm.sources.length)throw new Error("EPC source directory coverage mismatch");
+ // Navigation inherits every actual rendered chapter; summary outline must match it.
+ const indexPage={section:standardSection("epc-complete-index","完整研究章節索引",["sections"],false),content:""};legacy.splice(2,0,indexPage);indexPage.content=module("RESEARCH MAP","全部章節",outlineGrid("","",legacy.map(row=>row.section.title)),"wide");
+ vm.profile={...draftProfile,expectedPages:legacy.length};
+ return shell(vm,legacy);
+}

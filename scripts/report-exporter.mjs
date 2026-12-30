@@ -73,6 +73,14 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
     readFile(join(researchDir, "report-profiles.json"), "utf8"),
   ]);
   const pkg = JSON.parse(packageText);
+  const epc=pkg.schemaVersion==="1.1.0";
+  if(pkg.schemaVersion!=="1.0.0"){
+    const {EPC_CERTIFICATE_ACTIVATION}=await import("./epc-certificate.mjs");
+    if(!epc||!EPC_CERTIFICATE_ACTIVATION)throw new Error("Non-v1 formal standalone export disabled; use the explicit private EPC preview entrypoint");
+    const {runVerifyCommand}=await import("./research-certificate.mjs");
+    const verified=await runVerifyCommand({root:rootDir,slug,env:process.env,stdout:null});
+    if(verified?.ok!==true||verified.certificate?.schemaVersion!=="1.1.0")throw new Error("EPC standalone export requires genuine versioned signed certificate");
+  }
   const manifest = JSON.parse(manifestText);
   const profiles = JSON.parse(profilesText);
 
@@ -95,8 +103,8 @@ export async function exportStandaloneReport({ rootDir = process.cwd(), slug, ma
   const sourcePath = resolve(rootDir, fullProfile.output);
   const html = await readFile(sourcePath, "utf8");
   const qc = validateStandaloneHtml(html, {
-    expectedPages: fullProfile.expectedPages,
-    sourcePages: fullProfile.sourcePages,
+    expectedPages: epc?fullProfile.epcExpectedPages:fullProfile.expectedPages,
+    sourcePages: epc?fullProfile.epcExpectedPages:fullProfile.sourcePages,
     profileName: "full-research",
     slug,
   });
