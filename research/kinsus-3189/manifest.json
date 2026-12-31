@@ -3,7 +3,7 @@
   "ticker": "3189",
   "market": "TW",
   "slug": "kinsus-3189",
-  "reportVersion": "1.1",
+  "reportVersion": "1.1.1",
   "output": {
     "dashboard": true,
     "fullReport": true,
