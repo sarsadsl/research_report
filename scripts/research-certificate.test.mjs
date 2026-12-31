@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { canonicalJson, sha256 } from "./research-lib.mjs";
-import { runReleaseCertificate } from "./research-release.mjs";
+import { runReleaseCertificate, boundedKinsusFinalReviewReplay } from "./research-release.mjs";
 import {
   CERTIFICATE_FILENAME,
   PUBLIC_KEY_ENV_VAR,
@@ -864,4 +864,56 @@ test("MU certificate timeout/nonzero fails closed; other releases keep previous 
     },
     certificateCli: () => { throw new Error("unexpected MU runner"); },
   }), { ok: true });
+});
+
+test("Kinsus release uses original signer and validator with mandatory bounded full replay", async () => {
+  const calls = [], replayCalls = [];
+  const options = { root: "root", slug: "kinsus-3189", evidenceDir: "evidence", env: {} };
+  const output = { exitCode: 0, result: { status: "PASS" } };
+  const replay = { ok: true, reviewRecordHash: "a".repeat(64), completedBatches: 149, newTransportCalls: 0 };
+  const args = ["sign", "--root", "root", "--slug", "kinsus-3189", "--review", "review.json", "--private-key", "fixture.pem", "--evidence-dir", "evidence"];
+  const r = await runReleaseCertificate("kinsus-3189", args, {
+    env: {}, normalRunner() { throw new Error("unexpected default runner"); },
+    certificateCli() { throw new Error("unexpected CLI sign route"); },
+    validatorRunner: opts => { calls.push(opts); return output; },
+    finalReviewReplay: opts => { replayCalls.push(opts); return replay; },
+    signCommand: async io => {
+      assert.equal(io.command, "sign"); assert.equal(io.slug, "kinsus-3189"); assert.equal(io.review, "review.json");
+      assert.equal(io.validatorRunner(options), output);
+      assert.equal(io.finalReviewReplay({ ...options, review: "review.json" }), replay);
+      io.stdout.write(JSON.stringify({ ok: true, command: "sign" }));
+    },
+  });
+  assert.deepEqual(r, { ok: true, command: "sign" });
+  assert.deepEqual(replayCalls, [{ ...options, review: "review.json" }]);
+  const v = await runReleaseCertificate("kinsus-3189", ["verify", "--slug", "kinsus-3189"], {
+    env: {}, validatorRunner: opts => { calls.push(opts); return output; },
+    certificateCli: async (actual, io) => { assert.deepEqual(actual, ["verify", "--slug", "kinsus-3189"]); assert.equal(io.validatorRunner(options), output); io.stdout.write('{"ok":true}'); return 0; },
+  });
+  assert.deepEqual(v, { ok: true });
+  assert.deepEqual(calls, [{ ...options, timeoutMs: 600000 }, { ...options, timeoutMs: 600000 }]);
+  await assert.rejects(runReleaseCertificate("kinsus-3189", args, { signCommand: async () => { throw new Error("ETIMEDOUT"); } }), /ETIMEDOUT/);
+  await assert.rejects(runReleaseCertificate("kinsus-3189", args.map(x => x === "kinsus-3189" ? "mu" : x), { signCommand() { throw new Error("must not sign"); } }), /scope invalid/);
+  for (const slug of ["kinsus", "kinsus-3189-other", "acter-5536"]) {
+    assert.deepEqual(await runReleaseCertificate(slug, ["verify"], {
+      normalRunner: (script, args) => { assert.equal(script, "research-certificate"); assert.deepEqual(args, ["verify"]); return '{"ok":true}'; },
+      certificateCli() { throw new Error("unexpected long runner"); },
+    }), { ok: true });
+  }
+});
+
+test("Kinsus bounded replay is exact original command with fail-closed outputs", () => {
+  const options = { root: "root", slug: "kinsus-3189", review: "review.json", evidenceDir: "evidence", env: { PATH: "test", PRIVATE_SECRET: "omit" } };
+  const valid = { ok: true, reviewRecordHash: "a".repeat(64), completedBatches: 149, newTransportCalls: 0 };
+  const ok = boundedKinsusFinalReviewReplay(options, (command, args, proc) => {
+    assert.ok(command); assert.equal(args.at(-9), "-m"); assert.deepEqual(args.slice(-8), ["verification.codex_primary", "kinsus-3189", "--root", "root", "--revalidate-review", "review.json", "--evidence-dir", "evidence"]);
+    assert.equal(proc.timeout, 600000); assert.equal(proc.maxBuffer, 1024 * 1024); assert.equal(proc.shell, false);
+    assert.deepEqual(proc.env, { PATH: "test", PYTHONIOENCODING: "utf-8" });
+    return { status: 0, stdout: JSON.stringify(valid) };
+  });
+  assert.deepEqual(ok, valid);
+  for (const result of [ { error: new Error("ETIMEDOUT"),status:null }, {status:1}, {status:0,stdout:"not json"},
+      ...[{ok:false},{reviewRecordHash:"bad"},{completedBatches:0},{completedBatches:1.5},{newTransportCalls:1}].map(x=>({status:0,stdout:JSON.stringify({...valid,...x})})) ])
+    assert.throws(() => boundedKinsusFinalReviewReplay(options, () => result), /replay/);
+  assert.throws(() => boundedKinsusFinalReviewReplay({...options,slug:"mu"}, () => { throw new Error("must not run"); }), /scope invalid/);
 });

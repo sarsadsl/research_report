@@ -9,7 +9,7 @@ import { assertSafeSlug, sha256 as canonicalHash } from "./research-lib.mjs";
 import { assertReleaseQc } from "./research-publish-lib.mjs";
 import { assertSingleRestoreTransition, withdrawalListPath } from "./ci-scope.mjs";
 import { runReportQc } from "./report-qc.mjs";
-import { defaultValidatorRunner, runCertificateCli } from "./research-certificate.mjs";
+import { defaultValidatorRunner, runCertificateCli, parseCertificateArgs, runSignCommand, resolvePythonCommand, buildValidatorEnv } from "./research-certificate.mjs";
 
 const repo = "sarsadsl/research_report";
 const production = "https://research-report.sarsadsl.workers.dev";
@@ -32,21 +32,51 @@ const node = (script, args, options) => command(process.execPath, [`scripts/${sc
 const git = (...args) => command("git", args);
 const gh = (...args) => command("gh", [...args, "-R", repo]);
 const readJson = async file => JSON.parse(await readFile(file, "utf8"));
-// Micron's 20 issuer evidence files take longer than the short default
+// Micron and Kinsus issuer evidence can take longer than the short default
 // subprocess limit. The signing and validation code stays byte-identical;
 // only the outer caller's bounded wait changes. No cached validator result.
+export function boundedKinsusFinalReviewReplay({ root, slug, review, evidenceDir, env = process.env }, processRunner = spawnSync) {
+  assertSafeSlug(slug);
+  if (slug !== "kinsus-3189") throw new Error("Kinsus bounded replay scope invalid");
+  const { command, prefixArgs } = resolvePythonCommand(env);
+  const args = [...prefixArgs, "-m", "verification.codex_primary", slug, "--root", root, "--revalidate-review", review];
+  if (evidenceDir) args.push("--evidence-dir", evidenceDir);
+  const proc = processRunner(command, args, { cwd: root, env: { ...buildValidatorEnv(env), PYTHONIOENCODING: "utf-8" },
+    encoding: "utf8", shell: false, windowsHide: true, timeout: 600_000, maxBuffer: 1024 * 1024 });
+  if (proc.error || proc.status !== 0) throw new Error("Private full exact review replay failed before signing");
+  let result;
+  try { result = JSON.parse(String(proc.stdout ?? "")); }
+  catch { throw new Error("Private full exact review replay output invalid"); }
+  if (result?.ok !== true || !/^[a-f0-9]{64}$/.test(result.reviewRecordHash ?? "") ||
+      !Number.isInteger(result.completedBatches) || result.completedBatches < 1 || result.newTransportCalls !== 0)
+    throw new Error("Private full exact review replay output invalid");
+  return result;
+}
+
 export async function runReleaseCertificate(slug, args, {
   normalRunner = node, certificateCli = runCertificateCli,
   validatorRunner = defaultValidatorRunner, env = process.env,
+  signCommand = runSignCommand, finalReviewReplay = boundedKinsusFinalReviewReplay,
 } = {}) {
-  if (slug !== "mu") return JSON.parse(normalRunner("research-certificate", args));
+  if (slug !== "mu" && slug !== "kinsus-3189") return JSON.parse(normalRunner("research-certificate", args));
   let stdout = "", stderr = "";
-  const code = await certificateCli(args, {
+  const options = {
     env: { ...env, PYTHONUTF8: "1", GH_PROMPT_DISABLED: "1", GIT_TERMINAL_PROMPT: "0" },
     stdout: { write: chunk => { stdout += String(chunk); } },
     stderr: { write: chunk => { stderr += String(chunk); } },
     validatorRunner: options => validatorRunner({ ...options, timeoutMs: 10 * 60_000 }),
-  });
+  };
+  let code;
+  if (slug === "kinsus-3189" && args[0] === "sign") {
+    // Existing parser and signing gate still enforce all package/HTML, raw
+    // review hash, exact planned batch count and zero-inference bindings.
+    const parsed = parseCertificateArgs(args);
+    if (parsed.command !== "sign" || parsed.slug !== slug) throw new Error("Kinsus bounded signing scope invalid");
+    await signCommand({ ...parsed, validatorRunner: options.validatorRunner, finalReviewReplay, env: options.env, stdout: options.stdout });
+    code = 0;
+  } else {
+    code = await certificateCli(args, options);
+  }
   if (code !== 0) throw new Error(`research-certificate failed (exit ${code}): ${stderr.trim()}`);
   return JSON.parse(stdout);
 }
