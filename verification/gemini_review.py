@@ -1808,6 +1808,16 @@ def split_review_context_into_batches(
                     raise GeminiReviewError('Kinsus comparison source identity mismatch',code='BATCH_COVERAGE_INCOMPLETE')
                 if any(kinsus_compare['sources'][sid]['excerpt'] not in by_id[sid].get('excerpt','') or not set(kinsus_compare['sources'][sid].get('citedPdfPages',[])).issubset(by_id[sid].get('citedPdfPages',[])) for sid in kinsus_compare['required']):
                     raise GeminiReviewError('Kinsus comparison original cited rows missing',code='BATCH_COVERAGE_INCOMPLETE')
+        # Formal Kinsus bridge section: source-only partitions must carry the
+        # corresponding authored EQ rows and actual rendered reader evidence.
+        # This is post-packing: all unrelated prompt/scope identities stay exact.
+        if (couple_claims_to_sources and review_context.get("reportText")
+            and pkg.get("company", {}).get("slug") == "kinsus-3189"
+            and pkg.get("company", {}).get("ticker") == "3189"
+            and grp["scope"].get("sectionIds") in (["section-3"], ["kinsus-3189-section-3"])
+            and not payload["packageSlice"]):
+            from .kinsus_section_review import bind_formal_eq_section
+            payload = bind_formal_eq_section(payload, pkg, review_context["reportText"])
         payload = with_section_context(payload)
         prompt_str = _build_prompt_from_batch_payload(payload)
         if len(prompt_str) > max_prompt_chars:
