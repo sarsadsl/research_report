@@ -865,3 +865,37 @@ test("MU certificate timeout/nonzero fails closed; other releases keep previous 
     certificateCli: () => { throw new Error("unexpected MU runner"); },
   }), { ok: true });
 });
+
+test("Kinsus release uses unchanged validator with same bounded timeout and fails closed", async () => {
+  const calls = [];
+  const options = { root: "root", slug: "kinsus-3189", evidenceDir: "evidence", env: {} };
+  const output = { exitCode: 0, result: { status: "PASS" } };
+  for (const cmd of ["sign", "verify"]) {
+    const args = [cmd, "--slug", "kinsus-3189"];
+    const r = await runReleaseCertificate("kinsus-3189", args, {
+      env: {}, normalRunner() { throw new Error("unexpected default runner"); },
+      validatorRunner: opts => { calls.push(opts); return output; },
+      certificateCli: async (actual, io) => {
+        assert.deepEqual(actual, args);
+        assert.equal(io.validatorRunner(options), output);
+        io.stdout.write(JSON.stringify({ ok: true, command: cmd }));
+        return 0;
+      },
+    });
+    assert.deepEqual(r, { ok: true, command: cmd });
+  }
+  assert.deepEqual(calls, [{ ...options, timeoutMs: 600000 }, { ...options, timeoutMs: 600000 }]);
+  await assert.rejects(runReleaseCertificate("kinsus-3189", ["sign"], {
+    certificateCli: async (_a, io) => { io.stderr.write("ETIMEDOUT"); return 1; },
+  }), /ETIMEDOUT/);
+  for (const slug of ["kinsus", "kinsus-3189-other", "acter-5536"]) {
+    assert.deepEqual(await runReleaseCertificate(slug, ["verify"], {
+      normalRunner: (script, args) => {
+        assert.equal(script, "research-certificate");
+        assert.deepEqual(args, ["verify"]);
+        return '{"ok":true}';
+      },
+      certificateCli() { throw new Error("unexpected long runner"); },
+    }), { ok: true });
+  }
+});

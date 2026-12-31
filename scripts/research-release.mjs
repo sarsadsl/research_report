@@ -32,14 +32,14 @@ const node = (script, args, options) => command(process.execPath, [`scripts/${sc
 const git = (...args) => command("git", args);
 const gh = (...args) => command("gh", [...args, "-R", repo]);
 const readJson = async file => JSON.parse(await readFile(file, "utf8"));
-// Micron's 20 issuer evidence files take longer than the short default
+// Micron and Kinsus issuer evidence can take longer than the short default
 // subprocess limit. The signing and validation code stays byte-identical;
 // only the outer caller's bounded wait changes. No cached validator result.
 export async function runReleaseCertificate(slug, args, {
   normalRunner = node, certificateCli = runCertificateCli,
   validatorRunner = defaultValidatorRunner, env = process.env,
 } = {}) {
-  if (slug !== "mu") return JSON.parse(normalRunner("research-certificate", args));
+  if (slug !== "mu" && slug !== "kinsus-3189") return JSON.parse(normalRunner("research-certificate", args));
   let stdout = "", stderr = "";
   const code = await certificateCli(args, {
     env: { ...env, PYTHONUTF8: "1", GH_PROMPT_DISABLED: "1", GIT_TERMINAL_PROMPT: "0" },
