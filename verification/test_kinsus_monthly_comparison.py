@@ -15,6 +15,23 @@ class TestKinsusComparison(unittest.TestCase):
         return pkg,{x['id']:x for x in [sep,statutory,nov]},ev,{SEP:{'coveredPeriods':['2026-09']}},{Q:ev[Q]},{Q:{'2026YTDQ3':{'4000':V}}}
     def test_correct_pair(self):
         args=self.fixture(); out=_kinsus_monthly_comparison(*args); self.assertEqual(set(out['required']),{SEP,Q});self.assertEqual(set(out['sources']),{SEP,NOV,Q})
+    def final_fixture(self):
+        names={x:'kinsus-3189-'+x for x in (SEP,NOV,'official-monthly-2026-11','official-monthly-2026-09','bridge-2026ytdq3')}
+        def rename(x):
+            if isinstance(x,dict):return {names.get(k,k):rename(v) for k,v in x.items()}
+            if isinstance(x,list):return [rename(v) for v in x]
+            return names.get(x,x) if isinstance(x,str) else x
+        return tuple(rename(x) for x in self.fixture())
+    def test_final_namespace(self):
+        out=_kinsus_monthly_comparison(*self.final_fixture())
+        self.assertEqual(set(out['required']),{'kinsus-3189-'+SEP,Q})
+        self.assertEqual(out['claimId'],'kinsus-3189-official-monthly-2026-11')
+    def test_ambiguous_alias_rejected(self):
+        a=self.final_fixture();a[2][SEP]=a[2]['kinsus-3189-'+SEP]
+        with self.assertRaises(AssertionError):_kinsus_monthly_comparison(*a)
+    def test_mixed_alias_rejected(self):
+        a=self.final_fixture();a[1]['bridge-2026ytdq3']=a[1].pop('kinsus-3189-bridge-2026ytdq3')
+        with self.assertRaises(AssertionError):_kinsus_monthly_comparison(*a)
     def test_wrong_source(self):
         a=self.fixture();a[1]['official-monthly-2026-11']['sourceIds']=[NOV,Q]
         with self.assertRaises(AssertionError):_kinsus_monthly_comparison(*a)
