@@ -469,9 +469,13 @@ test("quarterly EPS grid includes annual-only years and never derives missing qu
 
 test("opt-in dense historical presentation preserves both actual tables and explicit statutory EPS grid",async()=>{
   const pkg=JSON.parse(await readFile(new URL("../research/kinsus-3189/research-package.json",import.meta.url),"utf8"));
-  delete pkg.dashboard.brokerReview;pkg.dashboard.estimateNote="Synthetic fixture, not a public source.";
+  // Exercise the standard dense-history branch, independent of the current report's broker presentation and actual count.
+  delete pkg.dashboard.brokerReview;delete pkg.dashboard.brokerStudy;delete pkg.dashboard.brokerEpsSensitivity;
+  pkg.dashboard.estimateNote="Synthetic fixture, not a public source.";
+  pkg.earningsQuality.valuation={epsBasis:"forecast",scenarios:[{scenario:"base",eps:1,multiple:10,impliedPrice:10}],notes:"Synthetic valuation fixture."};
   const official=structuredClone(pkg.actuals.find(r=>r.evidenceClass==="official"));
-  for(let q=1;q<=5;q++){pkg.actuals.push({...structuredClone(official),id:"synthetic-"+q,period:`20${10+q}Q1`,fiscalYear:2010+q,quarter:1});}
+  const periods=["2011Q1","2012Q1","2013Q1","2014Q1","2015Q1","2023Q1","2023Q2","2024Q1","2024Q2","2025Q3","2026Q2","2026Q3"];
+  pkg.actuals=periods.map((period,i)=>({...structuredClone(official),id:"synthetic-"+i,period,fiscalYear:Number(period.slice(0,4)),quarter:Number(period.slice(-1))}));
   const profile={kind:"generated",output:"public/research/reports/kinsus-3189.html",layout:"research-standard-v2",sections:["package-sections"],splitHistoricalActuals:true,layoutRepair:"compact-sources",expectedPages:18};
   const html=renderGeneratedReport(buildReportViewModel(pkg,"full-research",profile));
   assert.match(html,/data-actuals-history="recent"/);assert.match(html,/data-actuals-history="older"/);
