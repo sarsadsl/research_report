@@ -16,6 +16,20 @@ class TestHeadlineUnion(unittest.TestCase):
         return p,sources,{N:{'coveredPeriods':['2026-11']}},comparison
     def test_full_union(self):
         a=self.fixture();u=_kinsus_headline_dependency_union(*a);self.assertEqual(set(u),{Q,P,N,S});self.assertEqual(u[Q]['citedPdfPages'],[7,53,78]);self.assertEqual(u[P]['citedPdfPages'],[54]);self.assertIn(a[3]['sources'][Q]['excerpt'],u[Q]['excerpt'])
+    def final_fixture(self):
+        names={x:'kinsus-3189-'+x for x in (N,S)}
+        def rename(x):
+            if isinstance(x,dict):return {names.get(k,k):rename(v) for k,v in x.items()}
+            if isinstance(x,list):return [rename(v) for v in x]
+            return names.get(x,x) if isinstance(x,str) else x
+        return tuple(rename(x) for x in self.fixture())
+    def test_final_namespace(self):
+        a=self.final_fixture();u=_kinsus_headline_dependency_union(*a)
+        self.assertEqual(set(u),{Q,P,'kinsus-3189-'+N,'kinsus-3189-'+S})
+        self.assertEqual(u[Q]['citedPdfPages'],[7,53,78])
+    def test_ambiguous_final_namespace(self):
+        a=self.final_fixture();a[1][S]=a[1]['kinsus-3189-'+S]
+        with self.assertRaises(AssertionError):_kinsus_headline_dependency_union(*a)
     def test_no_future_period(self):
         a=self.fixture();a[0]['dashboard']['monthlyRevenue']['cumulativeThroughMonth']=9
         with self.assertRaises(AssertionError):_kinsus_headline_dependency_union(*a)

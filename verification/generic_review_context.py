@@ -111,6 +111,21 @@ def _acter_eq_proof(e, equity, row, actual, year):
 
 
 
+def _kinsus_exact_namespace(by_id,claims=None):
+    # Release prefixes globally shared source/claim IDs; never accept mixed or
+    # ambiguous aliases. Existing canonical identities remain unchanged.
+    sources=('official-month-history-twse-2026-09','official-monthly-twse')
+    claim_names=('official-monthly-2026-11','official-monthly-2026-09','bridge-2026ytdq3')
+    pairs=[(by_id,s) for s in sources]
+    if claims is not None:pairs.extend((claims,c) for c in claim_names)
+    candidates=[]
+    for prefix in ('','kinsus-3189-'):
+        if all(prefix+name in registry and (('kinsus-3189-' if not prefix else '')+name) not in registry for registry,name in pairs):
+            candidates.append(tuple(prefix+name for _,name in pairs))
+    assert len(candidates)==1
+    return candidates[0]
+
+
 def _kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_period_values):
     """Bind the two true original 2026 nine-month revenue comparisons, not November.
 
@@ -118,10 +133,11 @@ def _kinsus_monthly_comparison(p,claims,by_id,srcs,kinsus_statements,kinsus_peri
     claim/period checks are not a general mandate that two accounting bases agree.
     """
     from .kinsus_scanned_income import SOURCES
-    september='official-month-history-twse-2026-09'; current='official-monthly-twse'; quarter='kinsus-3189-official-2026q3'
-    mc=claims['official-monthly-2026-11']; sc=claims['official-monthly-2026-09']; q=kinsus_statements[quarter]; m=by_id[september]
-    assert set(mc['sourceIds'])=={current,quarter,september} and mc['inputClaimIds']==[sc['id'],'bridge-2026ytdq3']
-    bc=claims['bridge-2026ytdq3']; assert bc['sourceIds']==[quarter]
+    september,current,nov_claim,sep_claim,bridge_claim=_kinsus_exact_namespace(by_id,claims)
+    quarter='kinsus-3189-official-2026q3'
+    mc=claims[nov_claim]; sc=claims[sep_claim]; q=kinsus_statements[quarter]; m=by_id[september]
+    assert set(mc['sourceIds'])=={current,quarter,september} and mc['inputClaimIds']==[sc['id'],bridge_claim]
+    bc=claims[bridge_claim]; assert bc['sourceIds']==[quarter]
     assert sc['sourceIds']==[september] and srcs[september]['coveredPeriods']==['2026-09']
     assert m['excerpt'].startswith('Official MOPS 2026-09 original issuer row, TWD thousands:\n')
     r=json.loads(m['excerpt'].split('\n',1)[1]); assert r['公司代號']=='3189'
@@ -139,7 +155,8 @@ def _kinsus_headline_dependency_union(p,by_id,srcs,comparison):
     """For a headline without sourceIds, preserve every independently implied source, not just comparison evidence."""
     from .kinsus_scanned_income import SOURCES
     from decimal import Decimal, ROUND_HALF_UP
-    current='official-monthly-twse'; quarter='kinsus-3189-official-2026q3'; prior='kinsus-3189-official-2025q3'; sep='official-month-history-twse-2026-09'
+    sep,current=_kinsus_exact_namespace(by_id)
+    quarter='kinsus-3189-official-2026q3'; prior='kinsus-3189-official-2025q3'
     result=dict(comparison['sources']);assert set(result)=={current,quarter,sep}
     def check(e,sid):
         assert e['id']==sid and e['available'] is True and e['restricted'] is False and e['evidenceClass']=='official' and e['fileSha256'] and e['citedExcerptSha256']==sha256_text(e['excerpt'])

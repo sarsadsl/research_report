@@ -1065,11 +1065,16 @@ def split_review_context_into_batches(
         # Issuer-specific original disclosure: the FY segment-note subtotal
         # and consolidated income statement are not the same accounting basis.
         # Attach only to source-only sections that actually contain both pages.
-        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds")==["section-4"]:
+        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds") in (["section-4"],["kinsus-3189-section-4"]):
             sid="kinsus-3189-official-2025fy"
             evidence=[e for e in payload.get("sourceEvidence",[]) if e.get("id")==sid and {10,105}.issubset(e.get("citedPdfPages",[]))]
             if evidence:
-                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")=="official-segment-basis-disclosure-fy" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
+                section_id=payload["batch"]["scope"]["sectionIds"][0]
+                prefix="kinsus-3189-" if section_id.startswith("kinsus-3189-") else ""
+                alternate="" if prefix else "kinsus-3189-"
+                if any(x.get("id")==alternate+"section-4" for x in pkg.get("sections",[])) or any(c.get("id")==alternate+"official-segment-basis-disclosure-fy" for c in pkg.get("claims",[])):
+                    raise GeminiReviewError("Kinsus ambiguous disclosure namespace",code="BATCH_COVERAGE_INCOMPLETE")
+                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")==prefix+"official-segment-basis-disclosure-fy" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
                 if len(matches)!=1:raise GeminiReviewError("FY segment accounting disclosure missing",code="BATCH_COVERAGE_INCOMPLETE")
                 i,c=matches[0]
                 if not c.get("text") or not c.get("method"):raise GeminiReviewError("FY segment disclosure incomplete",code="BATCH_COVERAGE_INCOMPLETE")
@@ -1078,11 +1083,16 @@ def split_review_context_into_batches(
         # For the current/comparative quarterly source-only section, retain
         # the genuine four-period accounting basis qualification alongside
         # the exact original statement and both segment-note pages.
-        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds")==["section-6"]:
+        if pkg.get("company", {}).get("slug")=="kinsus-3189" and pkg.get("company", {}).get("ticker")=="3189" and payload["batch"]["scope"].get("sectionIds") in (["section-6"],["kinsus-3189-section-6"]):
             sid="kinsus-3189-official-2026q3"
             evidence=[e for e in payload.get("sourceEvidence",[]) if e.get("id")==sid and {7,78,79}.issubset(e.get("citedPdfPages",[]))]
             if evidence:
-                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")=="official-segment-basis-disclosure-quarter" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
+                section_id=payload["batch"]["scope"]["sectionIds"][0]
+                prefix="kinsus-3189-" if section_id.startswith("kinsus-3189-") else ""
+                alternate="" if prefix else "kinsus-3189-"
+                if any(x.get("id")==alternate+"section-6" for x in pkg.get("sections",[])) or any(c.get("id")==alternate+"official-segment-basis-disclosure-quarter" for c in pkg.get("claims",[])):
+                    raise GeminiReviewError("Kinsus ambiguous disclosure namespace",code="BATCH_COVERAGE_INCOMPLETE")
+                matches=[(i,c) for i,c in enumerate(pkg.get("claims",[])) if c.get("id")==prefix+"official-segment-basis-disclosure-quarter" and c.get("sourceIds")==[sid] and c.get("evidenceClass")=="official"]
                 if len(matches)!=1:raise GeminiReviewError("Quarter segment accounting disclosure missing",code="BATCH_COVERAGE_INCOMPLETE")
                 i,c=matches[0]
                 if not c.get("text") or not c.get("method"):raise GeminiReviewError("Quarter segment disclosure incomplete",code="BATCH_COVERAGE_INCOMPLETE")
