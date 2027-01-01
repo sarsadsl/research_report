@@ -601,10 +601,13 @@ def validate_research_package(
         if (explicit_hash is not None or configured_reader is not None or configured_hash is not None) and not reader_code:
             return _build_error_response(slug,root,_make_check("profile.epc_reader.authorization","profile",profiles_rel,"/profiles/full-research","BLOCKED","Explicit versioned reader identity mismatch"))
     epc_formal=False
+    epc_preparing=False
+    private_broker_proof_hash=None
     if epc_formal_job is not None:
         from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
-        from .epc_job_ledger import FormalEpcJobAuthorization
-        epc_formal=bool(EPC_FORMAL_RELEASE_ENABLED and isinstance(epc_formal_job,FormalEpcJobAuthorization)
+        from .epc_job_ledger import FormalEpcJobAuthorization, FormalEpcContextPreparation
+        epc_preparing=isinstance(epc_formal_job,FormalEpcContextPreparation)
+        epc_formal=bool(EPC_FORMAL_RELEASE_ENABLED and isinstance(epc_formal_job,(FormalEpcJobAuthorization,FormalEpcContextPreparation))
             and not epc_preview and isinstance(pkg,dict) and pkg.get("schemaVersion")=="1.1.0"
             and pkg.get("report",{}).get("status")=="published" and pkg.get("report",{}).get("visibility")=="listed"
             and epc_formal_job.get("slug")==slug and epc_formal_job.get("packageHash")==sha256_canonical(pkg)
@@ -641,6 +644,21 @@ def validate_research_package(
         try:epc_errors=validate_package(pkg)
         except (ValueError,KeyError,TypeError):epc_errors=["EPC_SCHEMA_SEMANTIC_EXCEPTION"]
         schema_checks.append(_make_check("package.epc.preview_schema","schema",pkg_rel,"/schemaVersion","BLOCKED" if epc_errors else "PASS","EPC V1.1 strict schema/semantic preview validation; not publication authorization",expected="0 errors",actual=len(epc_errors)))
+        coverage=pkg.get("brokerCoveragePublic",{})
+        if not epc_errors and (epc_formal or epc_public or coverage.get("countedAsResearchFloor") is True):
+            # Production public certificate verifies the signed aggregate hash;
+            # private preview/formal must replay authorized originals/receipts.
+            try:
+                if not coverage.get("countedAsResearchFloor") or coverage["validReports"]<5:raise ValueError("broker floor")
+                broker_binding=sha256_canonical(coverage)
+                if not epc_public:
+                    from .epc_broker_coverage import verify_coverage
+                    _,private_broker_proof_hash=verify_coverage(pkg,root,epc_broker_root)
+                broker_status="PASS"
+            except (OSError,ValueError,KeyError,TypeError,AssertionError,ImportError):
+                broker_binding="UNVERIFIED";broker_status="BLOCKED"
+            schema_checks.append(_make_check("package.epc.broker_coverage_original","evidence",pkg_rel,"/brokerCoveragePublic",broker_status,"Historical original brokerage coverage is explicitly dated; no new report or latest consensus is implied.",expected="at least five actual valid reports with exact private proof",actual={"validReports":coverage.get("validReports"),"binding":broker_binding}))
+
     reference_checks = (
         _validate_references_and_identity(manifest, pkg, slug, manifest_rel, pkg_rel)
         if isinstance(manifest, dict) and isinstance(pkg, dict)
@@ -737,6 +755,8 @@ def validate_research_package(
         "checks": all_checks,
     }
     if epc_mode:
-        result.update({"publicationAllowed":False,"formalReviewAllowed":bool(epc_formal and overall_status=="PASS"),"epcPreviewCodeHash":sha256_canonical([[path.name,sha256_bytes(path.read_bytes().replace(b"\r\n",b"\n"))] for path in sorted([*Path(__file__).resolve().parent.glob("epc*.py"),*(Path(__file__).resolve().parent.parent/"research_system/schemas").glob("*1.1*.json"),Path(__file__).resolve().parent.parent/"research_system/schemas/epc-contract-realization.schema.json",Path(__file__).resolve().parent.parent/"research_system/schemas/industry-metric-registry.json"])])})
+        result.update({"publicationAllowed":False,"formalReviewAllowed":bool(epc_formal and not epc_preparing and overall_status=="PASS"),"epcPreviewCodeHash":sha256_canonical([[path.name,sha256_bytes(path.read_bytes().replace(b"\r\n",b"\n"))] for path in sorted([*Path(__file__).resolve().parent.glob("epc*.py"),*(Path(__file__).resolve().parent.parent/"research_system/schemas").glob("*1.1*.json"),Path(__file__).resolve().parent.parent/"research_system/schemas/epc-contract-realization.schema.json",Path(__file__).resolve().parent.parent/"research_system/schemas/industry-metric-registry.json"])])})
+    if epc_preparing:result["contextPreparationAllowed"]=bool(epc_formal and overall_status=="PASS")
+    if private_broker_proof_hash:result["epcBrokerCoverageProofHash"]=private_broker_proof_hash
     canonical_json(result)
     return result

@@ -21,6 +21,12 @@ class ReaderContextTests(unittest.TestCase):
   with self.assertRaises(ValueError):bind_reader_report(p,raw,expected_reader_profile_hash=h,expected_report_hash="b"*64)
   bad=copy.deepcopy(v);bad["profileName"]="full-research"
   with self.assertRaises(ValueError):bind_reader_report(p,f(bad),expected_reader_profile_hash=h,expected_report_hash=sha256_bytes(f(bad)))
+ def test_cleanroom_reader_requires_fundamental_signals(self):
+  p,h,pl,f=self.fixture()
+  p["industryProfiles"]=[{"profileId":"cleanroom_epc","role":"primary"}]
+  pl["packageHash"]=sha256_canonical(p);raw=f(pl)
+  with self.assertRaisesRegex(ValueError,"EPC_SIGNAL_MISSING_OR_VERSION"):
+   bind_reader_report(p,raw,expected_reader_profile_hash=h,expected_report_hash=sha256_bytes(raw))
  def test_old_formal_receipt_cannot_bind_new_profile(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d).resolve();files=[root/'x.py',root/'y.py'];[x.write_text('synthetic') for x in files];code={str(x):sha(x.read_bytes()) for x in files};pkg={"schemaVersion":"1.1.0","report":{"status":"published","visibility":"listed"},"company":{"slug":"synthetic"}};ctx={"package":pkg,"fullReport":{"sha256":"a"*64,"readerProfileHash":"b"*64,"readerScopeHash":"c"*64},"formalArtifactHashes":{"packageHash":sha256_canonical(pkg),"reportHash":"a"*64,"verifierCodeHash":"d"*64,"readerProfileHash":"b"*64}};rec={"schemaVersion":"1.1.0","mode":"FORMAL_INDEPENDENT_REVIEW_AUTHORIZED","jobId":"j","slug":"synthetic","packageHash":sha256_canonical(pkg),"reportHash":"a"*64,"reviewContextHash":sha256_canonical(ctx),"verifierCodeHash":"d"*64,"approvedPlanHash":"e"*64,"extractorCodeManifestHash":sha(canonical(code)),"extractorCodeFiles":code,"readerProfileHash":"b"*64};expected=dict(rec)

@@ -162,6 +162,7 @@ def compute_policy_hash(slug: str = "") -> str:
 
 EPC_READER_CODE_FILES = (
     'verification/epc_author_scope.py',
+    'verification/epc_broker_coverage.py',
     'verification/epc_candidate_provision.py',
     'verification/epc_contract_validation.py',
     'verification/epc_controller.py',

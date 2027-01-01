@@ -14,7 +14,7 @@ def load_epc_render_authorization(state_root,*,job_id,target,run_id,task_hash,ta
   db.row_factory=sqlite3.Row
   rows=db.execute("SELECT status,result FROM jobs WHERE id=? AND target=?",(job_id,target)).fetchall()
   links=db.execute("SELECT completed,hash,identity FROM identities WHERE job=? AND target=? AND run_id=?",(job_id,target,run_id)).fetchall()
-  require(len(rows)==len(links)==1 and rows[0]["status"] in ("processing","publishing") and links[0]["completed"]==0 and links[0]["hash"]==task_hash and links[0]["identity"]==task_identity,"EPC_RENDER_LEDGER_RESERVATION")
+  require(len(rows)==len(links)==1 and rows[0]["status"] in ("epc-controller-pending",) and links[0]["completed"]==0 and links[0]["hash"]==task_hash and links[0]["identity"]==task_identity,"EPC_RENDER_LEDGER_RESERVATION")
   a=json.loads(rows[0]["result"] or "{}").get("epcRenderApproval")
   require(isinstance(a,dict) and a.get("mode")=="FORMAL_PRIVATE_CANDIDATE_RENDER" and a.get("jobId")==job_id and a.get("runId")==run_id and a.get("taskIdentity")==task_identity and a.get("taskHash")==task_hash and a.get("releaseBaseCommit")==release_base_commit and a.get("verifierCodeHash")==verifier_code_hash and a.get("isolatedRoot")==str(workspace) and ishash(a.get("packageHash")),"EPC_RENDER_LEDGER_TRUSTED_APPROVAL")
   return FormalEpcRenderAuthorization(a)
