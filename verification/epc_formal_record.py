@@ -13,6 +13,18 @@ from .model_route import identity_fields,LUNA
 from .epc_signer_binding import assert_epc_after_final_replay
 from .codex_primary import compare_final_replay
 
+def checked_formal_artifact_hashes(context,receipt):
+    """Bind the versioned reader identity privately; public certificate remains strict."""
+    artifact=context.get("formalArtifactHashes",{})
+    required={"packageHash","manifestHash","profileHash","sourceHash","reportHash","policyHash","verifierCodeHash","evidenceHash","recomputeHash","checksHash"}
+    reader=context.get("fullReport",{}).get("readerProfileHash")
+    if reader is not None:
+        required.add("readerProfileHash")
+        require(artifact.get("readerProfileHash")==reader,"EPC_FINAL_RECORD_READER_PROFILE_BINDING")
+    require(set(artifact)==required and all(isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v) for v in artifact.values()) and artifact["packageHash"]==receipt["packageHash"] and artifact["reportHash"]==context["fullReport"]["sha256"],"EPC_FINAL_RECORD_TRUSTED_ARTIFACT_HASHES")
+    return dict(artifact)
+
+
 def build_formal_review_record(context,prepared,result):
     """Convert the actual existing transport result, never a task-supplied PASS."""
     from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
@@ -27,8 +39,7 @@ def build_formal_review_record(context,prepared,result):
         require(len(d["batches"])==len(specs) and all(t["wrapperStatus"]=="CODEX_SUCCESS" and t["scope"]==sp.scope and t["batchId"]==sp.batch_id and t["promptSha256"]==sha256_text(build_codex_transport_prompt(sp,primary=True)) and t.get("routeTelemetry") is not None for t,sp in zip(d["batches"],specs)),"EPC_FINAL_RECORD_EXACT_BATCHES")
         counts=s["severityCounts"];require(counts.get("P0")==counts.get("P1")==0,"EPC_FINAL_RECORD_FINDING_POLICY")
     receipt=prepared["receipt"];bind=prepared["binding"];package=context["package"]
-    artifact=context.get("formalArtifactHashes",{});required={"packageHash","manifestHash","profileHash","sourceHash","reportHash","policyHash","verifierCodeHash","evidenceHash","recomputeHash","checksHash"}
-    require(set(artifact)==required and all(isinstance(v,str) and len(v)==64 and all(c in "0123456789abcdef" for c in v) for v in artifact.values()) and artifact["packageHash"]==receipt["packageHash"] and artifact["reportHash"]==context["fullReport"]["sha256"],"EPC_FINAL_RECORD_TRUSTED_ARTIFACT_HASHES")
+    artifact=checked_formal_artifact_hashes(context,receipt)
     return {"schemaVersion":"1.1.0","policyVersion":"1.1.0-epc-formal","slug":package["company"]["slug"],"status":d["status"] if complete else "BLOCKED","ok":bool(complete),"deterministicStatus":"PASS","model":d["model"],"modelInvoked":bool(d["batches"]),"reviewProvider":m.get("provider"),"assuranceLevel":"internal-primary-review","reviewerVersion":m.get("reviewerVersion",""),"reviewedReportHash":context["fullReport"]["sha256"],"fallbackReason":"","agyVersion":"","reviewFailureCode":m.get("errorCode"),"hashes":{**artifact,"epcReceiptHash":receipt["receiptHash"],"epcScopeHash":bind["epcScopeHash"],"epcUnitPlanHash":bind["epcUnitPlanHash"],"extractorCodeManifestHash":receipt["extractorCodeManifestHash"],"contextHash":sha256_canonical(context)},"promptSha256":d["promptSha256"],"responseSha256":d["responseSha256"],"findingSummary":s.get("severityCounts",{}),"findings":d["findings"],"p3Notes":d["p3Notes"],"blockedReasons":d["blockedReasons"],"restrictedSourceIds":[],"unavailableSourceIds":[],"sourceEvidenceSummary":{"complete":True,"exactScopeHash":bind["epcScopeHash"]},"batches":d["batches"],"priorExactManifestSha256":None,"routeTelemetrySummary":sha(canonical([t.get("routeTelemetry") for t in d["batches"]])),"reviewExecution":{k:s.get(k,0) for k in ("plannedBatches","completedBatches","incompleteBatches","unattemptedBatches","newTransportCalls","replayedExactBatches","replayedPriorRevisionBatches")},"reviewedAtUtc":d["completedAtUtc"],"signingAllowed":False}
 
 def _private_final_path(prepared):
