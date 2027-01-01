@@ -31,6 +31,7 @@ def preview_release(slug,root,approval,broker_root,*,extractor_module="research_
     checks={k:det.get(k) for k in ("status","ok","counts","blockedIds","notVerifiedIds","advisoryNotVerifiedIds","missingRequiredSources","checks")}
     context={"company":package["company"],"package":package,"deterministicChecks":checks,"reportSections":sections,"sourceEvidence":entries,"fullReport":full_report,"reportText":report_text}
     context=prepare_generic_citations(context,base,epc_broker_root=broker_root)
+    if det.get("epcBrokerCoverageProofHash"):context["_epcBrokerCoverageProofHash"]=det["epcBrokerCoverageProofHash"]
     legacy=split_review_context_into_batches(context,couple_claims_to_sources=True,max_prompt_chars=23000)
     result=controller_epc_plan(context,legacy,base,approval,extractor_module=extractor_module,composer_module=composer_module,preview_only=True);specs=result["specs"]
     summary.update({"status":"DETERMINISTIC_AND_SOURCE_SCOPE_PREVIEW_READY_NOT_INDEPENDENTLY_REVIEWED","reportHash":full_report["sha256"],"rawReplayCount":result["receipt"]["rawReplayCount"],"binding":result["binding"],"legacyBatches":len(specs)-result["binding"]["epcUnitCount"],"totalBatches":len(specs),"maxPromptChars":max(s.prompt_char_length for s in specs),"promptHashes":[s.prompt_sha256 for s in specs],"contextHash":sha(canonical(context)),"formalReviewAllowed":False})
