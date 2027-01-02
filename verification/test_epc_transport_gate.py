@@ -26,3 +26,30 @@ class EpcTransportGateTests(unittest.TestCase):
             code,status=run_public_codex_primary(slug,root=root,runner=lambda *a,**k:self.fail("model/inference called"))
             self.assertNotEqual(code,0);self.assertEqual(status["reason"],"EPC_PRIMARY_FEATURE_OFF");self.assertIs(status["modelInvoked"],False)
             with self.assertRaisesRegex(ValueError,"EPC_SIGNER_REPLAY_FEATURE_OFF"):revalidate_final_review(slug,root=root,review_path="fake.json")
+
+
+    def test_controller_uses_same_canonical_hash_as_ledger_with_integer_floats(self):
+        import copy
+        from .epc_controller import _assert_current_formal_approval
+        from .epc_review_plan import sha,canonical
+        from .hashing import sha256_canonical
+        pkg={"schemaVersion":"1.1.0","report":{"status":"published","visibility":"listed"},"metric":1.0}
+        ctx={"package":pkg,"fullReport":{"sha256":"a"*64},"sample":0.0}
+        approved={"mode":"FORMAL_INDEPENDENT_REVIEW_AUTHORIZED","packageHash":sha256_canonical(pkg),"reportHash":"a"*64,"reviewContextHash":sha256_canonical(ctx)}
+        self.assertNotEqual(sha(canonical(pkg)),approved["packageHash"])
+        self.assertNotEqual(sha(canonical(ctx)),approved["reviewContextHash"])
+        _assert_current_formal_approval(pkg,ctx,approved)
+        # Equivalent numeric representations share the existing canonical hash.
+        equivalent=copy.deepcopy(ctx);equivalent["package"]["metric"]=1;equivalent["sample"]=0
+        _assert_current_formal_approval(equivalent["package"],equivalent,approved)
+        # Changing financial content, visibility, HTML, or context still blocks.
+        for path,value in ((("package","metric"),1.01),(("package","report","status"),"draft"),(("package","report","visibility"),"hidden"),(("fullReport","sha256"),"b"*64),(("sample",),0.01)):
+            bad=copy.deepcopy(ctx);parent=bad
+            for key in path[:-1]:parent=parent[key]
+            parent[path[-1]]=value
+            with self.assertRaisesRegex(ValueError,"EPC_FORMAL_CONTROLLER_CURRENT_APPROVAL"):
+                _assert_current_formal_approval(bad["package"],bad,approved)
+        for field in ("mode","packageHash","reportHash","reviewContextHash"):
+            bad=dict(approved);bad[field]="x"
+            with self.assertRaisesRegex(ValueError,"EPC_FORMAL_CONTROLLER_CURRENT_APPROVAL"):
+                _assert_current_formal_approval(pkg,ctx,bad)
