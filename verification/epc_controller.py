@@ -7,9 +7,16 @@ import importlib, json
 from .epc_review_plan import require,sha,canonical
 from .epc_formal_batches import plan_epc_after_raw_replay
 from .locators import load_source_locators
+from .hashing import sha256_canonical
 
 # Do not change this until the v1.1 canonical/reader/D1 and signing gates are fully accepted.
 EPC_FORMAL_RELEASE_ENABLED=False
+
+def _assert_current_formal_approval(package,context,approval):
+    # Package and context are bound by the cross-language research hash (which
+    # normalizes integer-valued floats), as in epc_formal_approval and the ledger.
+    # EPC envelope, plan and extractor manifest hashes retain their own encoding.
+    require(package["report"]["status"]=="published" and package["report"]["visibility"]=="listed" and approval["mode"]=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED" and approval["packageHash"]==sha256_canonical(package) and approval["reportHash"]==context["fullReport"]["sha256"] and approval["reviewContextHash"]==sha256_canonical(context),"EPC_FORMAL_CONTROLLER_CURRENT_APPROVAL")
 
 def controller_epc_plan(context,legacy_specs,root,approval,*,extractor_module="research_automation.official_epc_extract",composer_module="research_automation.epc_from_receipts",preview_only=False):
     """`approval` is an already authenticated controller record. Preview can exercise
@@ -40,7 +47,7 @@ def controller_epc_plan(context,legacy_specs,root,approval,*,extractor_module="r
     if preview_only is not True:
         from .epc_formal_approval import FormalEpcControllerApproval
         require(EPC_FORMAL_RELEASE_ENABLED is True and isinstance(approval,FormalEpcControllerApproval) and approval.trusted_root==private and approval["jobId"]==approval.expected_job_id,"EPC_FORMAL_CONTROLLER_UNAUTHENTICATED")
-        require(package["report"]["status"]=="published" and package["report"]["visibility"]=="listed" and approval["mode"]=="FORMAL_INDEPENDENT_REVIEW_AUTHORIZED" and approval["packageHash"]==sha(canonical(package)) and approval["reportHash"]==context["fullReport"]["sha256"] and approval["reviewContextHash"]==sha(canonical(context)),"EPC_FORMAL_CONTROLLER_CURRENT_APPROVAL")
+        _assert_current_formal_approval(package,context,approval)
         require(sha((private/"epc-formal-controller-approval.json").read_bytes())==approval.record_hash,"EPC_FORMAL_CONTROLLER_APPROVAL_CHANGED")
     from .epc_reader_context import is_reader_html,bind_reader_report
     rendered=base/"public"/"research"/"reports"/(slug+".html")
