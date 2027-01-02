@@ -25,6 +25,11 @@ def checked_formal_artifact_hashes(context,receipt):
     return dict(artifact)
 
 
+def formal_model_invoked(summary):
+    # The zero-budget stop adds a trace marker without invoking a model.
+    # A completed authentic checkpoint still reflects prior model execution.
+    return summary.get("newTransportCalls",0)>0 or summary.get("completedBatches",0)>0
+
 def build_formal_review_record(context,prepared,result):
     """Convert the actual existing transport result, never a task-supplied PASS."""
     from .epc_controller import EPC_FORMAL_RELEASE_ENABLED
@@ -40,7 +45,7 @@ def build_formal_review_record(context,prepared,result):
         counts=s["severityCounts"];require(counts.get("P0")==counts.get("P1")==0,"EPC_FINAL_RECORD_FINDING_POLICY")
     receipt=prepared["receipt"];bind=prepared["binding"];package=context["package"]
     artifact=checked_formal_artifact_hashes(context,receipt)
-    return {"schemaVersion":"1.1.0","policyVersion":"1.1.0-epc-formal","slug":package["company"]["slug"],"status":d["status"] if complete else "BLOCKED","ok":bool(complete),"deterministicStatus":"PASS","model":d["model"],"modelInvoked":bool(d["batches"]),"reviewProvider":m.get("provider"),"assuranceLevel":"internal-primary-review","reviewerVersion":m.get("reviewerVersion",""),"reviewedReportHash":context["fullReport"]["sha256"],"fallbackReason":"","agyVersion":"","reviewFailureCode":m.get("errorCode"),"hashes":{**artifact,"epcReceiptHash":receipt["receiptHash"],"epcScopeHash":bind["epcScopeHash"],"epcUnitPlanHash":bind["epcUnitPlanHash"],"extractorCodeManifestHash":receipt["extractorCodeManifestHash"],"contextHash":sha256_canonical(context)},"promptSha256":d["promptSha256"],"responseSha256":d["responseSha256"],"findingSummary":s.get("severityCounts",{}),"findings":d["findings"],"p3Notes":d["p3Notes"],"blockedReasons":d["blockedReasons"],"restrictedSourceIds":[],"unavailableSourceIds":[],"sourceEvidenceSummary":{"complete":True,"exactScopeHash":bind["epcScopeHash"]},"batches":d["batches"],"priorExactManifestSha256":None,"routeTelemetrySummary":sha(canonical([t.get("routeTelemetry") for t in d["batches"]])),"reviewExecution":{k:s.get(k,0) for k in ("plannedBatches","completedBatches","incompleteBatches","unattemptedBatches","newTransportCalls","replayedExactBatches","replayedPriorRevisionBatches")},"reviewedAtUtc":d["completedAtUtc"],"signingAllowed":False}
+    return {"schemaVersion":"1.1.0","policyVersion":"1.1.0-epc-formal","slug":package["company"]["slug"],"status":d["status"] if complete else "BLOCKED","ok":bool(complete),"deterministicStatus":"PASS","model":d["model"],"modelInvoked":formal_model_invoked(s),"reviewProvider":m.get("provider"),"assuranceLevel":"internal-primary-review","reviewerVersion":m.get("reviewerVersion",""),"reviewedReportHash":context["fullReport"]["sha256"],"fallbackReason":"","agyVersion":"","reviewFailureCode":m.get("errorCode"),"hashes":{**artifact,"epcReceiptHash":receipt["receiptHash"],"epcScopeHash":bind["epcScopeHash"],"epcUnitPlanHash":bind["epcUnitPlanHash"],"extractorCodeManifestHash":receipt["extractorCodeManifestHash"],"contextHash":sha256_canonical(context)},"promptSha256":d["promptSha256"],"responseSha256":d["responseSha256"],"findingSummary":s.get("severityCounts",{}),"findings":d["findings"],"p3Notes":d["p3Notes"],"blockedReasons":d["blockedReasons"],"restrictedSourceIds":[],"unavailableSourceIds":[],"sourceEvidenceSummary":{"complete":True,"exactScopeHash":bind["epcScopeHash"]},"batches":d["batches"],"priorExactManifestSha256":None,"routeTelemetrySummary":sha(canonical([t.get("routeTelemetry") for t in d["batches"]])),"reviewExecution":{k:s.get(k,0) for k in ("plannedBatches","completedBatches","incompleteBatches","unattemptedBatches","newTransportCalls","replayedExactBatches","replayedPriorRevisionBatches")},"reviewedAtUtc":d["completedAtUtc"],"signingAllowed":False}
 
 def _private_final_path(prepared):
     path=prepared.checkpoint_dir.parent/"epc-formal-review.json"

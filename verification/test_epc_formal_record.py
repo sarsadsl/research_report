@@ -23,3 +23,10 @@ class EpcFormalRecordTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,"TRUSTED_ARTIFACT_HASHES"):checked_formal_artifact_hashes(bad,r)
   bad=copy.deepcopy(c);bad["fullReport"].pop("readerProfileHash")
   with self.assertRaisesRegex(ValueError,"TRUSTED_ARTIFACT_HASHES"):checked_formal_artifact_hashes(bad,r)
+
+ def test_budget_stop_is_not_model_execution(self):
+  from .epc_formal_record import formal_model_invoked
+  self.assertFalse(formal_model_invoked({"plannedBatches":214,"completedBatches":0,"unattemptedBatches":213,"incompleteBatches":214,"newTransportCalls":0}))
+  self.assertFalse(formal_model_invoked({}))
+  self.assertTrue(formal_model_invoked({"newTransportCalls":1,"completedBatches":0}))
+  self.assertTrue(formal_model_invoked({"newTransportCalls":0,"completedBatches":1,"replayedExactBatches":1}))
